@@ -1,0 +1,121 @@
+// The numbers the screens show, derived from a lesson and the saved state.
+// No DOM. Every function takes the day, so nothing depends on a hidden clock.
+
+import { dayOf, isDue, hasOpenMistake, isSettled } from "./scheduler.js";
+
+const chapterKey = (lessonId, chapterId) => `${lessonId}:${chapterId}`;
+const exerciseKey = (lessonId, exerciseId) => `${lessonId}:${exerciseId}`;
+
+export const hasRead = (state, lessonId, chapterId) =>
+  !!state.chaptersRead[chapterKey(lessonId, chapterId)];
+
+export const chaptersRead = (state, lesson) =>
+  lesson.chapters.filter(c => hasRead(state, lesson.id, c.id)).length;
+
+/** The first chapter not yet read — what "new" offers next. */
+export const nextChapter = (state, lesson) =>
+  lesson.chapters.find(c => !hasRead(state, lesson.id, c.id)) ?? null;
+
+/**
+ * One exercise. `share` is what it contributes to the lesson's percentage:
+ * the settled part of what has been seen, with the round size as a floor under
+ * the denominator — otherwise one settled question out of a pool of twenty-five
+ * would read as a finished exercise.
+ */
+export function exerciseStatus(state, lesson, exercise, today = dayOf()) {
+  let seen = 0, settled = 0, due = 0, open = 0;
+
+  for (const item of exercise.items) {
+    const r = state.questions[item.key];
+    if (!r || r.seen === 0) continue;
+    seen += 1;
+    if (isSettled(r)) settled += 1;
+    if (isDue(r, today)) due += 1;
+    if (hasOpenMistake(r)) open += 1;
+  }
+
+  const available = (exercise.needs ?? []).every(id => hasRead(state, lesson.id, id));
+  const share = seen === 0 ? 0 : Math.min(1, settled / Math.max(seen, exercise.pick));
+  const secure = seen > 0 && open === 0 && settled === seen;
+
+  return {
+    seen, settled, due, open, share, secure, available,
+    reminder: state.reminders[exerciseKey(lesson.id, exercise.id)] ?? null,
+    unseen: exercise.items.length - seen
+  };
+}
+
+/**
+ * One lesson. The percentage is the mean of the exercises' shares over *all*
+ * exercises, not only the ones begun — otherwise it would fall as soon as a new
+ * exercise is touched. It is reachable, and it never goes backwards by itself.
+ */
+export function lessonStatus(state, lesson, today = dayOf()) {
+  const exercises = lesson.exercises.map(e => exerciseStatus(state, lesson, e, today));
+  const total = exercises.length || 1;
+  const percent = Math.round(100 * exercises.reduce((n, e) => n + e.share, 0) / total);
+
+  return {
+    percent,
+    secureExercises: exercises.filter(e => e.secure).length,
+    totalExercises: lesson.exercises.length,
+    due: exercises.reduce((n, e) => n + e.due, 0),
+    withMistakes: exercises.filter(e => e.open > 0).length,
+    chaptersRead: chaptersRead(state, lesson),
+    totalChapters: lesson.chapters.length,
+    nextChapter: nextChapter(state, lesson),
+    badge: state.badges[lesson.id] ?? null,
+    started: exercises.some(e => e.seen > 0) || chaptersRead(state, lesson) > 0,
+    exercises
+  };
+}
+
+/**
+ * The day's round, across every lesson: what is due now, and what reading would
+ * open up next. New questions only come from exercises whose chapters have been
+ * read — that is the whole of the gate, and it never blocks practice.
+ */
+export function dayRound(state, lessons, today = dayOf()) {
+  const dueByLesson = [];
+  let due = 0;
+
+  for (const lesson of lessons) {
+    const status = lessonStatus(state, lesson, today);
+    if (status.due > 0) dueByLesson.push({ lesson, due: status.due });
+    due += status.due;
+  }
+
+  let next = null;
+  for (const lesson of lessons) {
+    const chapter = nextChapter(state, lesson);
+    if (!chapter) continue;
+    const opens = lesson.exercises.filter(e => (e.needs ?? []).includes(chapter.id)).length;
+    next = {
+      lesson, chapter, opens,
+      index: lesson.chapters.indexOf(chapter) + 1,
+      total: lesson.chapters.length
+    };
+    break;
+  }
+
+  return { due, dueByLesson, lessons: dueByLesson.length, next };
+}
+
+/** Bronze from 70 per cent of answers right, silver 85, gold 95 — over the lesson. */
+export function badgeFor(state, lesson) {
+  let seen = 0, wrong = 0;
+  for (const exercise of lesson.exercises) {
+    for (const item of exercise.items) {
+      const r = state.questions[item.key];
+      if (!r || r.seen === 0) continue;
+      seen += r.seen;
+      wrong += r.wrong;
+    }
+  }
+  if (seen < 20) return null;
+  const right = (seen - wrong) / seen;
+  if (right >= 0.95) return "gold";
+  if (right >= 0.85) return "silver";
+  if (right >= 0.70) return "bronze";
+  return null;
+}

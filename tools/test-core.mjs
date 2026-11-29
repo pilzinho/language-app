@@ -1,0 +1,156 @@
+// Checks the parts that never draw anything: the scheduler, the stored state
+// and the derived numbers. Run before committing a change to any of them.
+//   node tools/test-core.mjs
+
+import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
+         isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
+import { empty, clean, startDay, scoreAnswer, touchStreak, logDay } from "../app/state.js";
+import { exerciseStatus, lessonStatus, dayRound } from "../app/progress.js";
+
+let failed = 0, ran = 0;
+const is = (got, want, what) => {
+  ran += 1;
+  const a = JSON.stringify(got), b = JSON.stringify(want);
+  if (a !== b) { failed += 1; console.error(`  ${what}\n    got  ${a}\n    want ${b}`); }
+};
+const ok = (cond, what) => is(!!cond, true, what);
+
+const TODAY = "2026-11-29";
+
+// --- dates ------------------------------------------------------------------
+is(addDays(TODAY, 3), "2026-12-02", "addDays crosses the month");
+is(addDays("2026-12-31", 1), "2027-01-01", "addDays crosses the year");
+is(daysBetween("2026-11-29", "2026-12-02"), 3, "daysBetween");
+
+// --- answering --------------------------------------------------------------
+let r = blank();
+r = answer(r, true, TODAY);
+is(r.level, 1, "first correct answer reaches level 1");
+is(r.dueAt, TODAY, "level 1 comes back the same day");
+r = answer(r, true, TODAY);
+is(r.level, 2, "second correct answer reaches level 2");
+is(r.dueAt, addDays(TODAY, INTERVALS[2]), "level 2 waits one day");
+
+r = answer(r, false, TODAY);
+is(r.level, 1, "a mistake drops to level 1, not one step down");
+is(r.wrong, 1, "the mistake is counted");
+ok(hasOpenMistake(r), "a mistake below the settled level stays open");
+
+for (let i = 0; i < 4; i += 1) r = answer(r, true, TODAY);
+ok(isSettled(r), `level ${r.level} counts as settled`);
+ok(!hasOpenMistake(r), "once settled the mistake is no longer open");
+is(r.wrong, 1, "the mistake is remembered even so");
+
+let top = blank();
+for (let i = 0; i < 20; i += 1) top = answer(top, true, TODAY);
+is(top.level, INTERVALS.length - 1, "the level stops at the top");
+
+// --- due --------------------------------------------------------------------
+ok(!isDue(blank(), TODAY), "an unseen question is not due, it is new");
+ok(isDue({ seen: 1, dueAt: TODAY }, TODAY), "due today counts as due");
+ok(isDue({ seen: 1, dueAt: "2026-11-01" }, TODAY), "overdue counts as due");
+ok(!isDue({ seen: 1, dueAt: "2026-12-24" }, TODAY), "not yet due");
+
+// --- drawing a round --------------------------------------------------------
+const items = ["a", "b", "c", "d", "e"].map(key => ({ key }));
+const records = {
+  a: { seen: 3, wrong: 0, level: 2, dueAt: "2026-11-20", lastAt: "2026-11-20" },
+  b: { seen: 5, wrong: 4, level: 1, dueAt: "2026-11-28", lastAt: "2026-11-28" },
+  c: { seen: 0 },
+  d: { seen: 2, wrong: 0, level: 5, dueAt: "2026-12-20", lastAt: "2026-11-10" },
+  e: { seen: 0 }
+};
+is(drawRound({ items, pick: 3, records, today: TODAY }).map(i => i.key), ["b", "a", "c"],
+   "due first and the worst of them first, then something new");
+is(drawRound({ items, pick: 4, records, today: TODAY, allowNew: false }).map(i => i.key),
+   ["b", "a", "d"], "without new questions the round falls back to the longest unseen");
+is(drawRound({ items: [], pick: 5, records, today: TODAY }), [], "an empty pool draws nothing");
+
+// --- points -----------------------------------------------------------------
+let s = empty();
+is(scoreAnswer(s, "a", true, TODAY), 10, "a correct answer pays");
+is(scoreAnswer(s, "a", true, TODAY), 0, "the same question pays once a day");
+is(scoreAnswer(s, "b", false, TODAY), 0, "a wrong answer pays nothing");
+is(s.day.answered, 3, "every answer is counted");
+is(s.day.right, 2, "the right ones are counted apart");
+is(scoreAnswer(s, "a", true, "2026-11-30"), 10, "the next day it pays again");
+is(s.day.answered, 1, "the day rolls over");
+
+let rich = empty();
+for (let i = 0; i < 200; i += 1) scoreAnswer(rich, "q" + i, true, TODAY);
+is(rich.day.points, DAILY_MAX, "the day stops paying at the cap");
+
+// --- streak -----------------------------------------------------------------
+let st = empty();
+touchStreak(st, "2026-11-27");
+touchStreak(st, "2026-11-28");
+touchStreak(st, "2026-11-28");
+is(st.streak.days, 2, "twice on one day does not count twice");
+touchStreak(st, "2026-11-29");
+is(st.streak.days, 3, "consecutive days add up");
+touchStreak(st, "2026-12-02");
+is(st.streak.days, 1, "a gap starts over");
+
+// --- the daily log ----------------------------------------------------------
+let logged = empty();
+scoreAnswer(logged, "x", true, TODAY);
+logDay(logged, { lessonId: "3083", badge: "bronze" }, TODAY);
+is(logged.log["2026-11"]["29"], { answered: 1, right: 1, points: 10, lessons: ["3083"], badges: ["bronze"] },
+   "the day is written to the log");
+logDay(logged, { lessonId: "3083" }, TODAY);
+is(logged.log["2026-11"]["29"].lessons, ["3083"], "the same lesson is not listed twice");
+
+// --- cleaning ---------------------------------------------------------------
+is(clean(null).version, 1, "nothing at all still gives a usable state");
+is(clean({ questions: { a: { level: 99, seen: -3, wrong: "x" } } }).questions.a,
+   { level: 6, seen: 0, wrong: 0, dueAt: null, lastAt: null }, "nonsense is clamped, not trusted");
+is(clean({ points: "lots" }).points, 0, "a bad number becomes zero");
+is(Object.keys(clean({ surprise: true })).includes("surprise"), false, "unknown fields are dropped");
+
+// --- a lesson ---------------------------------------------------------------
+const lesson = {
+  id: "t", chapters: [{ id: "g1" }, { id: "g2" }],
+  exercises: [
+    { id: "u1", pick: 10, needs: ["g1"], items: Array.from({ length: 25 }, (_, i) => ({ key: `u1-${i}` })) },
+    { id: "u2", pick: 10, needs: ["g2"], items: Array.from({ length: 20 }, (_, i) => ({ key: `u2-${i}` })) }
+  ]
+};
+
+let p = empty();
+is(lessonStatus(p, lesson, TODAY).percent, 0, "an untouched lesson stands at zero");
+ok(!lessonStatus(p, lesson, TODAY).started, "and counts as not started");
+ok(!exerciseStatus(p, lesson, lesson.exercises[0], TODAY).available,
+   "an exercise whose chapter is unread serves no new questions");
+
+p.chaptersRead["t:g1"] = TODAY;
+ok(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).available, "reading the chapter opens it");
+is(lessonStatus(p, lesson, TODAY).nextChapter.id, "g2", "the next chapter is the first unread one");
+
+// One settled question out of twenty-five must not read as a finished exercise.
+p.questions["u1-0"] = { level: 6, seen: 1, wrong: 0, dueAt: "2027-01-01", lastAt: TODAY };
+is(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).share, 0.1,
+   "the round size is the floor under the denominator");
+is(lessonStatus(p, lesson, TODAY).percent, 5, "which keeps the lesson percentage honest");
+
+for (let i = 0; i < 10; i += 1)
+  p.questions[`u1-${i}`] = { level: 5, seen: 1, wrong: 0, dueAt: "2027-01-01", lastAt: TODAY };
+is(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).share, 1, "ten settled of ten seen is full");
+ok(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).secure, "and the exercise counts as secure");
+
+p.questions["u1-3"] = { level: 2, seen: 4, wrong: 2, dueAt: "2026-11-01", lastAt: "2026-11-01" };
+ok(!exerciseStatus(p, lesson, lesson.exercises[0], TODAY).secure, "one open mistake takes that away");
+is(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).due, 1, "and the question is due again");
+
+// --- the day's round --------------------------------------------------------
+const round = dayRound(p, [lesson], TODAY);
+is(round.due, 1, "the day's round finds the due question");
+is(round.lessons, 1, "and knows which lesson it came from");
+is(round.next.chapter.id, "g2", "and what reading would open up next");
+is(round.next.opens, 1, "including how many exercises that frees");
+
+// ----------------------------------------------------------------------------
+if (failed) {
+  console.error(`\n${failed} of ${ran} checks failed`);
+  process.exit(1);
+}
+console.log(`core: ok — ${ran} checks`);
