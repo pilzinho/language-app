@@ -87,11 +87,12 @@ export function ring(done, total, { size = 56, width = 6, label } = {}) {
                           "stroke-dasharray": `${circumference * share} ${circumference}`,
                           transform: `rotate(-90 ${size / 2} ${size / 2})` })
       : null,
-    svgEl("text", { class: "ring-text", x: size / 2, y: size / 2 + size * 0.11,
+    // The label grows with the ring. Both ratios are read off the drawn boards.
+    svgEl("text", { class: "ring-text", x: size / 2, y: size / 2 + size * 0.092,
+                    "font-size": Math.round(size * 0.265),
                     "text-anchor": "middle" }, `${done}/${total}`));
 }
 
-/** A medal with a ribbon. Stand-in until the real artwork exists. */
 export function medal(kind, size = 20) {
   return svgEl("svg", { class: `medal medal--${kind}`, width: size, height: size * 32 / 26,
                         viewBox: "0 0 26 32", fill: "none", role: "img", "aria-label": kind },

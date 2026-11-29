@@ -4,9 +4,10 @@
 import { el, clear, icon } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, rememberDue } from "./state.js";
-import { dayRound } from "./progress.js";
+import { dayRound, lessonStatus } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
+import { lessonPage } from "./views/lesson.js";
 
 const root = document.getElementById("app");
 
@@ -23,14 +24,16 @@ export function update(change) {
   render();
 }
 
+const hashOf = () => location.hash.replace(/^#\/?/, "");
+
 function route() {
-  const hash = location.hash.replace(/^#\/?/, "");
+  const hash = hashOf();
   const [name, ...rest] = hash.split("/").filter(Boolean);
   return { name: name ?? "", rest };
 }
 
 function render() {
-  const { name } = route();
+  const { name, rest } = route();
   clear(root);
 
   if (name === "") {
@@ -45,7 +48,19 @@ function render() {
     return;
   }
 
-  root.append(notBuiltYet(name));
+  if (name === "lesson" && rest.length === 1) {
+    const lesson = app.lessons.find(l => String(l.id) === rest[0]);
+    if (lesson) {
+      root.append(lessonPage({
+        lesson,
+        status: lessonStatus(app.state, lesson),
+        myQuestions: app.state.myQuestions.filter(q => String(q.lessonId) === rest[0]).length
+      }));
+      return;
+    }
+  }
+
+  root.append(notBuiltYet(hashOf()));
 }
 
 /** Honest placeholder: the screens arrive one at a time. */

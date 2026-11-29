@@ -27,6 +27,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .screen {
   min-height: 100dvh;
+  /* A phone layout. On a wider screen it stays a phone and sits in the middle,
+     rather than stretching a 390px design across a desktop browser. */
+  max-width: 440px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: var(--gap-5);
@@ -94,7 +98,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ring-track { stroke: var(--surface-2); }
 .ring-fill  { stroke: var(--muted); }
 .ring-text  {
-  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  font-family: var(--font-display); font-weight: 700;
   fill: var(--ink);
 }
 .card--accent .ring-track { stroke: var(--on-accent-sep); }
@@ -152,3 +156,62 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (prefers-reduced-motion: no-preference) {
   .card, .chip, .icon-button { transition: background-color .15s, color .15s; }
 }
+
+/* --- the lesson page ------------------------------------------------------ */
+
+/* Spacing here is set per section, not by one gap: the title hugs the top bar,
+   the buttons want air, and the tools sit at the bottom edge. */
+.screen--lesson { gap: 0; }
+
+.pill {
+  color: var(--muted); font-size: var(--t-tiny);
+  background: var(--surface); border-radius: var(--r-round);
+  padding: 6px 13px;
+}
+
+.lesson-title { display: flex; align-items: flex-start; gap: 14px; margin-top: var(--gap-2); }
+.lesson-title h1 {
+  flex-grow: 1;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-display); line-height: 1.12;
+}
+
+.big-buttons { display: flex; flex-direction: column; gap: 11px; margin-top: var(--gap-5); }
+
+.big-button {
+  display: flex; align-items: stretch; overflow: hidden;
+  padding: 0; min-height: 222px;
+}
+.big-mark {
+  width: 86px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2);
+}
+.card--accent .big-mark { background: var(--on-accent-box); }
+.big-body {
+  flex-grow: 1; min-width: 0;
+  padding: var(--gap-4) var(--page-x);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 13px;
+  text-align: center;
+}
+.big-body h2 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-display); line-height: 1.1;
+}
+.big-lead { font-size: var(--t-body); font-weight: 700; }
+.big-note { margin-top: var(--gap-1); color: var(--muted); font-size: var(--t-small); line-height: 1.35; }
+.card--accent .big-note { color: var(--on-accent-dim); }
+
+.spacer { flex-grow: 1; }
+
+.lesson-tools { display: flex; gap: 9px; margin-top: var(--gap-4); }
+.tool {
+  flex: 1 1 0; min-height: 46px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--surface); border-radius: 14px;
+  color: var(--muted); font-size: var(--t-tiny);
+}
+.tool:hover { color: var(--ink); }
+
+.lesson-code { margin-top: 14px; color: var(--faint); font-size: var(--t-label); }

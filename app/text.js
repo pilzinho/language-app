@@ -37,6 +37,22 @@ export const t = {
   noneMatch: "Hier steht gerade nichts.",
   noLessonsHint: "Sobald eine Lektion dazukommt, steht sie hier.",
 
+  // lesson page
+  basics: "Grundlagen",
+  practise: "Üben",
+  startReading: "Kapitel 1 lesen",
+  continueWith: i => `Weiter mit Kapitel ${i}`,
+  allRead: "Alles gelesen",
+  allReadHint: "Du kannst jedes Kapitel nachlesen.",
+  repeatQuestions: n => (n === 1 ? "1 Frage wiederholen" : `${n} Fragen wiederholen`),
+  fromExercises: n => (n === 1 ? "aus 1 Übung" : `aus ${n} Übungen`),
+  keepPractising: "Weiter üben",
+  secureOf: (n, total) => `${n} von ${total} Übungen sicher`,
+  startPractising: "Übungen starten",
+  exerciseCount: n => (n === 1 ? "1 Übung" : `${n} Übungen`),
+  myQuestions: "Meine Fragen",
+  statistics: "Statistik",
+
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
