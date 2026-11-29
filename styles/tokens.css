@@ -1,0 +1,73 @@
+/* The design system, in one place. Everything else reads from here.
+   Direction "Flächen": a soft neutral dark ground, surfaces told apart by
+   lightness rather than by borders, one working colour and one rare one. */
+
+:root {
+  color-scheme: dark;
+
+  /* Ground and surfaces. No border colour on purpose: if something needs a
+     visible line to be legible, it is probably the wrong surface. */
+  --ground:     #0E1014;
+  --surface:    #1A1E26;
+  --surface-2:  #272C37;
+  --surface-3:  #14171E;   /* dimmer than surface: not yet available */
+
+  /* Text */
+  --ink:    #ECEEF3;
+  --muted:  #8B91A1;
+  --faint:  #4E5563;
+
+  /* The working colour: progress, selection, primary buttons, "now". */
+  --accent:        #7C6CF5;
+  --accent-soft:   rgba(124, 108, 245, 0.16);
+  --accent-fill:   linear-gradient(160deg, #8E7FFF 0%, #6655E8 100%);
+  --on-accent:     #FFFFFF;
+  --on-accent-dim: rgba(255, 255, 255, 0.78);
+  --on-accent-sep: rgba(255, 255, 255, 0.24);
+  --on-accent-box: rgba(255, 255, 255, 0.18);
+
+  /* The rare colour. Rewards only — best round, new badge, streak.
+     Roughly once a session. That is why it lands. */
+  --celebrate:      #F2A65A;
+  --celebrate-soft: rgba(242, 166, 90, 0.16);
+
+  /* Badges */
+  --gold:   #E8C97A;
+  --silver: #C7D0DA;
+  --bronze: #C99A6E;
+
+  /* Right and wrong. Both differ in lightness, not only in hue. */
+  --right: #5EE0C0;
+  --wrong: #FF8585;
+
+  /* Shape */
+  --r-small:  12px;
+  --r-medium: 16px;
+  --r-large:  22px;
+  --r-round:  99px;
+
+  /* Rhythm */
+  --gap-1:  4px;
+  --gap-2:  8px;
+  --gap-3: 12px;
+  --gap-4: 16px;
+  --gap-5: 22px;
+  --gap-6: 32px;
+  --page-x: 20px;
+
+  /* Type. Atkinson Hyperlegible reads the body: the learner is parsing a
+     foreign language, so letterforms that cannot be confused are not a luxury. */
+  --font-text:    "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+
+  --t-display: 30px;
+  --t-title:   24px;
+  --t-head:    19px;
+  --t-body:    16px;
+  --t-small:   14px;
+  --t-tiny:    12.5px;
+  --t-label:   11px;
+
+  /* Touch targets never go below this. */
+  --tap: 44px;
+}

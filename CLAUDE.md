@@ -1,0 +1,87 @@
+# Working on this repo
+
+A small German-learning app for one learner, built as an installable web app
+served straight from GitHub Pages. Practice works offline; progress syncs
+through Firebase so it follows the person across devices.
+
+## Language
+
+**Everything is English: code, identifiers, comments, file names, commit
+messages, and documentation in this repo.** Two exceptions, both deliberate:
+
+- The lesson content is German. It is the material.
+- The app's own interface text is German, because the learner is German-speaking.
+  Keep every such string in one place so a second language is a second file,
+  never a hunt through the markup.
+
+This includes **field names in the data**. These names end up as keys in
+Firestore and in saved progress, and renaming them later forces a migration.
+`title`, not `titel`. `dueAt`, not `faellig`.
+
+## The rule that keeps this reversible
+
+We chose plain HTML, CSS and JavaScript: no framework, no bundler, no
+dependencies. A change is a changed file you push. That holds as long as one
+boundary holds:
+
+**The scheduler, the stored state and the derived numbers never touch the DOM.
+The views never schedule anything.**
+
+- `app/state.js` — load, save, migrate. No DOM.
+- `app/scheduler.js` — levels, intervals, what is due, what a round draws. No DOM.
+- `app/progress.js` — derived numbers for the screens. No DOM.
+- `app/views/*` — build screens from what those three return. No scheduling.
+
+Keep that line and moving to React later is a rewrite of the views over a day,
+with the heart of the app untouched. Blur it and the choice becomes permanent.
+
+## Item keys are forever
+
+Every exercise item carries a `key`. Progress is stored against it, in the
+browser and in Firestore. **Never change an existing key**, and never reuse one
+for a different question. Reordering, rewording and deleting other items must
+leave the remaining keys alone. If a sentence changes enough to be a different
+question, give it a new key and let the old one fall away.
+
+## Lessons
+
+`lessons/<id>.js`, one ES module per lesson. The contract is in
+`lessons/FORMAT.md` — read it before touching a lesson file. Before committing:
+
+```
+node tools/check-lesson.mjs lessons/<id>.js
+node tools/build-index.mjs
+```
+
+The checker is the contract. If it passes, the app can read the file.
+
+## Firebase
+
+Project `language-app-406ec`, SDK 13.4.0, loaded as ES modules from
+`https://www.gstatic.com/firebasejs/13.4.0/…`. The config in
+`app/firebase-config.js` is public by design; what protects the data are the
+Firestore rules and the authorised-domain list.
+
+Collections: `users/{uid}/…` (private), `public/{uid}` (first name, weekly
+points, streak, badges), `codes/{code}`, `nudges/{id}`, `questions/{id}`.
+
+**Write the daily log from the first version**: one small record per day with
+date, questions answered, how many were right, points, lessons touched and new
+badges, one document per month. The history screen comes much later, but a
+calendar cannot be filled in retrospect.
+
+## Design
+
+The canvas is the original: https://claude.ai/artifact/N6eNNsYsNiUxCyWjF556cp
+`design/` holds an export of the artboards as readable HTML — measurements,
+colours and spacing can be read straight out of the markup. It is a snapshot,
+not a source: change the canvas, then export again.
+
+Colours, type and spacing live in `styles/tokens.css`. Take values from there,
+never by hand out of an artboard.
+
+## Plan
+
+`PLAN.md` is an export of the planning document, which is where decisions are
+made and discussed: https://claude.ai/artifact/DssqFaZP2SeJRq1BJNoyPd
+Do not hand-edit the export; change the document and export again.

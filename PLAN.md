@@ -1,0 +1,502 @@
+# Deutsch-Lern-App: Plan
+
+Nov 23, 2026 · @Ferdi
+
+## Ziel und Rahmen
+
+Eine installierbare Lern-App für Deutsch-Lektionen, die ohne Netz funktioniert und den Fortschritt jeder lernenden Person getrennt speichert.
+
+Der Arbeitstitel ist **Sofia lernt Deutsch**.
+
+Den Anfang macht ein Freund, der Deutsch auf Niveau B1 lernt. Zwei Lektionen sind fertig: „Zweiteilige Präpositionen“ (DE\_B1\_1032G) mit sechs Grundlagen-Schritten und „Verben mit Präpositionen“ (DE\_B1\_3083G) mit acht Grundlagen-Schritten und acht Übungen; andere Lektionen dürfen beliebig viele davon haben. Ihr Aufbau wird die Vorlage für alle weiteren Lektionen.
+
+Die beiden bauen nicht aufeinander auf, sie teilen nur das Thema. Damit hat gleich die erste Fassung den Fall, für den im Lektionskopf `bautAuf` leer bleibt und allein `thema` die Verbindung herstellt.
+
+Diese Anforderungen stehen fest:
+
+- Offline üben, ohne Netz, nach einmaliger Installation
+- Fortschritt auf mehreren Geräten derselben Person
+- Anmeldung mit Name und E-Mail von Anfang an
+- Beliebig viele Lernende, jeder mit eigenem Fortschritt und ohne Verwaltungsaufwand
+
+Nicht Teil dieser Fassung: eine Veröffentlichung im Play Store, mehrere Profile auf einem Gerät, eine Lehrer-Ansicht und das Anlegen eigener Lektionen durch Lernende. Alles davon bleibt später möglich und ist unter „Offene Punkte“ notiert.
+
+## Aufbau im Überblick
+
+Alles, was zum Üben nötig ist, liegt auf dem Gerät. GitHub Pages liefert die App einmalig aus, Firebase hält nur den Fortschritt.
+
+&#91;embedded content: Aufbau · drei Teile\]
+
+Daraus folgt der Offline-Betrieb von selbst: Fällt das Netz weg, fehlt nur der Abgleich nach rechts — üben, prüfen und speichern laufen weiter. Kommt das Netz zurück, schickt Firestore die gesammelten Änderungen nach.
+
+## Was die App kann
+
+Die App hat drei Bildschirme: eine Übersicht aller Lektionen, die Lektion selbst und das Konto. Stufe 1 ist die erste benutzbare Fassung, Stufe 2 folgt direkt danach. Die Stufe lässt sich in der Tabelle umstellen.
+
+| Funktion | Was sie tut | Stufe |
+| --- | --- | --- |
+| Lektionsübersicht | Alle Lektionen als Kacheln, jede mit Fortschritt und Zahl der offenen Fehler | Stufe 1 |
+| Lektion üben | Lernziele, Grundlagen zum Ein- und Ausklappen, dann die Übungen der Lektion mit Sofort-Kontrolle | Stufe 1 |
+| Fehler-Training | Übt gezielt die Fragen, die am häufigsten falsch waren, über alle Lektionen hinweg | Stufe 1 |
+| Konto | Registrierung mit Name und E-Mail, Anmelden, Abmelden, Konto löschen | Stufe 1 |
+| Offline-Betrieb | Alle Lektionen und der eigene Stand liegen auf dem Gerät, Abgleich sobald Netz da ist | Stufe 1 |
+| Punkte | Punkte für jede richtige Antwort, sichtbar auf der Übersicht | Stufe 2 |
+| Tagesserie | Zählt aufeinanderfolgende Tage mit mindestens einer Übungsrunde | Stufe 2 |
+| Abzeichen | Bronze, Silber, Gold je Lektion, abhängig von der Fehlerquote | Stufe 2 |
+| Wochenziel | Selbst gesetzte Zahl an Runden pro Woche, mit Fortschrittsring | Später |
+| Erinnerung | Hinweis auf Fälliges und Vorgemerktes beim Öffnen der App | Später |
+| Wiederholungsplan | Jede Frage zählt ihre Fehler und kommt je nach Stufe früher oder später wieder | Stufe 1 |
+| Schwierigkeit je Bereich | Leicht bis schwer, von Hand gesetzt oder aus den eigenen Fehlern gemessen | Stufe 1 |
+| Vormerken | Einzelne Übung zum Wiederholen vormerken, auf Wunsch mit Datum | Stufe 2 |
+| Freunde über Code | Ein kurzer Code verbindet zwei Konten, beide sehen die Punkte des anderen | Stufe 2 |
+| Bestenliste | Punkte der laufenden Woche im Vergleich mit den verbundenen Freunden | Stufe 2 |
+| Bonuspunkte ausgeben | Joker für die Serie, freischaltbare Farbthemen, Hinweise ohne Punktverlust | Später |
+| Stups an Freunde | Kurze Anstupser, die beim nächsten Öffnen der App erscheinen | Später |
+| Frage stellen | Zu jedem Grundlagen-Schritt und jeder Übung eine Frage absenden, die gespeichert wird | Stufe 1 |
+| Lehrer sieht Fragen | Ein Konto mit Lehrer-Rolle liest die Fragen der verbundenen Lernenden und antwortet | Später |
+| Wochenwette | Ziel für die Woche mit einem echten Einsatz, als Duell oder mit eigenem Ziel je Person | Später |
+
+Die Lektion selbst ist fertig und wird nur in die App eingepasst. Neu sind die Übersicht, das Konto und alles, was über mehrere Lektionen hinweg zählt.
+
+## Aufbau und Bedienung einer Lektion
+
+Eine Lektion ist nicht mehr eine lange Seite, sondern drei Zustände. Entschieden am 25. November 2026, nach drei Entwurfsrichtungen; gewählt wurde die Richtung „Fokus“.
+
+**Start.** Titel, Niveau, drei Zahlen zum eigenen Stand und zwei große Flächen: Grundlagen oder Üben. Wer die Grundlagen nicht mehr braucht, ist mit einem Tipp beim Üben. Darunter klein: Fragen, Statistik, Einstellungen.
+
+**Grundlagen.** Die Schritte zum Nachlesen, wie bisher zum Ein- und Ausklappen. Schritt 1 ist reines Nachschlagewissen und fällt aus der Nummerierung; er hängt als „Nachschlagen“ am Ende und wird von dort verlinkt, wo man ihn braucht. So beginnt die Lektion bei ihrem Thema.
+
+**Üben.** Eine Liste, in der jede Übung eine Zeile ist und ihren Zustand zeigt: fällig, offene Fehler, Abzeichen. Ein Tipp startet den Durchlauf.
+
+### Der Durchlauf
+
+Eine Aufgabe auf einmal. Oben ein Zeichen zum Verlassen, der Zähler und das Fragezeichen, darunter ein Balken aus einem Segment je Aufgabe. Die Aufgabe steht groß in der Mitte, die Rückmeldung direkt darunter, unten ein Knopf.
+
+Der Knopf hat zwei Zustände: **Prüfen**, solange etwas zu prüfen ist, sonst **Weiter**. Bei einer Auswahl gibt es nichts zu prüfen — der Tipp auf die Antwort ist die Antwort, die Rückmeldung kommt sofort, der Knopf heißt Weiter. Beim Satzbau prüft die Seite von selbst, sobald das letzte Kärtchen liegt; vorher braucht es keinen Knopf und keinen Hinweis, was noch fehlt.
+
+**Grundlagen, Frage und Vormerken öffnen sich als Fläche über der Aufgabe**, nicht als Sprung. Die Aufgabe bleibt darunter stehen, Schließen führt genau dorthin zurück. Die Grundlagen-Fläche zeigt nur den passenden Schritt. Ihr Knopf ist ein Buchsymbol — dasselbe, das auf der Startseite mit Wort danebensteht, damit es dort gelernt wird, bevor es hier allein auftritt.
+
+### Tippen und Tastatur
+
+Tippen bleibt. Antippen statt Tippen wäre leichter zu bedienen, macht aber aus „produzieren“ ein „wiedererkennen“, und bei vier Kärtchen errate ich die Präposition auch ohne sie zu wissen.
+
+Die Tastatur lässt sich **nicht** von sich aus öffnen: Mobile Browser tun das nur auf eine echte Nutzergeste hin, ein `focus()` beim Betreten eines Bildschirms wird auf iOS ignoriert. Was geht, ist besser: Der Tipp auf „Weiter“ ist eine Geste, also bekommt das Feld der nächsten Aufgabe im selben Handler den Fokus — die Tastatur bleibt offen und man tippt durch. Daraus folgt: Bei Tipp-Übungen ist der Bildschirm **durchgehend mit Tastatur** geplant, nicht als Ausnahme. Dann springt nichts. Öffnet sich eine der Flächen, geht die Tastatur weg und kommt beim Schließen mit dem Fokus zurück.
+
+Ob iOS sich daran hält, zeigt sich erst auf einem echten Gerät. Das gehört zum Ersten, was auszuprobieren ist.
+
+### Am Ende einer Runde
+
+Ergebnis, Punkte und Tagesziel — mehr nicht. Was der Wiederholungsplan aus den Antworten gemacht hat, ist Buchhaltung und gehört in die Statistik, nicht in eine Gratulation. Ein großer Ring füllt sich auf das Ergebnis, die Punkte zählen hoch, das Tagesziel schließt sich als zweiter kleiner Ring; Bewegung sparsam und abgeschaltet, wenn das Gerät weniger Bewegung verlangt. Eine Zeile wechselt zwischen den Runden, damit der Bildschirm beim zwanzigsten Mal nicht gleich aussieht.
+
+Zwei Knöpfe: **Noch einmal** und **Nächste Übung**.
+
+### Was von der Seite verschwindet
+
+Drei Arten von Text fliegen raus. **Leere Zustände, die sich erklären** („Noch keine Abzeichen. Eine Übung ganz ohne Fehler bringt Gold.“, „Nichts vorgemerkt.“): Der Abschnitt erscheint erst, wenn es etwas zu zeigen gibt. **Bedienhinweise für eine sichtbare Bedienung** („Jeden Abschnitt kannst du zuklappen: Tippe dazu auf seine Überschrift.“): Der Pfeil sagt das bereits. **Hinweise über die Technik** („Serie und Termine richten sich nach der Uhr dieses Geräts.“): kein Lernstoff.
+
+Dazu: der viersätzige Einleitungstext im Kopf auf höchstens einen Satz, „Sprache: Deutsch“ und die Lektionsnummer weg, der Satz über die Zufallsauswahl weg, der Fußtext weg, die Erklärzeile unter der Statistik weg, „noch zu wenige Antworten“ bei der Schwierigkeit weg, und der Absatz über Stufen und Zähler im Fehlerkasten auf eine Zahl und einen Knopf. Die Knöpfe „Alle Übungen neu mischen“ und „Alles zuklappen“ entfallen: Sie lösen Probleme der langen Seite, die es nicht mehr gibt. Die Lingoda-Herkunft bleibt, klein und am Fuß.
+
+Ein großer Teil dieser Texte ist gar kein Seitentext, sondern **Einstellungen**: wo der Fortschritt liegt, die Datei-Sicherung, der Hinweis auf ungesicherte Antworten, das Zurücksetzen, die Geräte-Uhr. Sie standen zwischen den Übungen, weil es keinen anderen Ort gab. Den gibt es jetzt.
+
+## Die App um die Lektionen herum
+
+Beim Öffnen erscheint die Lektionsliste, ohne Begrüßung. Die App wird für zehn Minuten Üben geöffnet, jeden Tag — ein Begrüßungsbildschirm wäre eine Mautstelle, und „Hallo“ mit Namen ist nach zwei Wochen Rauschen.
+
+&#91;embedded content: Wanderung · 8 Bildschirme\]
+
+Von der Liste führen zwei Wege zum Üben: der kurze über die Tagesrunde, der lange über eine einzelne Lektion. Quer dazu liegen das Konto und, von der Lektion aus, Fragen und Statistik.
+
+### Die Tagesrunde
+
+Über der Liste steht, was heute ansteht, in zwei getrennten Zeilen mit je einem Knopf:
+
+- **Wiederholen** · 12 Fragen
+- **Neu** · Schritt 3 von 7 lesen und üben
+
+Getrennt, weil die beiden unterschiedlich viel Zeit kosten. Der erste Teil ist jeden Tag etwa gleich lang, der zweite ist der, der länger dauert — und weil er als eigene Zeile dasteht, sieht man es vorher und nicht mitten in der Runde. Das Wiederholen mischt dabei über alle Lektionen hinweg, nach demselben Stufenplan.
+
+Sie hat zwei Teile, und das ist wichtig: Ein Wiederholungssystem zeigt von sich aus nur, was fällig ist, und hat keine Vorwärtskante — wer ihm folgt, pflegt für immer das, was er schon kann. Deshalb gehört das Neue dazu. Nimmt man beides in einer Runde, kommt das Fällige zuerst, damit eine abgebrochene Runde das Wichtigere erledigt hat.
+
+### Eine neue Lektion kostet Zeit — in Portionen
+
+Eine neue Lektion braucht zuerst ihre Grundlagen, nicht nur ihre Übungen. Würde die Tagesrunde einfach Fragen aus einer ungelesenen Lektion ziehen, wären sie reihenweise falsch, fielen alle auf Stufe 1, und der Fehlerzähler füllte sich mit Dingen, die keine Fehler sind, sondern noch nicht erklärt.
+
+Die Lösung steckt bereits in den Daten: **Jede Übung verweist auf ihren Grundlagen-Schritt.** Bisher war das nur ein Link; es sagt aber genauso, welche Erklärung eine Aufgabe voraussetzt. Damit wird eine neue Lektion in Portionen gelernt statt am Stück: einen Schritt lesen, danach genau die Übungen, die auf ihn verweisen. **Eine Frage erscheint nie, bevor ihre Erklärung gelesen ist.**
+
+Drei Regeln dafür:
+
+1. Ein Schritt gilt als gelesen, wenn er geschlossen wurde.
+2. Eine Übung wird für neue Fragen freigegeben, wenn **alle** ihre verwiesenen Schritte gelesen sind. Übung 3 verweist auf die Schritte 2, 3 und 4 und kommt damit später als Übung 1, die nur Schritt 3 braucht. Eine Übung ohne Verweis ist sofort frei.
+3. Der neue Teil lässt sich überspringen. An manchen Tagen hat man fünf Minuten; dann bleibt die Kante stehen, wo sie ist.
+
+Die Vorwärtskante ist damit nicht mehr „die nächste Lektion“, sondern **der nächste ungelesene Schritt**. Feiner, und weiterhin ohne Zutun: Ist eine Lektion durch, rückt sie zur nächsten. In der Liste trägt diese Lektion die Markierung **„als Nächstes“**.
+
+Zeitangaben wie „etwa 8 Minuten“ gibt es bewusst nicht: Geschätzte Zeiten sind oft falsch, und falsche ärgern mehr, als fehlende vermisst werden. Stattdessen steht da, was ansteht — „Schritt 3 von 7 · 3 Übungen“.
+
+Darüber nur eine schmale Zeile mit Serie und Punkten. Mehr Statistik nicht.
+
+### Die Liste
+
+Feste Reihenfolge nach Nummer, nichts rutscht: Die Lektionen bauen aufeinander auf, und eine Liste, die sich täglich neu sortiert, macht das Wiederfinden schwer. Was fällig ist, wird **markiert statt nach oben geschoben**. Dazu drei Filter als Chips: Alle, Fällig, Mit Fehlern.
+
+**Erledigtes wird nicht ausgeblendet**, und das folgt aus dem Stufenplan: Eine Lektion ist nie fertig, sie hat nur heute nichts offen und in vier Tagen wieder. Ausblenden würde genau das verstecken, was wiederkommt. In der Zeile steht dann ruhig „nichts fällig“.
+
+Je Zeile vier Angaben, nämlich die, die über das Antippen entscheiden: Titel, ein dünner Balken für den Anteil, der sitzt, die Zahl der heute fälligen Fragen, das beste Abzeichen. Nicht: gesammelte Punkte, letztes Übungsdatum, Zahl der Übungen — das gehört in die Lektion.
+
+Bei mehr als etwa dreißig Lektionen würde die eine lange Liste unübersichtlich; dann nach Thema gruppieren. An der Datenstruktur ändert das nichts, weil das Thema schon darin steht.
+
+### Konto statt Profil
+
+Ein Bildschirm, erreichbar über ein Symbol oben rechts: Name, E-Mail, Freunde-Code, Abmelden, Speicherort, Datei-Sicherung, Zurücksetzen, später die Freunde. „Profil“ würde mehr versprechen, als dahinter steckt.
+
+**Angemeldet wird mit Name und E-Mail-Adresse, ohne Passwort.** Die Anmeldung läuft über einen Link, den Firebase an die Adresse schickt: nichts zu merken, keine Passwort-vergessen-Hilfe nötig. Der Preis dafür ist ein Griff ins Postfach, wenn man sich auf einem neuen Gerät zum ersten Mal anmeldet.
+
+Dazugekommen sind seither der Verlauf, die Liste der vorgemerkten Übungen und die Seite „Was bedeutet was?“. Damit hängen an diesem Symbol vier Dinge, die mit dem Konto nichts zu tun haben — der Name wird irgendwann falsch sein, und „Mehr“ trifft es dann besser. Entschieden wird das erst beim Bauen, weil es nur eine Beschriftung ist.
+
+### Wie eine Lektion beschrieben wird
+
+Drei Angaben in `lektionen/index.json`, nur die erste ist Pflicht:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `nummer` | Platz in der Liste, und damit die Vorwärtskante |
+| `thema` | freiwillig, dient als Filter |
+| `bautAuf` | freiwillig, null bis zwei Kennungen |
+
+Einen Abhängigkeitsbaum gibt es bewusst nicht. Bei einer Handvoll Lektionen aus einem Kurs ist das Pflegeaufwand, der sich nie auszahlt, und er erzwingt eine Genauigkeit, die es nicht gibt — diese Lektion setzt Artikel voraus, aber wie sehr?
+
+`bautAuf` erzeugt **nur einen Hinweis, keine Sperre**: auf der Lektionsseite „Baut auf Akkusativ und Dativ auf“ mit Link dorthin, in der Liste eine leise Notiz, wenn die Voraussetzung selbst noch nicht sitzt. Gesperrt wird nichts: Wer mit dem Konjunktiv anfangen will, soll das können. Eine Sperre verhindert nur, dass die App so benutzt wird, wie es gerade passt — beim freiwilligen Lernen der sicherste Weg, dass sie liegen bleibt.
+
+Ausgefüllt werden die Felder beim Umwandeln des PDFs, nicht vom Lernenden: Wer die Lektion ohnehin ganz liest, sieht dabei, was sie voraussetzt. Das JSON lässt sich jederzeit im Browser auf GitHub korrigieren. Die `id` bleibt dabei stabil, auch wenn der Titel sich ändert — dieselbe Regel wie bei den Kennungen der Aufgaben.
+
+## Wiederholen und Fehler
+
+Jede einzelne Frage führt mit, wie oft sie richtig und wie oft sie falsch beantwortet wurde. Daraus ergibt sich zweierlei: wann sie wiederkommt, und wie schwer ein Bereich für dich ist.
+
+Je Frage wird gespeichert:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `falsch` | Wie oft sie insgesamt falsch beantwortet wurde |
+| `richtig` | Wie oft insgesamt richtig |
+| `inFolge` | Richtige hintereinander, setzt die Stufe |
+| `stufe` | 1 bis 6 |
+| `faellig` | Ab welchem Tag sie wieder drankommt |
+| `zuletzt` | Wann sie zuletzt dran war |
+
+Anders als bisher zählt nicht mehr nur der erste Versuch. Jede falsche Antwort erhöht den Zähler, auch beim zehnten Mal.
+
+&#91;embedded content: Wiederholung · 6 Stufen\]
+
+Eine falsche Antwort wirft die Frage auf Stufe 1 zurück, egal wie weit oben sie stand. Ein hartnäckiger Fehler taucht damit schnell wieder auf, während Sicheres in immer größeren Abständen kommt.
+
+**Eine Runde** wird in dieser Reihenfolge gefüllt:
+
+1. Vorgemerkte Übungen, deren Tag erreicht ist
+2. Fällige Fragen, die mit den meisten Fehlern zuerst
+3. Fragen, die noch nie dran waren
+4. Aufgefüllt mit dem, was am längsten nicht dran war
+
+**Was du daraus siehst:** je Übung und je Lektion die Zahl der Fragen mit mindestens einem Fehler, dazu eine Liste der zehn Fragen, die dir am häufigsten danebengegangen sind.
+
+**Schwierigkeit je Bereich.** Jeder Grundlagen-Schritt und jede Übung trägt einen Grad von leicht bis schwer, aus zwei Quellen:
+
+- **Gemessen** aus der Fehlerquote der Fragen des Bereichs. Grundlagen-Schritte haben keine eigenen Fragen, darum zählen dort die Übungen, die auf den Schritt verweisen — diese Verknüpfung gibt es in der Lektion bereits.
+- **Gesetzt** von Hand, mit einem Regler im Bereich selbst. Von Hand gesetzt schlägt gemessen.
+
+Der Grad steht auf der Übersicht und steuert, wie oft ein Bereich zum Üben vorgeschlagen wird.
+
+**Vormerken.** Jede Übung hat einen Knopf „wiederholen“. Ohne Datum landet sie in der Liste „Vorgemerkt“ auf der Startseite. Mit Datum erscheint sie dort ab diesem Tag ganz oben. Eine Meldung aufs Handy bei geschlossener App gibt es nicht, weil die App ohne Push auskommt.
+
+## Gamification und Freunde
+
+Punkte, Serie und Abzeichen entstehen aus dem Üben selbst. Bonuspunkte sind die Währung, die man ausgeben kann, und Freunde machen daraus einen Vergleich.
+
+Die Zahlen sind ein Vorschlag und später leicht zu ändern:
+
+| Wofür | Punkte |
+| --- | --- |
+| Richtige Antwort | 10 |
+| Beim ersten Versuch richtig | 5 dazu |
+| Runde ohne einen Fehler | 25 dazu |
+| Eine Frage auf Stufe 6 gebracht | 20 dazu |
+| Tagesziel erreicht | 30 dazu |
+
+**Serie.** Zählt Tage hintereinander mit mindestens einer Runde. Ein verpasster Tag setzt sie auf null, es sei denn, ein Joker fängt ihn ab.
+
+**Abzeichen.** Bronze, Silber und Gold je Lektion nach Fehlerquote, dazu Abzeichen für Serien von 7, 30 und 100 Tagen und für eine Lektion ganz ohne Fehler.
+
+**Bonuspunkte** sind eine zweite Währung. Es gibt sie für erreichte Tagesziele und neue Abzeichen, nicht für einzelne Antworten. Ausgeben kann man sie für:
+
+- Einen Joker, der eine gerissene Serie rettet
+- Den Einsatz für eine Wochenwette
+
+**Freunde über einen Code.** Jedes Konto bekommt einen sechsstelligen Code. Wer ihn eingibt, verbindet die beiden Konten in beide Richtungen; trennen geht jederzeit einseitig.
+
+Geteilt werden nur Vorname, Punkte der laufenden Woche, Serie und Abzeichen. Nicht geteilt werden Fehler, Antworten und die E-Mail-Adresse. Technisch liegt dafür ein zweites, kleines Dokument neben den privaten Daten — die Fehlerdaten bleiben, wo sie sind.
+
+**Bestenliste.** Die Punkte der laufenden Woche, Montag bis Sonntag, im Vergleich mit den verbundenen Freunden. Mehr als eine Handvoll Freunde ist nicht vorgesehen.
+
+**Wochenwette.** Zwei verbundene Freunde machen sich ein Ziel für die kommende Woche aus und setzen etwas darauf: wer den nächsten Kaffee zahlt, wer das nächste Restaurant aussucht. Einer schlägt vor, der andere nimmt an oder lehnt ab.
+
+Zwei Spielarten, weil ein reines Punkte-Duell unfair wird, sobald einer mehr Zeit hat oder schon weiter ist:
+
+- **Duell**: Wer in der Woche mehr Punkte hat, gewinnt. Passt bei ähnlichem Stand.
+- **Eigenes Ziel**: Jeder nennt seine eigene Zahl, etwa 500 Punkte oder fünf Übungstage. Wer sein Ziel verfehlt, zahlt. Passt auch bei sehr ungleichen Lernenden und lenkt den Ehrgeiz auf die eigene Leistung.
+
+Festlegungen: Die Woche läuft Montag bis Sonntag wie die Bestenliste. Bei Gleichstand zahlt niemand. Der Einsatz ist freier Text — die App weiß nichts von Geld, sie hält nur fest, was ausgemacht wurde. Der Ausgang erscheint, sobald jemand die App öffnet. Beide können eine Wette als eingelöst abhaken, und eine kurze Liste zeigt die vergangenen: „Ben schuldet dir noch einen Kaffee“ ist eine erstaunlich wirksame Erinnerung.
+
+Einsetzen lassen sich auch **Bonuspunkte**: Beide legen denselben Betrag in die Wette, der Gewinner bekommt beides. Damit trägt die Wette auch dann etwas aus, wenn gerade kein Kaffee ansteht.
+
+Die Punkte schreibt jeder von seinem eigenen Gerät, mit seinen eigenen Zugangsdaten, und die Lektionsdateien enthalten die Lösungen. Fälschungssicher ist das nicht und kann es in dieser Bauweise auch nicht werden — dafür müsste die Bewertung auf einen Server wandern, der die Antworten kennt und die App nicht. Vier Maßnahmen nehmen wir trotzdem mit, weil sie die App auch für ehrliche Nutzung besser machen: Punkte nur für die erste richtige Antwort einer Frage pro Tag, dazu eine Tagesobergrenze; Woche und Serie aus der Serverzeit statt der Gerätezeit; eine Regel, dass Punkte nur steigen dürfen und nur um einen plausiblen Betrag je Schreibvorgang; und die Zahl der Übungen neben den Punkten, damit ein unglaubwürdiges Verhältnis auffällt. Darüber hinaus bleibt die Wette eine Abmachung unter Freunden.
+
+**Stups.** Ein kurzer Anstupser an einen Freund, höchstens einer pro Tag und Person. In zwei Ausbaustufen, und beide kommen zuletzt. Zuerst still: Der Stups wird abgelegt und erscheint, sobald der Freund die App das nächste Mal öffnet. Das kostet nichts und braucht kein Zahlungsmittel. Danach als echte Benachrichtigung aufs Handy.
+
+**Zu den Kosten von Push.** Die Zustellung selbst ist kostenlos: Firebase Cloud Messaging berechnet nichts, in unbegrenzter Menge. Geld kostet allenfalls das Auslösen. Ein Anstupser kann nicht vom Gerät aus verschickt werden, weil dafür ein geheimer Schlüssel nötig wäre, der in einer Web-App nicht sicher liegt. Es braucht also eine kleine Funktion bei Google dazwischen, und die verlangt den Blaze-Tarif mit hinterlegtem Zahlungsmittel.
+
+Abgesichert wird das durch eine **Ausgabenobergrenze von 50 Cent** auf die Funktionen. Google hält bei Erreichen des Betrags weitere kostenpflichtige Nutzung von selbst an und gibt sie zum Monatsanfang wieder frei; Firebase empfiehlt diese Obergrenze für Funktionen ausdrücklich. Ein reines Warn-Budget genügt dafür nicht, es bremst nichts. Dazu ein zweites Warn-Budget über einen Cent, damit eine E-Mail kommt, sobald überhaupt der erste Cent anfällt.
+
+Zur Größenordnung: Ein Stups ist ein Funktionsaufruf. Frei sind zwei Millionen Aufrufe im Monat. Hundert Stupser am Tag ergeben dreitausend.
+
+Zwei Dinge gehören zur Wahrheit dazu. Der Blaze-Tarif gilt für das ganze Projekt, nicht nur für die Funktion, und eine Obergrenze gilt je Dienst — ein Deckel auf die Funktionen deckelt die Datenbank nicht mit. Und der Deckel lässt sich kaum echt erproben, weil man dafür erst das große Freikontingent aufbrauchen müsste. Prüfbar ist, dass er aktiv ist und auf den richtigen Dienst zeigt. Bis zu diesem Schritt bleibt das Projekt auf dem kostenlosen Tarif, ganz ohne Zahlungsmittel.
+
+Ein Nebeneffekt des niedrigen Deckels: Jede Veröffentlichung der Funktion legt ein Abbild im Speicher ab, und dafür fallen jenseits des ersten halben Gigabyte ein paar Cent an. Das kann den Deckel auslösen und die Funktionen bis zum Monatsanfang sperren. Kein Fehler und kein Schaden, nur ein Grund, nicht zu erschrecken — und notfalls den Deckel kurz anzuheben.
+
+Weitere Möglichkeiten, die sich in anderen Apps bewährt haben, als Auswahl für später: tägliche Aufgaben wie „heute zwanzig Fragen“, ein Wochen-Duell gegen einen Freund, ein Level aus den Gesamtpunkten, ein kurzer Rückblick am Monatsende, Farbthemen gegen Bonuspunkte und ein Hinweis in einer Übung, der keine Punkte kostet.
+
+## Fragen stellen
+
+In der Überschrift jedes Grundlagen-Schritts und jeder Übung sitzt ein kleines Fragezeichen. Ein Druck darauf öffnet ein Feld, die Frage geht ab und wird samt ihrem Ort gespeichert. Beantwortet wird sie vorerst persönlich.
+
+**Zuerst nur das Stellen.** Das Fragezeichen steht neben dem Pfeil zum Ein- und Ausklappen, in einer Übung zusätzlich an jeder einzelnen Aufgabe. Es bleibt klein und zurückhaltend, damit es beim Üben nicht stört. Gespeichert wird:
+
+| Feld | Inhalt |
+| --- | --- |
+| `von` | Kennung des Lernenden |
+| `lektion` | Welche Lektion |
+| `bereich` | Grundlagen-Schritt oder Übung, mit Nummer |
+| `aufgabe` | Die konkrete Aufgabe, bei der die Frage entstand, falls aus einer Übung |
+| `text` | Was der Lernende wissen will |
+| `zeit` | Wann abgeschickt |
+| `zustand` | offen oder erledigt |
+
+Der Bezug kommt von selbst mit: Wer in Übung 5 an einer bestimmten Aufgabe hängt, schickt genau diese mit, ohne sie abzutippen. Das ist der eigentliche Wert gegenüber einer Nachricht per Messenger.
+
+Unter „Meine Fragen“ sieht der Lernende seine eigenen Fragen nach Lektion gruppiert und hakt sie ab, sobald die Antwort da ist. Ohne Netz gestellte Fragen gehen raus, sobald wieder Netz da ist.
+
+**Später das Lehrer-Konto.** Ein Konto bekommt eine zusätzliche Rolle. Verbunden wird wie bei Freunden über einen Code, nur mit anderer Bedeutung: Der Lernende gibt den Code des Lehrers ein und gibt damit seine Fragen frei. Der Lehrer sieht eine Liste der offenen Fragen mit Lektion und Bereich daneben und schreibt eine Antwort, die beim Lernenden am Bereich erscheint.
+
+Was das Lehrer-Konto nicht sieht: Fehlerzähler, Punkte, gegebene Antworten. Nur das, was der Lernende selbst abgeschickt hat.
+
+Die Regeln dafür:
+
+```
+match /fragen/{id} {
+  allow create: if request.auth != null && request.resource.data.von == request.auth.uid;
+  allow read, update: if request.auth != null && resource.data.von == request.auth.uid;
+}
+```
+
+Später kommt ein zweites Leserecht für die Kennung dazu, die der Lernende freigegeben hat.
+
+Weil die Fragen von Anfang an in derselben Datenbank liegen, kostet das Lehrer-Konto später nur dieses Leserecht und eine Ansicht. Keine Umstellung, und keine alten Fragen, die umziehen müssten.
+
+## Daten
+
+Die Lektionen liegen als Dateien im Repo, der Fortschritt jeder Person in Firestore. Auf dem Gerät hält Firestore selbst eine vollständige Kopie, aus der die App auch ohne Netz antwortet.
+
+**Lektionen** sind statisch. Je Lektion eine Datei mit Titel, Lernzielen, den Grundlagen und den Aufgaben-Pools, so wie die fertige Seite sie heute schon enthält. Sie enthalten keine Benutzerdaten und werden mit der App ausgeliefert.
+
+**Benutzerdaten** stehen unter einer Kennung, die Firebase beim Registrieren vergibt:
+
+| Pfad | Inhalt |
+| --- | --- |
+| `users/{uid}` | Name, E-Mail, Datum der Registrierung, Wochenziel, eigener Freunde-Code, Version der Datenstruktur |
+| `users/{uid}/lektionen/{lektionId}` | Je Frage die Zähler und die Stufe, dazu Punkte, Abzeichen, Schwierigkeit je Bereich und Vormerkungen |
+| `users/{uid}/statistik/gesamt` | Punkte insgesamt, Tagesserie, letzter geübter Tag, Bonuspunkte, Joker |
+| `oeffentlich/{uid}` | Vorname, Punkte der Woche, Serie, Abzeichen — was Freunde sehen |
+| `codes/{code}` | Verweist auf die Kennung, damit ein eingegebener Code gefunden wird |
+| `anfragen/{id}` | Offene Freundschaftsanfragen, bis die Gegenseite zustimmt |
+| `stups/{id}` | Eingegangene Anstupser, bis sie beim Öffnen gezeigt wurden |
+| `fragen/{id}` | Gestellte Fragen mit Lektion, Bereich, Text und Zustand |
+| `wetten/{id}` | Wochenwetten mit Einsatz, Zielen, Zustand und Ausgang |
+
+Ein Dokument je Lektion statt eines großen: So wird beim Üben nur geschrieben, was sich wirklich geändert hat, und die Grenze von 256 KB je Dokument bleibt weit entfernt.
+
+**Die Sicherheitsregeln** liegen auf dem Server und sind der Grund, warum der Firebase-Schlüssel offen in der App stehen darf:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+Für die Freunde kommen drei weitere Regeln dazu. Die genaue Fassung schreiben wir im Freunde-Schritt, weil dort auch die Prüfung gehört, dass ein Stups nur von einem verbundenen Freund kommt:
+
+```
+match /oeffentlich/{uid} {
+  allow read: if request.auth != null;
+  allow write: if request.auth != null && request.auth.uid == uid;
+}
+match /codes/{code} {
+  allow read: if request.auth != null;
+  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+}
+match /stups/{id} {
+  allow create: if request.auth != null && request.resource.data.von == request.auth.uid;
+  allow read, delete: if request.auth != null && resource.data.an == request.auth.uid;
+}
+```
+
+Ein Anstupser geht also nicht in den privaten Bereich des Freundes, sondern in ein eigenes Postfach. Das ist der Grund für die vierte Zeile in der Tabelle oben.
+
+Niemand kommt an die Daten einer anderen Person, auch nicht über eine veränderte App: Die Prüfung passiert bei Firebase, nicht im Browser.
+
+Die Sicherung als Datei bleibt zusätzlich erhalten, als Export für den Fall, dass jemand sein Konto verliert.
+
+### Wenn sich die Struktur ändert
+
+In der Testphase wird sich an der Struktur etwas ändern. Darauf ist der Aufbau vorbereitet.
+
+Der häufigste Fall kostet nichts: Firestore hat kein festes Schema, ein neues Feld braucht keine Migration. Alte Dokumente haben es einfach nicht, und die App behandelt einen fehlenden Wert als Standardwert. Nur Umbenennen, Verschieben oder eine geänderte Bedeutung erfordert, vorhandene Daten anzufassen.
+
+Dafür trägt jedes Benutzerdokument eine **Version der Datenstruktur**. Beim Öffnen sieht die App eine ältere Fassung, rechnet die eigenen Daten um und schreibt sie mit der neuen Nummer zurück. Kein Skript, keine Ausfallzeit, und es funktioniert auch, wenn jemand die App erst Wochen später wieder öffnet. Für größere Umstellungen kommt stattdessen ein einmaliges Skript mit dem Admin-SDK zum Einsatz, das alles liest, umbaut und zurückschreibt.
+
+Zugriff auf die Daten besteht jederzeit über die Firebase-Konsole und über dieses Skript. Googles eingebauter Export fällt aus, solange das Projekt im kostenlosen Tarif läuft — er setzt den Blaze-Tarif voraus. Eine Sicherung vor einem Umbau ist deshalb ebenfalls ein kleines Skript, das alles in eine JSON-Datei zieht.
+
+Der Vollständigkeit halber: Solange nur wenige Tage Fortschritt bestehen, ist Löschen und Neuanfangen die schnellere Antwort. Eine Migration lohnt erst, wenn wirklich Wochen darin stecken.
+
+Der Schlüssel für das Admin-SDK gehört niemals ins Repo und niemals in die App. Er liegt nur auf dem Rechner, auf dem das Skript läuft.
+
+## Das Repo
+
+Reine Dateien, kein Bauschritt. GitHub Pages liefert den Ordner so aus, wie er im Repo liegt, und Firebase kommt als Modul direkt von Google dazu. Damit gibt es nichts, was vor einer Veröffentlichung erst übersetzt werden muss.
+
+```
+index.html               Einstieg, lädt die App
+manifest.webmanifest     Name, Icon, Farben: macht die App installierbar
+sw.js                    Service Worker, legt alle Dateien für offline ab
+app/
+  start.js               Übersicht über alle Lektionen
+  lektion.js             Eine Lektion anzeigen
+  uebungen.js            Die Übungs-Engine der fertigen Seite
+  konto.js               Registrieren, anmelden, abmelden
+  speicher.js            Fortschritt lesen und schreiben
+  firebase.js            Zugangsdaten und Start von Firebase
+  punkte.js              Punkte, Serie, Abzeichen, Wochenziel
+  wiederholung.js        Stufen, Fehlerzähler, Auswahl einer Runde
+  freunde.js             Code, Bestenliste, Stups
+stil/
+  app.css                Das gesamte Aussehen
+lektionen/
+  index.json             Liste aller Lektionen, in der Reihenfolge der Übersicht
+  verben-praepositionen.js
+  zweiteilige-praepositionen.js
+  FORMAT.md              Das Format einer Lektionsdatei: für App, Skill und Prüfskript
+werkzeug/
+  pruefe.mjs             Prüft eine Lektionsdatei vor dem Commit
+icons/
+  icon-192.png  icon-512.png
+PLAN.md                  Dieser Plan
+CLAUDE.md                Festlegungen für künftige Sitzungen in Claude Code
+```
+
+Der Abgleich steckt allein in `speicher.js`. Wenn Firebase später durch etwas anderes ersetzt werden soll, ist das die einzige Datei, die sich ändert.
+
+Eine Lektionsdatei bestimmt selbst, wie viele Grundlagen-Schritte und wie viele Übungen sie hat und welchen Schwierigkeitsgrad jeder Bereich zu Beginn trägt. Nichts in der App setzt eine feste Zahl voraus — die erste Lektion hat acht und acht, die nächste darf drei und zwölf haben.
+
+Name und Icon stehen allein im Manifest und in zwei PNG-Dateien. Sie lassen sich jederzeit tauschen; vorerst steht dort der Arbeitstitel „Sofia lernt Deutsch“. Bei einer bereits installierten App zieht Android die Änderung erst nach ein paar Tagen nach; Neuinstallieren wirkt sofort. Die Dateinamen der Icons bekommen eine Versionsnummer, damit der Zwischenspeicher nicht das alte Bild festhält.
+
+Nicht beliebig änderbar ist dagegen die **Adresse**: Der Repo-Name bestimmt die URL, und die installierte App hängt daran. Eine spätere Umbenennung würde eine Neuinstallation erzwingen und den lokalen Stand auf dem Gerät verwerfen — der Stand im Konto bliebe erhalten. Deshalb heißt das Repo neutral language-app. Der Name passt auch, wenn die App später anders heißt oder eine zweite Sprache dazukommt, und eine eigene Domain ließe sich jederzeit darüberlegen.
+
+Eine neue Lektion kommt so dazu:
+
+1. Du schickst mir das PDF.
+2. Ich lege `lektionen/<name>.js` an, nach dem Format, das FORMAT.md und eine vorhandene Lektionsdatei im Repo vorgeben.
+3. Ein Eintrag in `lektionen/index.json` mit Titel, Niveau und Reihenfolge.
+4. Das Prüfskript aus dem Repo läuft durch: Kennungen eindeutig, Pools groß genug, Satzbau-Lösungen vollständig, Verweise auf vorhandene Grundlagen-Schritte.
+5. Commit. GitHub Pages veröffentlicht, die App holt sich die Lektion beim nächsten Start.
+
+Der Fortschritt bleibt dabei unberührt, weil er unter der Kennung der Lektion gespeichert ist und nicht unter ihrer Position in der Liste.
+
+**Der Skill.** Aus einem PDF entsteht die Lektion mit dem Skill `deutschlektion-zu-lernseite`. Heute erzeugt er eine eigenständige HTML-Seite, mit Engine, Aussehen und Bedienung darin. Sobald die App steht, erzeugt er nur noch die Lektionsdatei — alles andere kommt aus der App.
+
+Damit er nicht bei jeder Formatsänderung nachgezogen werden muss, trägt er das Format nicht in sich: Er liest es bei jedem Lauf aus dem Repo und prüft sein Ergebnis mit dem Prüfskript von dort. Im Skill bleibt, was sich nicht ändert — wie man ein PDF vollständig ausliest, wie die Grundlagen für Anfänger aufgebaut werden, wie groß die Pools sein müssen, welche sprachlichen Fallen es gibt, und dass am Ende ein unabhängiges Review steht. Umgeschrieben wird er nach Schritt 3, wenn sich das Format bewährt hat; bis dahin bleibt er, wie er ist.
+
+Eine Lektion anlegen muss **jede** Sitzung können: eine frische ebenso wie eine in Claude Code. Der Skill darf dafür nichts voraussetzen, was nur in einem Chat steht. Heute verweist er auf die Musterseite als Artifact und kopiert deren Engine — genau diese Stelle muss weg. Danach liegt alles, was er braucht, im Repo: das Format, das Prüfskript und eine fertige Lektion als Beispiel.
+
+Lektionsdateien liegen im Repo, nicht in der Datenbank. Eine Formatsänderung ändert sie mit, es gibt also nichts zu migrieren. Nur eines darf sich nie ändern: die Kennungen der Aufgaben, denn an ihnen hängt der Fortschritt.
+
+## Wo gearbeitet wird
+
+Zwei Orte, getrennt nach Art der Arbeit.
+
+- **In diesem Chat:** dieser Plan, die Entwürfe und die Lektionsinhalte aus den PDFs. Plan und Entwurfsfläche liegen hier und lassen sich von anderswo nicht ändern.
+- **In Claude Code, im ausgecheckten Repo:** der Code der App ab Schritt 2 — schreiben, ausführen, prüfen, committen.
+
+Damit eine frische Sitzung dort nicht bei null beginnt, liegen `PLAN.md` und `CLAUDE.md` im Repo: die Festlegungen aus diesem Plan, und was nicht angefasst werden darf.
+
+Was dazu im Repo liegt, ist durchweg Ausfuhr und keine zweite Quelle:
+
+- `PLAN.md` — dieser Plan, direkt aus dem Dokument als Markdown ausgegeben statt abgetippt, und bei jeder Änderung neu.
+- `entwurf/*.dc.html` — die Entwürfe von der Entwurfsfläche, als lesbares HTML. Eine Code-Sitzung kann Maße, Farben und Abstände direkt daraus nehmen.
+- `CLAUDE.md` — die Festlegungen, wo die Originale liegen, und was nie verändert wird: die Kennungen der Aufgaben.
+
+Original bleiben das Dokument und die Entwurfsfläche. An den Ausfuhren im Repo wird nicht von Hand geändert, sonst gibt es zwei Wahrheiten — `CLAUDE.md` sagt das und verlinkt beide Originale.
+
+## Schritte
+
+Du richtest einmalig zwei Dienste ein, danach baue ich in sechs Schritten. Jeder Schritt endet mit etwas, das du anfassen kannst — kein Schritt braucht den nächsten, um brauchbar zu sein.
+
+&#91;embedded content: Schritte · 7 Meilensteine\]
+
+Für Schritt 1 brauche ich von dir zwei Dinge: die Adresse des Repos und die Firebase-Zugangsdaten aus der Projektkonsole. Letztere sind sechs Zeilen, die Firebase dir beim Anlegen einer Web-App anzeigt. Sie dürfen offen im Code stehen, weil die Sicherheitsregeln auf dem Server entscheiden.
+
+Ich schreibe dir vor Schritt 1 eine Anleitung mit den Klicks in der Firebase-Konsole, wenn du sie brauchst.
+
+## Weitere Festlegungen
+
+**Wie der Fortschritt gemessen wird.** Der Balken einer Lektion zeigt, wie viele ihrer Übungen sicher sitzen, bezogen auf **alle** Übungen der Lektion — nicht nur auf die begonnenen, sonst könnte er sinken, sobald eine neue dazukommt. Eine Übung gilt als sicher, wenn sie keinen offenen Fehler mehr hat und jede Frage, die man aus ihr bisher hatte, auf Stufe 4 oder höher steht. Damit jede Übung auch anteilig zählt und der Wert nicht in Zwölfteln springt, trägt jede ihren eigenen Anteil bei; der Balken ist der Mittelwert über alle Übungen. Davon getrennt steht, was heute zu wiederholen ist: Das ist das Tagespensum und kein Fortschritt. Beide tragen deshalb immer ein Wort.
+
+**Vormerken.** Ein Lesezeichen an einer Übung oder einem Kapitel, von Hand gesetzt. Ohne Datum steht der Eintrag auf einer Liste im Konto, mit Datum kommt er an diesem Tag als eigene Zeile in die Tagesrunde. Der Stufenplan entscheidet sonst allein, was wann zurückkommt; Vormerken ist der Handgriff für das, was er nicht wissen kann — „das habe ich nicht verstanden“, „danach will ich fragen“.
+
+**Sprache.** Die App bleibt vorerst deutsch. Vorbereitet wird sie trotzdem: Jeder Text der Oberfläche steht in einer einzigen Datei und nie im Markup, dann ist eine zweite Sprache eine zweite Datei. Nicht übersetzt werden die Lektionen selbst — Grundlagen und Aufgaben sind der Lernstoff.
+
+**Verlauf.** Ein eigener Bildschirm, der zeigt, an welchen Tagen geübt wurde, mit Kalender für den Blick und Liste fürs Nachlesen. Der Bildschirm kommt spät, das **Tagesprotokoll muss aber von Anfang an mitlaufen**: Ein Kalender lässt sich nicht rückwirkend füllen. Je Tag genügen Datum, Zahl der Fragen, davon richtig, Punkte, berührte Lektionen und neue Abzeichen — ein Dokument je Monat, damit der Abgleich klein bleibt. Der Kalender zeigt die geübten Tage und macht aus Lücken keinen Vorwurf.
+
+**Erklären.** Kein Bilderbuch beim ersten Start — da tippt jeder durch, um endlich in die App zu kommen. Stattdessen dreierlei: Nach der Anmeldung zwei, drei Sätze über die Form der App, dass es zwei Wege gibt und nichts freigeschaltet werden muss. Beim ersten Benutzen eines Symbols einmalig eine Zeile darunter, was es tut. Und im Konto eine Seite „Was bedeutet was?“ mit allen Symbolen, Abzeichen und Begriffen — die liest niemand vorher, aber genau dort sucht man später.
+
+**Das Aussehen.** Gewählt ist die Richtung „Flächen“: weicher, neutraler Dunkelgrund statt kaltem Blauschwarz, Trennung durch Helligkeit statt durch sichtbare Ränder, große Radien, dezente Verläufe. Dazu **eine Arbeitsfarbe** für alles Aktive — Fortschritt, Hauptknöpfe, laufende Runde — und **eine seltene Schaufarbe**, die nur in Belohnungsmomenten auftaucht: beste Runde, neues Abzeichen, geknackte Serie. Etwa einmal je Sitzung, und genau darum wirkt sie. Keine Reiterleiste: Verlauf und Konto sitzen oben rechts, weil ein ständig mitlaufender Balken fünfzig Pixel für Wege kostet, die man selten geht. Gelesen wird weiter in Atkinson Hyperlegible; die Anzeigeschrift darf wechseln.
+
+Die Arbeitsfarbe heißt dabei nicht „Üben“, sondern **„das ist jetzt dran“**. In einer frisch begonnenen Lektion liegt sie deshalb auf den Grundlagen — zu üben gibt es dort noch nichts — und wandert auf Üben, sobald gelesen wurde und Fragen fällig sind. Die **Reihenfolge der beiden Knöpfe bleibt dabei fest**: Die Position lernt der Daumen, die Farbe liest das Auge. Üben steht unten, weil die untere Karte auf einem Handy im Daumenbereich liegt und täglich angetippt wird.
+
+**Kurztitel.** Lektionen und Übungen können einen zweiten, kürzeren Namen tragen, den Listen und Kacheln zeigen, während der volle Titel auf der Lektionsseite und im Kopf der Übung steht. Eingetragen wird er **nur dort, wo der volle Titel nicht in eine Zeile passt** — bei der ersten Lektion betrifft das vier von acht Übungen. Fehlt er, nimmt die App den vollen Titel. Gekürzt wird von Hand beim Umwandeln des PDFs, mit Rücksicht auf den Sinn: „Artikel nach der Präposition“, nicht „Artikel danach“.
+
+**Die Technik.** Einfaches HTML, CSS und JavaScript, **ohne Bibliothek und ohne Bauschritt**. Eine Komponentensammlung wie shadcn brächte React, Tailwind und ein Bündel npm-Pakete für zwei Bauteile, die wir daraus übernähmen. Vor allem aber ist Animation keine Frage der Bibliothek: Ein Ring, der sich füllt, eine Zahl, die hochzählt, eine Fläche, die hereinfährt — das sind wenige Zeilen CSS, und für Übergänge zwischen Bildschirmen gibt es die View-Transitions-Schnittstelle. Ohne Bauschritt ist eine Änderung eine geänderte Datei, die man hochschiebt; mit Bauschritt ist sie in zwei Jahren erst einmal ein Abend mit kaputten Abhängigkeiten.
+
+Umkehrbar bleibt das unter einer Bedingung, und die ist bindend: **Stufenplan, Datenhaltung und Abgleich liegen in eigenen Dateien, strikt getrennt von allem, was Bildschirme zeichnet.** Dann ist ein späterer Umzug auf React ein Umschreiben der Ansichten, während das Herz der App unangetastet bleibt.
+
+**Sprache der Entwicklung: Englisch.** Code, Bezeichner, Kommentare, Dateinamen und Commit-Nachrichten. Das gilt ausdrücklich auch für die **Feldnamen in den Daten** — `title` statt `titel`, `dueAt` statt `faellig` — weil diese Namen in Firestore und im gespeicherten Fortschritt landen und ein späteres Umbenennen eine Migration erzwingt. Deutsch bleiben die Oberfläche der App und selbstverständlich die Lektionsinhalte.
+
+**Grafiken.** Das **App-Symbol** wird in Schritt 6 gebraucht, sonst lässt sich die App nicht sauber installieren. Die **Abzeichen** kommen zuletzt, nach Schritt 7: Sie sind die am leichtesten austauschbare Schicht, lassen sich erst in der laufenden App beurteilen, und sind die beste Gelegenheit, eine Woche ohne Funktionsgewinn zu verbringen. Früh festgelegt wird nur ihr Format — SVG, eine Datei je Abzeichen, feste Kantenlänge — damit die Plätze dafür von Anfang an da sind.
+
+## Offene Punkte
+
+Das Aussehen der App legen wir fest, sobald dieser Plan steht. Die fertige Lektionsseite bringt bereits ein dunkles Farbschema, zwei Schriften und ein Raster für das Handy mit — das ist der Ausgangspunkt, kein Zwang.
+
+Diese Fragen sind noch offen:
+
+- [ ] Welche Lektionen kommen als Nächstes dazu?
+- [ ] Vor dem Wechsel auf Blaze: Obergrenze von 50 Cent setzen, Warn-Budget über einen Cent anlegen, beides in der Konsole als aktiv bestätigen.
+
+Später möglich, ohne dass der jetzige Aufbau dafür umgebaut werden muss:
+
+- Veröffentlichung im Play Store, indem die fertige App verpackt wird
+- Mehrere Profile auf einem Gerät, etwa für Geschwister
+- Eine Ansicht für Lehrende, die den Fortschritt mehrerer Lernender zeigt, falls jemand sie freigibt
+- Lektionen, die Lernende selbst anlegen

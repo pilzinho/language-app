@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Runde geschafft · B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#0E1014}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1014; color: #ECEEF3; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:0 24px;position:relative">
+
+    <div style="position:absolute;left:35px;top:150px;width:320px;height:320px;border-radius:99px;background:radial-gradient(circle,rgba(242,166,90,0.16) 0%,rgba(242,166,90,0) 68%)" aria-hidden="true"></div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative">
+      <svg width="26" height="26" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.3.6-3.1 3 .73 4.3L8 11.4 4.17 13.4l.73-4.3-3.1-3 4.3-.6z" fill="#F2A65A"/></svg>
+      <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:29px;line-height:1.08;font-weight:700;color:#F2A65A;text-align:center">Beste Runde bisher</h1>
+    </div>
+
+    <div style="position:relative;width:188px;height:188px">
+      <svg width="188" height="188" viewBox="0 0 188 188" role="img" aria-label="9 von 10 richtig">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFC98A"/><stop offset="100%" stop-color="#E8873C"/>
+        </linearGradient></defs>
+        <circle cx="94" cy="94" r="82" fill="none" stroke="#1E232D" stroke-width="14"/>
+        <circle cx="94" cy="94" r="82" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="464 515" transform="rotate(-90 94 94)"/>
+      </svg>
+      <div style="position:absolute;left:0;top:0;width:188px;height:188px;display:flex;align-items:center;justify-content:center">
+        <span style="display:flex;align-items:baseline;gap:1px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700">
+          <span style="font-size:66px;line-height:1">9</span>
+          <span style="font-size:25px;line-height:1;color:#8B91A1">/10</span>
+        </span>
+      </div>
+    </div>
+
+    <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:38px;line-height:1;font-weight:700;color:#F2A65A;position:relative">+110</p>
+
+    <div style="width:100%;display:flex;gap:10px;position:relative">
+      <div style="flex:1 1 0;background:#1A1E26;border-radius:18px;padding:15px 16px;text-align:center">
+        <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;line-height:1.1;font-weight:700">erreicht</p>
+        <p style="margin:5px 0 0;color:#8B91A1;font-size:12px">Tagesziel</p>
+      </div>
+      <div style="flex:1 1 0;background:#1A1E26;border-radius:18px;padding:15px 16px;text-align:center">
+        <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;line-height:1.1;font-weight:700">3 Tage</p>
+        <p style="margin:5px 0 0;color:#8B91A1;font-size:12px">Serie</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="padding:0 20px 22px;display:flex;gap:10px">
+    <a href="Fokus.dc.html" style="flex-grow:1;min-height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:18px;background:#1A1E26;font-size:16px">Noch einmal</a>
+    <a href="UebungenKurz.dc.html" style="flex-grow:1.4;min-height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:18px;background:linear-gradient(160deg,#8E7FFF 0%,#6655E8 100%);font-size:16px;font-weight:700">Nächste Übung</a>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"akzent":{"editor":"color","default":"#7C6CF5"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { akzent: this.props.akzent ?? '#7C6CF5' }; }
+}
+</script>
+</body>
+</html>

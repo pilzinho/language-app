@@ -1,0 +1,21 @@
+{
+  "lessons": [
+    {
+      "id": "3083",
+      "file": "3083.js",
+      "code": "DE_B1_3083G",
+      "title": "Verben mit Präpositionen",
+      "shortTitle": null,
+      "level": "B1",
+      "topics": [
+        "praepositionen",
+        "kasus",
+        "verben"
+      ],
+      "buildsOn": [],
+      "chapters": 8,
+      "exercises": 8,
+      "items": 201
+    }
+  ]
+}

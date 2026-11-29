@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Grundlagen als Fläche · B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#0E1014}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1014; color: #ECEEF3; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="padding:70px 24px 0;opacity:.2" aria-hidden="true">
+    <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:27px;line-height:1.3;font-weight:700;text-align:center">Ich freue mich ______ das Geschenk.</p>
+  </div>
+
+  <div style="flex-grow:1;margin-top:26px;background:#1A1E26;border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:0 20px">
+
+    <div style="display:flex;justify-content:center;padding:10px 0 2px"><span style="width:38px;height:4px;border-radius:99px;background:#39404E"></span></div>
+
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0 0">
+      <div style="flex-grow:1">
+        <p style="margin:0;color:#8B91A1;font-size:11px;letter-spacing:0.12em;text-transform:uppercase">Kapitel 6</p>
+        <p style="margin:4px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;line-height:1.15;font-weight:700">Pronominaladverb oder Pronomen</p>
+      </div>
+      <a href="FokusB.dc.html" aria-label="Schließen" style="width:40px;height:40px;flex:none;margin-right:-8px;display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex:none"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="#8B91A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div style="margin-top:16px;background:rgba(124,108,245,0.12);border-radius:18px;padding:16px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex:none"><path d="M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4" stroke="#7C6CF5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p style="margin:0;font-size:15px;font-weight:700;color:#7C6CF5">Die Regel</p>
+      </div>
+      <p style="margin:10px 0 0;font-size:15px;line-height:1.5">Geht es um eine <b>Sache</b>, steht <b>da(r)</b> + Präposition. Geht es um eine <b>Person</b>, steht die Präposition mit einem Pronomen.</p>
+      <p style="margin:8px 0 0;color:#8B91A1;font-size:13.5px">Vor Vokal mit r: darauf, darüber, daran.</p>
+    </div>
+
+    <p style="margin:20px 0 2px;font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:700">Beispiele</p>
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0"><span style="width:26px;height:26px;flex:none;border-radius:99px;background:rgba(124,108,245,0.16);display:flex;align-items:center;justify-content:center;color:#7C6CF5;font-size:13px;font-weight:700">·</span><div><p style="margin:0;font-size:15.5px;line-height:1.35">Ich denke <b>daran</b>.</p><p style="margin:2px 0 0;color:#8B91A1;font-size:12.5px">Sache</p></div></div><div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0"><span style="width:26px;height:26px;flex:none;border-radius:99px;background:rgba(124,108,245,0.16);display:flex;align-items:center;justify-content:center;color:#7C6CF5;font-size:13px;font-weight:700">·</span><div><p style="margin:0;font-size:15.5px;line-height:1.35">Ich denke <b>an sie</b>.</p><p style="margin:2px 0 0;color:#8B91A1;font-size:12.5px">Person</p></div></div><div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0"><span style="width:26px;height:26px;flex:none;border-radius:99px;background:rgba(124,108,245,0.16);display:flex;align-items:center;justify-content:center;color:#7C6CF5;font-size:13px;font-weight:700">·</span><div><p style="margin:0;font-size:15.5px;line-height:1.35">Wir sprechen <b>darüber</b>.</p><p style="margin:2px 0 0;color:#8B91A1;font-size:12.5px">Sache</p></div></div>
+
+    <div style="flex-grow:1"></div>
+    <a href="FokusB.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:54px;margin-bottom:20px;border-radius:16px;background:#272C37;font-size:16px">Zurück zur Aufgabe</a>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"akzent":{"editor":"color","default":"#7C6CF5"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { akzent: this.props.akzent ?? '#7C6CF5' }; }
+}
+</script>
+</body>
+</html>
