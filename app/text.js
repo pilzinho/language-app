@@ -19,7 +19,7 @@ export const t = {
   nothingDue: "Heute nichts zu wiederholen",
   nothingDueHint: "Schön. Du kannst trotzdem üben.",
   readNew: "Neu",
-  readOn: "Weiter lesen",
+  readOn: "Weiterlesen",
   chapterOf: (i, n) => `Kapitel ${i} von ${n}`,
 
   // filters
