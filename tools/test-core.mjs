@@ -148,6 +148,42 @@ is(round.lessons, 1, "and knows which lesson it came from");
 is(round.next.chapter.id, "g2", "and what reading would open up next");
 is(round.next.opens, 1, "including how many exercises that frees");
 
+
+// --- a saved day survives being read back -----------------------------------
+// Every field a real save carries has to come back through clean(), or a
+// learner loses their points on the next reload.
+const saved = {
+  version: 1,
+  questions: { "u1-0": { level: 5, seen: 3, wrong: 0, dueAt: "2027-06-01", lastAt: "2026-11-20" } },
+  chaptersRead: { "3083:g1": "2026-11-20" },
+  reminders: { "3083:g2": "2026-11-21" },
+  myQuestions: [{ text: "Warum Dativ?", at: 1764000000000 }],
+  points: 1240,
+  streak: { days: 3, lastDay: TODAY },
+  badges: { 3083: "bronze" },
+  day: { date: TODAY, points: 40, answered: 4, right: 3, dueAtStart: 14 },
+  scored: { "u1-0": TODAY },
+  log: { [TODAY]: { answered: 4, right: 3, points: 40 } },
+  updatedAt: 1764000000000
+};
+const back = clean(JSON.parse(JSON.stringify(saved)));
+is(back.points, 1240, "points survive a save and a load");
+is(back.streak.days, 3, "the streak survives");
+is(back.streak.lastDay, TODAY, "with the day it was last counted");
+is(Object.keys(back.chaptersRead).length, 1, "read chapters survive");
+is(Object.keys(back.reminders).length, 1, "reminders survive");
+is(back.myQuestions.length, 1, "own questions survive");
+is(back.badges["3083"], "bronze", "badges survive");
+is(back.day.dueAtStart, 14, "the pile measured at the start of the day survives");
+is(back.day.answered, 4, "and what has been answered since");
+is(Object.keys(back.scored).length, 1, "what already earned points survives");
+is(back.log[TODAY].right, 3, "and the day's line in the log");
+is(Object.keys(back.questions).length, 1, "the questions themselves survive");
+
+// A state written by the app must read back identically a second time.
+const twice = clean(JSON.parse(JSON.stringify(back)));
+is(JSON.stringify(twice), JSON.stringify(back), "cleaning an already clean state changes nothing");
+
 // ----------------------------------------------------------------------------
 if (failed) {
   console.error(`\n${failed} of ${ran} checks failed`);

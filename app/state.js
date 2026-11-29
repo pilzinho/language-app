@@ -16,7 +16,7 @@ export const empty = () => ({
   points: 0,
   streak: { days: 0, lastDay: null },
   badges: {},         // lesson id -> "bronze" | "silver" | "gold"
-  day: { date: null, points: 0, answered: 0, right: 0 },
+  day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
   log: {},            // "2026-11" -> { "29": { answered, right, points, lessons, badges } }
   updatedAt: 0
@@ -60,7 +60,8 @@ export function clean(raw) {
       date: typeof raw.day.date === "string" ? raw.day.date : null,
       points: Math.max(0, Math.trunc(Number(raw.day.points)) || 0),
       answered: Math.max(0, Math.trunc(Number(raw.day.answered)) || 0),
-      right: Math.max(0, Math.trunc(Number(raw.day.right)) || 0)
+      right: Math.max(0, Math.trunc(Number(raw.day.right)) || 0),
+      dueAtStart: Number.isFinite(Number(raw.day.dueAtStart)) ? Math.max(0, Math.trunc(Number(raw.day.dueAtStart))) : null
     };
   }
   if (raw.log && typeof raw.log === "object") out.log = { ...raw.log };
@@ -71,7 +72,7 @@ export function clean(raw) {
 /** Rolls the day over if the stored one is not today. Mutates and returns state. */
 export function startDay(state, today = dayOf()) {
   if (state.day.date === today) return state;
-  state.day = { date: today, points: 0, answered: 0, right: 0 };
+  state.day = { date: today, points: 0, answered: 0, right: 0, dueAtStart: null };
   state.scored = {};
   return state;
 }
@@ -111,6 +112,17 @@ export function logDay(state, { lessonId = null, badge = null } = {}, today = da
   if (lessonId && !entry.lessons.includes(lessonId)) entry.lessons.push(lessonId);
   if (badge && !entry.badges.includes(badge)) entry.badges.push(badge);
   return entry;
+}
+
+/**
+ * Notes how large today's pile of due questions was when the day began, so the
+ * ring on the home screen can show how much of it is behind you. It cannot be
+ * derived afterwards: answering a question moves it out of the pile.
+ */
+export function rememberDue(state, due, today = dayOf()) {
+  startDay(state, today);
+  if (state.day.dueAtStart === null) state.day.dueAtStart = due;
+  return state.day.dueAtStart;
 }
 
 /** Counts the day towards the streak once the goal is reached. */

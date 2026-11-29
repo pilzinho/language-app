@@ -1,0 +1,154 @@
+/* Components. Every value comes from tokens.css — no colour or size by hand.
+   Surfaces are told apart by lightness, not by borders. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; line-height: 1.12; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.muted  { color: var(--muted); font-size: var(--t-tiny); }
+.accent { color: var(--accent); }
+.icon   { flex: none; }
+
+/* --- the frame ----------------------------------------------------------- */
+
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-5);
+  padding:
+    max(var(--gap-4), env(safe-area-inset-top))
+    max(var(--page-x), env(safe-area-inset-right))
+    max(var(--gap-5), env(safe-area-inset-bottom))
+    max(var(--page-x), env(safe-area-inset-left));
+}
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-3); }
+.status { display: flex; align-items: center; gap: var(--gap-4); font-size: var(--t-small); }
+.streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--celebrate); }
+
+.topbar-actions { display: flex; margin-right: -10px; }
+.icon-button {
+  width: var(--tap); height: var(--tap);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); border-radius: var(--r-round);
+}
+.icon-button:hover { color: var(--ink); }
+
+.back {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--tap); color: var(--muted); font-size: var(--t-small);
+}
+
+/* --- cards ---------------------------------------------------------------- */
+
+.card {
+  display: block;
+  background: var(--surface);
+  border-radius: var(--r-large);
+  padding: var(--gap-4) 17px;
+}
+.card--accent { background: var(--accent-fill); color: var(--on-accent); }
+.card--accent .muted { color: var(--on-accent-dim); }
+
+/* --- the day's round ------------------------------------------------------ */
+
+.daily-round { display: flex; flex-direction: column; gap: 10px; }
+
+.daily { display: flex; align-items: stretch; padding: 0; overflow: hidden; min-height: 106px; }
+.daily-mark {
+  width: 72px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2);
+}
+.card--accent .daily-mark { background: var(--on-accent-box); }
+.daily-inner {
+  flex-grow: 1; min-width: 0;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: var(--gap-3);
+}
+.daily-body { flex-grow: 1; min-width: 0; text-align: center; }
+.daily-body h2 { font-size: var(--t-head-lg); line-height: 1.1; }
+.daily-body p { margin-top: 5px; color: var(--muted); font-size: var(--t-tiny); }
+.card--accent .daily-body p { color: var(--on-accent-dim); }
+
+.daily--quiet { color: var(--muted); }
+.daily--quiet h2 { font-size: var(--t-small); color: var(--ink); }
+
+/* --- rings and bars ------------------------------------------------------- */
+
+.ring-track { stroke: var(--surface-2); }
+.ring-fill  { stroke: var(--muted); }
+.ring-text  {
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  fill: var(--ink);
+}
+.card--accent .ring-track { stroke: var(--on-accent-sep); }
+.card--accent .ring-fill  { stroke: var(--on-accent); }
+.card--accent .ring-text  { fill: var(--on-accent); }
+
+.bar { height: 4px; margin-top: 10px; border-radius: var(--r-round); background: var(--surface-2); }
+.bar-fill { height: 4px; border-radius: var(--r-round); background: var(--accent); }
+
+.medal--gold   { color: var(--gold); }
+.medal--silver { color: var(--silver); }
+.medal--bronze { color: var(--bronze); }
+
+/* --- filters -------------------------------------------------------------- */
+
+.chips { display: flex; gap: var(--gap-2); flex-wrap: wrap; }
+.chip {
+  min-height: 32px;
+  display: inline-flex; align-items: center;
+  padding: 0 14px;
+  border-radius: var(--r-round);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--t-tiny);
+}
+.chip--on { background: var(--ink); color: var(--ground); font-weight: 700; }
+
+/* --- the lesson list ------------------------------------------------------ */
+
+.lessons { display: flex; flex-direction: column; gap: var(--gap-2); }
+.lesson-head { display: flex; align-items: center; gap: 10px; }
+.lesson-head h3 { flex-grow: 1; font-family: var(--font-text); font-size: var(--t-body); }
+.lesson p { margin-top: 5px; }
+
+/* --- empty states --------------------------------------------------------- */
+
+.empty { color: var(--muted); font-size: var(--t-small); padding: var(--gap-3) 0; }
+.empty--page {
+  flex-grow: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--gap-4); text-align: center;
+}
+
+.button {
+  min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 var(--gap-5);
+  border-radius: var(--r-medium);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-small);
+}
+
+/* Someone who asked for less movement gets less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .card, .chip, .icon-button { transition: background-color .15s, color .15s; }
+}

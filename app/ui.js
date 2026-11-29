@@ -1,0 +1,110 @@
+// Small helpers so views describe what a screen holds instead of assembling
+// strings. Nothing here knows about lessons or progress.
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** el("div", { class: "card", onclick }, child, "text") */
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  apply(node, attrs);
+  add(node, children);
+  return node;
+}
+
+export function svgEl(tag, attrs = {}, ...children) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === null || value === undefined || value === false) continue;
+    node.setAttribute(name, String(value));
+  }
+  add(node, children);
+  return node;
+}
+
+function apply(node, attrs) {
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (name === "class") node.className = value;
+    else if (name === "style" && typeof value === "object") Object.assign(node.style, value);
+    else if (name === "dataset") Object.assign(node.dataset, value);
+    else if (name.startsWith("on") && typeof value === "function") {
+      node.addEventListener(name.slice(2).toLowerCase(), value);
+    } else node.setAttribute(name, value === true ? "" : String(value));
+  }
+}
+
+function add(node, children) {
+  for (const child of children.flat(Infinity)) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+}
+
+export function clear(node) {
+  while (node.firstChild) node.firstChild.remove();
+  return node;
+}
+
+// --- icons -------------------------------------------------------------------
+// Drawn as strokes so they take the colour of the text around them.
+
+const PATHS = {
+  book: "M3 4.5A1.5 1.5 0 014.5 3H9v13H4.5A1.5 1.5 0 013 14.5zM17 4.5A1.5 1.5 0 0015.5 3H11v13h4.5a1.5 1.5 0 001.5-1.5z",
+  practise: "M3.5 7.5v5M6.5 5v10M13.5 5v10M16.5 7.5v5M6.5 10h7",
+  repeat: "M4 8a6 6 0 019.9-3.2M16 12a6 6 0 01-9.9 3.2M14 2.5V5h-2.5M6 17.5V15h2.5",
+  calendar: "M4 5.5h12v11H4zM4 8.5h12M7.5 3.5v3M12.5 3.5v3",
+  person: "M10 10.5a2.8 2.8 0 100-5.6 2.8 2.8 0 000 5.6zM4.6 17c1-2.1 2.9-3.2 5.4-3.2s4.4 1.1 5.4 3.2",
+  flame: "M10 2c.7 3 2.5 4 3.7 5.7 1.6 2.3 1.4 5.5-.7 7.4-2 1.8-4.9 1.8-6.9 0-2.4-2.1-2.5-5.6-.6-7.7.4 1.3 1.1 1.9 1.9 2.1C6.9 6.8 7.9 3.9 10 2z",
+  back: "M12 4L7 10l5 6",
+  forward: "M8 4l5 6-5 6",
+  close: "M5.5 5.5l9 9M14.5 5.5l-9 9",
+  bookmark: "M5 2.5h10v15l-5-3.7-5 3.7z",
+  question: "M7.5 7.5a2.5 2.5 0 113.7 2.1c-.75.5-1.2 1-1.2 1.9M10 14.5h.01",
+  chart: "M4 16V9m6 7V4m6 12V8"
+};
+
+export function icon(name, size = 18) {
+  return svgEl("svg", { class: "icon", width: size, height: size, viewBox: "0 0 20 20",
+                        fill: "none", "aria-hidden": "true" },
+    svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": 1.6,
+                    "stroke-linecap": "round", "stroke-linejoin": "round" }));
+}
+
+/** A ring with its fraction inside. done/total, never more than full. */
+export function ring(done, total, { size = 56, width = 6, label } = {}) {
+  const r = (size - width) / 2;
+  const circumference = 2 * Math.PI * r;
+  const share = total > 0 ? Math.min(1, done / total) : 0;
+  return svgEl("svg", { class: "ring", width: size, height: size,
+                        viewBox: `0 0 ${size} ${size}`, role: "img",
+                        "aria-label": label ?? `${done} von ${total}` },
+    svgEl("circle", { class: "ring-track", cx: size / 2, cy: size / 2, r, fill: "none",
+                      "stroke-width": width }),
+    // At zero the rounded cap would still leave a dot, which reads as progress.
+    share > 0
+      ? svgEl("circle", { class: "ring-fill", cx: size / 2, cy: size / 2, r, fill: "none",
+                          "stroke-width": width, "stroke-linecap": "round",
+                          "stroke-dasharray": `${circumference * share} ${circumference}`,
+                          transform: `rotate(-90 ${size / 2} ${size / 2})` })
+      : null,
+    svgEl("text", { class: "ring-text", x: size / 2, y: size / 2 + size * 0.11,
+                    "text-anchor": "middle" }, `${done}/${total}`));
+}
+
+/** A medal with a ribbon. Stand-in until the real artwork exists. */
+export function medal(kind, size = 20) {
+  return svgEl("svg", { class: `medal medal--${kind}`, width: size, height: size * 32 / 26,
+                        viewBox: "0 0 26 32", fill: "none", role: "img", "aria-label": kind },
+    svgEl("path", { d: "M7.5 2.5l3.6 8M18.5 2.5l-3.6 8", stroke: "currentColor",
+                    "stroke-width": 2.4, "stroke-linecap": "round" }),
+    svgEl("circle", { cx: 13, cy: 20.5, r: 9, fill: "none", stroke: "currentColor",
+                      "stroke-width": 2.2 }),
+    svgEl("path", { d: "M13 15.6l1.5 3.1 3.4.5-2.45 2.4.58 3.4L13 23.4l-3.03 1.6.58-3.4-2.45-2.4 3.4-.5z",
+                    fill: "currentColor" }));
+}
+
+/** A thin bar. Used where a ring would be too loud. */
+export function bar(share) {
+  return el("div", { class: "bar" },
+    el("div", { class: "bar-fill", style: { width: `${Math.round(Math.min(1, share) * 100)}%` } }));
+}

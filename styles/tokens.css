@@ -63,6 +63,7 @@
   --t-display: 30px;
   --t-title:   24px;
   --t-head:    19px;
+  --t-head-lg: 21px;   /* the two daily cards, as drawn */
   --t-body:    16px;
   --t-small:   14px;
   --t-tiny:    12.5px;
