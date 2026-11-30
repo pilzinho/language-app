@@ -107,13 +107,21 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 
 export function account({ state, lessons, marked, cloud, form,
                           onName, onAccent, onBackup, onForm,
-                          onSignIn, onSignUp, onSignOut, onDelete }) {
+                          onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
 
   return el("div", { class: "screen" },
     el("header", { class: "topbar" },
       el("a", { class: "back", href: "#/" }, icon("back", 16), t.lessons)),
     el("h1", { class: "page-title" }, t.account),
+
+    // A new version is waiting; the home screen marks the account icon.
+    onUpdate
+      ? el("div", { class: "card update" },
+          el("p", { class: "row-title" }, t.updateReady),
+          el("button", { class: "button update-button", type: "button", onclick: onUpdate },
+            icon("download", 18), t.updateApply))
+      : null,
 
     section(t.signIn,
       signInBlock({ cloud, form, name, onForm, onSignIn, onSignUp, onSignOut, onDelete }),

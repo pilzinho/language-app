@@ -53,6 +53,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .icon-button:hover { color: var(--ink); }
 
+/* A new version is waiting: a dot on the account icon, ringed in the ground
+   colour so it reads as sitting on top of the icon. */
+.icon-button.has-dot { position: relative; }
+.icon-button.has-dot::after {
+  content: ""; position: absolute; top: 10px; right: 10px;
+  width: 8px; height: 8px; border-radius: var(--r-round);
+  background: var(--accent); box-shadow: 0 0 0 2px var(--ground);
+}
+
+/* …and on the account screen, the button that loads it. */
+.card.update { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-3); }
+.button.update-button { gap: var(--gap-2); background: var(--surface-2); flex-shrink: 0; }
+
 .back {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: var(--tap); color: var(--muted); font-size: var(--t-small);
@@ -126,8 +139,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 2px 4px 4px;
   color: var(--muted); font-size: 17px;
 }
-/* The same line, tappable: a new version of the app is waiting. */
-.update-line { width: 100%; text-align: left; min-height: 44px; }
 
 .medal--gold   { color: var(--gold); }
 .medal--silver { color: var(--silver); }

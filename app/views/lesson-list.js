@@ -11,14 +11,14 @@ const FILTERS = [
   { id: "mistakes", label: t.withMistakes, keep: s => s.withMistakes > 0 }
 ];
 
-export function lessonList({ state, lessons, filter = "all", onFilter, onUpdate = null }) {
+export function lessonList({ state, lessons, filter = "all", onFilter, updateReady = false }) {
   const round = dayRound(state, lessons);
   const statuses = new Map(lessons.map(l => [l.id, lessonStatus(state, l)]));
   const active = FILTERS.find(f => f.id === filter) ?? FILTERS[0];
   const shown = lessons.filter(l => active.keep(statuses.get(l.id)));
 
   return el("div", { class: "screen" },
-    statusBar(state),
+    statusBar(state, updateReady),
     dailyRound(round, state),
     el("nav", { class: "chips", "aria-label": t.lessons },
       FILTERS.map(f => el("button", {
@@ -34,22 +34,16 @@ export function lessonList({ state, lessons, filter = "all", onFilter, onUpdate 
     el("ul", { class: "lessons" },
       shown.length
         ? shown.map(l => el("li", {}, lessonCard(l, statuses.get(l.id))))
-        : el("li", { class: "empty" }, lessons.length ? t.noneMatch : t.noLessons)),
-    onUpdate ? updateLine(onUpdate) : null
+        : el("li", { class: "empty" }, lessons.length ? t.noneMatch : t.noLessons))
   );
 }
 
 /**
- * A new version is waiting. Last on the screen, so that when it appears with
- * the screen open nothing above it moves under the learner's thumb. Written
- * like "Nichts zu wiederholen": a line, not a card and not a floating bar.
+ * A waiting update shows only as a dot on the account icon; the button to
+ * apply it is on the account screen. A dot adds nothing to the layout, so it
+ * can appear while the screen is open without moving anything.
  */
-function updateLine(onUpdate) {
-  return el("button", { class: "daily-quiet update-line", type: "button", onclick: onUpdate },
-    icon("repeat", 18), el("span", {}, t.updateReady, " · ", el("b", { class: "accent" }, t.updateApply)));
-}
-
-function statusBar(state) {
+function statusBar(state, updateReady) {
   return el("header", { class: "topbar" },
     el("div", { class: "status" },
       // A streak of nothing is not an achievement, so it does not get the
@@ -60,7 +54,10 @@ function statusBar(state) {
       el("span", { class: "muted" }, t.points(state.points))),
     el("nav", { class: "topbar-actions" },
       el("a", { class: "icon-button", href: "#/history", "aria-label": t.history }, icon("calendar", 22)),
-      el("a", { class: "icon-button", href: "#/account", "aria-label": t.account }, icon("person", 22))));
+      el("a", {
+        class: `icon-button${updateReady ? " has-dot" : ""}`, href: "#/account",
+        "aria-label": updateReady ? `${t.account} · ${t.updateReady}` : t.account
+      }, icon("person", 22))));
 }
 
 function dailyRound(round, state) {

@@ -64,6 +64,7 @@ const PATHS = {
   check: "M4 10.5l4 4 8-9",
   lock: "M6 9V6.5a4 4 0 118 0V9M4.5 9h11v8h-11z",
   idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4",
+  download: "M10 3.5v9M6 8.5l4 4 4-4M4.5 16.5h11",
   // The day's goal while it is still ahead: an open ring, not a verdict. One
   // circle only — a ring with a centre dot closes into a blob at this size.
   target: "M10 3.4a6.6 6.6 0 100 13.2 6.6 6.6 0 000-13.2z"

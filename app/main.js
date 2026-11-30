@@ -66,7 +66,7 @@ function render() {
       lessons: app.lessons,
       filter: app.filter,
       onFilter: id => { app.filter = id; render(); },
-      onUpdate: pwa.updateReady() ? pwa.applyUpdate : null
+      updateReady: pwa.updateReady()
     }));
     return;
   }
@@ -88,6 +88,7 @@ function render() {
       onSignUp: () => enter(cloud.signUp, t.signUpFailed),
       onSignIn: () => enter(cloud.signIn, t.signInFailed),
       onSignOut: async () => { await cloud.signOutNow(app.state); render(); },
+      onUpdate: pwa.updateReady() ? pwa.applyUpdate : null,
       onDelete: async () => {
         if (!confirm(t.confirmDelete)) return;
         await cloud.deleteAccount();
@@ -443,7 +444,9 @@ function boot() {
   applyAccent();
   // Before the lessons, not after: if a bad deploy breaks loading them, the
   // worker still has to be able to find the fixed version (or the kill file).
-  // Only the home screen shows the update line; a round is never interrupted.
+  // A waiting update redraws only the home screen, where it is a dot on the
+  // account icon and moves nothing. Every other screen, a round above all,
+  // picks it up the next time it is drawn.
   pwa.start({ onReady: () => { if (route().name === "" && app.lessons.length) render(); } });
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
