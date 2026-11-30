@@ -3,7 +3,7 @@
 
 import { el, clear, icon } from "./ui.js";
 import { t } from "./text.js";
-import { load, save, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
+import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, removeQuestion, setName, setAccent } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
@@ -17,6 +17,7 @@ import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { account, glossary } from "./views/account.js";
 import * as cloud from "./firebase.js";
+import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
 import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
@@ -38,7 +39,7 @@ export function update(change) {
   change(app.state);
   save(app.state);
   // Firebase gathers these up: a round of ten questions is one write.
-  cloud.push(app.state);
+  cloud.push();
   applyAccent();
   render();
 }
@@ -88,7 +89,7 @@ function render() {
       onForm: patch => Object.assign(app.form, patch),
       onSignUp: () => enter(cloud.signUp, t.signUpFailed),
       onSignIn: () => enter(cloud.signIn, t.signInFailed),
-      onSignOut: async () => { await cloud.signOutNow(app.state); render(); },
+      onSignOut: async () => { await cloud.signOutNow(); render(); },
       onUpdate: pwa.updateReady() ? pwa.applyUpdate : null,
       onDelete: async () => {
         if (!confirm(t.confirmDelete)) return;
@@ -426,25 +427,42 @@ function connect() {
   cloud.onChange(() => { if (route().name === "account") render(); });
   cloud.start({
     readLocal: () => app.state,
-    writeLocal: merged => { app.state = merged; save(app.state); },
-    onUser: merged => { if (merged) { applyAccent(); render(); } }
-  }).catch(error => console.warn("Firebase nicht verfügbar:", error));
+    adopt,
+    onUser: () => redrawQuietly()
+  }).catch(error => console.warn("Firebase not available:", error));
 
   // The last answers of a session go up as the page closes. pagehide fires
-  // where unload does not, which on a phone is most of the time.
-  addEventListener("pagehide", () => cloud.flush(app.state));
+  // where unload does not, which on a phone is most of the time. Coming back
+  // to the foreground, or back online, reads what other devices did since.
+  addEventListener("pagehide", () => cloud.flush());
+  addEventListener("online", () => cloud.refresh());
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") cloud.flush(app.state);
+    if (document.visibilityState === "hidden") cloud.flush();
+    else cloud.refresh();
   });
 }
 
 /**
- * A new version is waiting. The current screen is redrawn so the dot on the
- * home screen, or the card on the account screen, appears at once — except
- * during a round, and while the learner is typing (a redraw would take the
- * caret out of the field). Those pick it up the next time they are drawn.
+ * Takes in a state that came back from the cloud. It already holds this
+ * device's copy as it was when the sync began; merging it into the copy as it
+ * is now keeps anything answered in the meantime. A different account's copy
+ * replaces this one instead (the old one has been set aside for its owner).
  */
-function showUpdate() {
+function adopt(incoming, { replace = false } = {}) {
+  app.state = startDay(replace ? clean(incoming) : mergeStates(app.state, incoming));
+  save(app.state);
+  applyAccent();
+  redrawQuietly();
+}
+
+/**
+ * Something changed behind the screen: a new version is waiting, or another
+ * device's progress came in. The current screen is redrawn so it shows at
+ * once — except during a round, and while the learner is typing (a redraw
+ * would take the caret out of the field). Those pick it up the next time
+ * they are drawn.
+ */
+function redrawQuietly() {
   if (!app.lessons.length || inRound()) return;
   const typing = document.activeElement?.matches?.("input, textarea") &&
                  root.contains(document.activeElement);
@@ -464,7 +482,7 @@ function boot() {
   applyAccent();
   // Before the lessons, not after: if a bad deploy breaks loading them, the
   // worker still has to be able to find the fixed version (or the kill file).
-  pwa.start({ onReady: showUpdate });
+  pwa.start({ onReady: redrawQuietly });
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
     .then(lessons => { app.lessons = lessons; render(); connect(); })

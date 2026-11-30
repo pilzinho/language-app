@@ -12,6 +12,7 @@
 
 import { FIREBASE_CDN, firebaseConfig } from "./firebase-config.js";
 import { mergeStates } from "./merge.js";
+import { localStore } from "./state.js";
 import { currentStreak } from "./history.js";
 import { dayOf } from "./scheduler.js";
 
@@ -24,6 +25,7 @@ let auth = null;
 let db = null;
 let pending = null;      // the debounce handle
 let pulled = false;      // whether this session has read what is up there
+let hooks = null;        // what start() was given: how to read and adopt the local copy
 let listeners = new Set();
 
 export const state = {
@@ -77,21 +79,26 @@ async function load() {
 
 /**
  * Starts Firebase and begins watching who is signed in.
- * `onUser` is called with the merged state after a sign-in, or null on
- * sign-out, so the app can take over the result.
+ *
+ * `readLocal` gives the working copy as it is now. `adopt` is handed a state
+ * that already holds the working copy merged with the remote one; the app
+ * merges it into whatever it holds by then and keeps the result. With
+ * `{ replace: true }` it is a different account's copy and replaces the
+ * working copy instead. `onUser` says who is signed in (null on sign-out).
  */
-export async function start({ readLocal, writeLocal, onUser }) {
+export async function start({ readLocal, adopt, onUser }) {
   const loaded = await load();
   if (!loaded) return false;
+  hooks = { readLocal, adopt };
 
   try {
     app = loaded.core.initializeApp(firebaseConfig);
     auth = loaded.auth.getAuth(app);
-    // Firestore keeps its own copy on the device, so an answer given on a
-    // train lands when the train arrives rather than being lost. The cache is
-    // set at startup — the older enableIndexedDbPersistence is deprecated and
-    // throws if a cache is already configured. The multi-tab manager means a
-    // second open tab is not an error.
+    // Firestore keeps its own copy on the device. That is not what keeps an
+    // answer given on a train — localStorage does, and the first write after
+    // the train arrives takes it up — but it lets a read say whether it came
+    // from the server or only from that copy. The cache is set at startup;
+    // the multi-tab manager means a second open tab is not an error.
     try {
       db = loaded.store.initializeFirestore(app, {
         localCache: loaded.store.persistentLocalCache({
@@ -101,7 +108,7 @@ export async function start({ readLocal, writeLocal, onUser }) {
     } catch (error) {
       // A browser that will not keep a cache still gets a working app, it
       // just has to be online to sync.
-      console.warn("Firestore ohne lokalen Zwischenspeicher:", error);
+      console.warn("Firestore without a local cache:", error);
       db = loaded.store.getFirestore(app);
     }
   } catch (error) {
@@ -110,6 +117,7 @@ export async function start({ readLocal, writeLocal, onUser }) {
 
   loaded.auth.onAuthStateChanged(auth, async user => {
     pulled = false;
+    clearTimeout(pending);
     if (!user) {
       state.user = null;
       state.status = "offline";
@@ -121,15 +129,20 @@ export async function start({ readLocal, writeLocal, onUser }) {
     state.status = "working";
     announce();
 
-    const merged = await pullAndMerge(readLocal());
-    // Only a copy that has seen what is up there may replace it. After a
-    // failed read the local copy is all there is, and writing it would
-    // overwrite another device's progress with this one's.
-    if (merged) {
-      writeLocal(merged);
-      await pushNow(merged);
-      onUser?.(merged);
+    // The progress on this device belongs to whoever last synced it. If that
+    // was another account, it is set aside for that account rather than
+    // merged into this one, and whatever was set aside for this account
+    // earlier comes back. Progress from before any sign-in has no owner and
+    // goes into the first account that signs in.
+    const owner = localStore.owner();
+    if (owner && owner !== user.uid) {
+      localStore.setAside(owner, readLocal());
+      adopt(localStore.takeBack(user.uid), { replace: true });
     }
+    localStore.setOwner(user.uid);
+    onUser?.(state.user);
+
+    await refresh();
     announce();
   });
 
@@ -141,47 +154,100 @@ export async function start({ readLocal, writeLocal, onUser }) {
 const docRef = () =>
   sdk.store.doc(db, "users", state.user.uid, "state", "current");
 
-/** Reads what is up there and merges the local copy into it. */
+const remoteOf = snap => (snap.exists() ? snap.data()?.state ?? null : null);
+
+/** Offline is a state the app knows how to be in, not an error. */
+const isOffline = error =>
+  error?.code === "unavailable" ||
+  (typeof navigator !== "undefined" && navigator.onLine === false);
+
+function waiting() {
+  state.status = "offline";
+  state.error = null;
+  announce();
+  return null;
+}
+
+/**
+ * Reads what is up there and merges the local copy into it. A read answered
+ * only from the device's own cache does not count: the cache may be days old,
+ * and writing on the strength of it would replace what another device has
+ * written since.
+ */
 async function pullAndMerge(local) {
   try {
     const snap = await sdk.store.getDoc(docRef());
-    const remote = snap.exists() ? snap.data()?.state ?? null : null;
-    const merged = mergeStates(local, remote);
+    if (snap.metadata.fromCache) return waiting();
+    const merged = mergeStates(local, remoteOf(snap));
     pulled = true;
     state.status = "ready";
     state.error = null;
     return merged;
   } catch (error) {
-    fail(error, "pull");
     // Signing in must never cost anyone their local progress — and it must
     // not cost the other device its progress either, so nothing is merged
     // and nothing is written. The local copy simply stays as it is.
-    return null;
+    return isOffline(error) ? waiting() : fail(error, "pull");
   }
 }
 
-async function pushNow(value) {
-  // A write replaces the whole document. Until the remote copy has been read
-  // and merged in, this device does not know what it would be replacing.
-  if (!state.user || !db || !pulled) return false;
+/**
+ * Reads the remote copy again, takes in what is new there, and writes the
+ * result back. Runs at sign-in, when the app comes back to the foreground and
+ * when the network returns: a phone that sat in a pocket for a day holds an
+ * old copy while another device may have moved on.
+ */
+let refreshing = null;
+export function refresh() {
+  if (!state.user || !db || !hooks) return Promise.resolve(false);
+  refreshing ??= (async () => {
+    try {
+      const merged = await pullAndMerge(hooks.readLocal());
+      if (!merged) return false;
+      hooks.adopt(merged);
+      return await pushNow();
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+/**
+ * Writes the local copy up — never blind. Inside a transaction the remote
+ * copy is read, the local one merged into it, and the result written; if
+ * another device writes in between, the transaction runs again. What came
+ * from the other device is then taken into the local copy as well.
+ */
+async function pushNow() {
+  if (!state.user || !db || !pulled || !hooks) return false;
   try {
-    await sdk.store.setDoc(docRef(), {
-      state: value,
-      updatedAt: Date.now(),
-      // Written alongside so a future screen can show "last seen on …"
-      // without reading the whole document.
-      summary: {
-        points: value.points ?? 0,
-        streak: currentStreak(value.log, dayOf()),
-        name: value.settings?.name ?? ""
-      }
+    const merged = await sdk.store.runTransaction(db, async tx => {
+      const snap = await tx.get(docRef());
+      const next = mergeStates(hooks.readLocal(), remoteOf(snap));
+      tx.set(docRef(), {
+        state: next,
+        updatedAt: Date.now(),
+        // Written alongside so a future screen can show "last seen on …"
+        // without reading the whole document.
+        summary: {
+          points: next.points,
+          streak: currentStreak(next.log, dayOf()),
+          name: next.settings.name
+        }
+      });
+      return next;
     });
+    hooks.adopt(merged);
     state.lastSync = Date.now();
     state.status = "ready";
     state.error = null;
     announce();
     return true;
   } catch (error) {
+    // Offline, the write waits: the local copy holds everything, and the
+    // next save or the network coming back sends it.
+    if (isOffline(error)) { waiting(); return false; }
     fail(error, "push");
     return false;
   }
@@ -191,16 +257,16 @@ async function pushNow(value) {
  * Called after every local save. Writes are gathered up: a round of ten
  * questions is one write, not ten.
  */
-export function push(value) {
+export function push() {
   if (!state.user || !db || !pulled) return;
   clearTimeout(pending);
-  pending = setTimeout(() => pushNow(value), SETTLE_MS);
+  pending = setTimeout(() => pushNow(), SETTLE_MS);
 }
 
 /** Writes immediately — when a round ends, or the page is about to go away. */
-export function flush(value) {
+export function flush() {
   clearTimeout(pending);
-  return pushNow(value);
+  return pushNow();
 }
 
 export async function signUp(email, password) {
@@ -221,10 +287,10 @@ export async function signIn(email, password) {
   } catch (error) { return fail(error, "signIn"); }
 }
 
-export async function signOutNow(value) {
+export async function signOutNow() {
   if (!auth) return false;
   // Whatever is on this device goes up before the door closes.
-  if (state.user) await flush(value);
+  if (state.user) await flush();
   try {
     await sdk.auth.signOut(auth);
     return true;
@@ -232,12 +298,16 @@ export async function signOutNow(value) {
 }
 
 /**
- * Deletes the account and the progress behind it. Firebase refuses this for
- * a session that has been open too long and asks for a fresh sign-in; that
- * is reported rather than swallowed.
+ * Deletes the account and the progress stored with it. The copy on this
+ * device stays and belongs to no account afterwards; the confirmation says
+ * so. Firebase refuses this for a session that has been open too long and
+ * asks for a fresh sign-in; that is reported rather than swallowed.
  */
 export async function deleteAccount() {
   if (!auth?.currentUser) return false;
+  clearTimeout(pending);
+  // Nothing may write the document back while the account goes.
+  pulled = false;
   try {
     await sdk.store.deleteDoc(docRef());
   } catch (error) {
@@ -246,6 +316,7 @@ export async function deleteAccount() {
   }
   try {
     await sdk.auth.deleteUser(auth.currentUser);
+    localStore.setOwner(null);
     return true;
   } catch (error) { return fail(error, "deleteAccount"); }
 }

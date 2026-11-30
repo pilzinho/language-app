@@ -155,7 +155,7 @@ export const t = {
   errorDetail: message => `Meldung: ${message}`,
   noCloud: "Ohne Verbindung",
   noCloudNote: "Die Anmeldung ist hier nicht erreichbar. Üben und Fortschritt laufen weiter.",
-  confirmDelete: "Wirklich alles löschen? Dein Fortschritt ist danach auch auf anderen Geräten weg.",
+  confirmDelete: "Konto wirklich löschen? Der Fortschritt in deinem Konto ist danach weg. Auf diesem Gerät bleibt er erhalten.",
   signUpFailed: "Anlegen fehlgeschlagen",
   signInFailed: "Anmelden fehlgeschlagen",
   needEmailAndPassword: "Bitte E-Mail und Passwort eingeben.",
