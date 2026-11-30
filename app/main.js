@@ -14,6 +14,7 @@ import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
+import { account, glossary } from "./views/account.js";
 import { monthOf } from "./history.js";
 import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
 
@@ -32,6 +33,7 @@ const app = {
 export function update(change) {
   change(app.state);
   save(app.state);
+  applyAccent();
   render();
 }
 
@@ -59,6 +61,19 @@ function render() {
       lessons: app.lessons,
       filter: app.filter,
       onFilter: id => { app.filter = id; render(); }
+    }));
+    return;
+  }
+
+  if (name === "account") {
+    if (rest[0] === "glossary") { root.append(glossary()); return; }
+    root.append(account({
+      state: app.state,
+      lessons: app.lessons,
+      marked: markedExercises(),
+      onName: value => update(state => { state.settings.name = value; }),
+      onAccent: id => update(state => { state.settings.accent = id; }),
+      onBackup: saveBackup
     }));
     return;
   }
@@ -164,6 +179,35 @@ function lessonRoute(lesson, rest) {
   }
 
   return null;
+}
+
+/** The exercises a learner has bookmarked, as lesson and exercise. */
+function markedExercises() {
+  const out = [];
+  for (const key of Object.keys(app.state.reminders)) {
+    const [lessonId, exerciseId] = key.split(":");
+    const lesson = app.lessons.find(l => String(l.id) === lessonId);
+    const exercise = lesson?.exercises.find(e => e.id === exerciseId);
+    if (lesson && exercise) out.push({ lesson, exercise });
+  }
+  return out;
+}
+
+/**
+ * The progress as a file. Not a feature of the app so much as a way out of
+ * it: a browser can drop its storage without asking, and until there is an
+ * account this file is the only copy that survives that.
+ */
+function saveBackup() {
+  const stamp = dayOf();
+  const blob = new Blob([JSON.stringify(app.state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = el("a", { href: url, download: `sofia-lernt-deutsch-${stamp}.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Give the download a moment to start before the data behind it is dropped.
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 /** The next exercise a learner can actually do, or null at the end. */
@@ -298,7 +342,13 @@ function notBuiltYet(name) {
       el("p", {}, `„${name}" ist noch nicht gebaut.`)));
 }
 
+/** The chosen accent, on the root element, where tokens.css picks it up. */
+function applyAccent() {
+  document.documentElement.dataset.accent = app.state.settings.accent;
+}
+
 function boot() {
+  applyAccent();
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
     .then(lessons => { app.lessons = lessons; render(); })

@@ -5,6 +5,10 @@
 import { dayOf, DAILY_MAX } from "./scheduler.js";
 
 export const VERSION = 1;
+
+/** The accents the account screen offers. "violett" is the default and is
+    defined in tokens.css itself; the rest are blocks further down that file. */
+export const ACCENTS = ["violett", "blau", "purpur", "teal"];
 const KEY = "language-app";
 
 export const empty = () => ({
@@ -19,6 +23,7 @@ export const empty = () => ({
   day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
   best: {},           // exercise id -> best share of a round, 0..1
+  settings: { name: "", accent: "violett" },
   log: {},            // "2026-11" -> { "29": { answered, right, points, lessons, badges } }
   updatedAt: 0
 });
@@ -49,6 +54,14 @@ export function clean(raw) {
     if (raw[field] && typeof raw[field] === "object") out[field] = { ...raw[field] };
   }
   if (Array.isArray(raw.myQuestions)) out.myQuestions = raw.myQuestions.slice(0, 500);
+  if (raw.settings && typeof raw.settings === "object") {
+    out.settings = {
+      name: typeof raw.settings.name === "string" ? raw.settings.name.slice(0, 40) : "",
+      // An unknown name here would leave the app with no accent at all, so it
+      // falls back rather than being written through.
+      accent: ACCENTS.includes(raw.settings.accent) ? raw.settings.accent : "violett"
+    };
+  }
   out.points = Math.max(0, Math.trunc(Number(raw.points)) || 0);
   if (raw.streak && typeof raw.streak === "object") {
     out.streak = {

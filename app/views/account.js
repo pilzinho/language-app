@@ -1,0 +1,129 @@
+// The account screen — or rather, everything that is not a lesson.
+//
+// Half of what belongs here needs Firebase and is not built. Those rows are
+// still shown, greyed and labelled, rather than left out: a screen that grows
+// new rows between visits is harder to trust than one that says what is
+// coming.
+
+import { el, icon, medal } from "../ui.js";
+import { t } from "../text.js";
+import { ACCENTS } from "../state.js";
+import { displayTitle } from "../lessons.js";
+
+function section(title, ...children) {
+  return el("section", { class: "block" },
+    el("h2", { class: "block-head" }, title),
+    ...children);
+}
+
+/** A row that leads somewhere, or one that says why it does not yet. */
+function linkRow({ href, name, note, mark, soon, onclick }) {
+  const inner = [
+    el("span", { class: "tool-mark" }, icon(mark, 19)),
+    el("span", { class: "row-body" },
+      el("p", { class: "row-title" }, name),
+      note ? el("p", { class: "row-note" }, note) : null),
+    soon ? el("span", { class: "soon" }, t.notYetBuilt)
+         : el("span", { class: "row-go" }, icon("forward", 16))
+  ];
+  if (soon) return el("div", { class: "row row--soon" }, ...inner);
+  return onclick
+    ? el("button", { class: "row", type: "button", onclick }, ...inner)
+    : el("a", { class: "row", href }, ...inner);
+}
+
+function accentPicker(current, onAccent) {
+  return el("div", { class: "swatches", role: "radiogroup", "aria-label": t.colour },
+    ...ACCENTS.map(id => el("button", {
+      class: `swatch swatch--${id}${id === current ? " is-on" : ""}`,
+      type: "button", role: "radio",
+      "aria-checked": String(id === current),
+      "aria-label": t.accentName[id],
+      onclick: () => onAccent(id)
+    }, id === current ? icon("check", 18) : null)));
+}
+
+export function account({ state, lessons, marked, onName, onAccent, onBackup }) {
+  const name = state.settings.name;
+
+  return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: "#/" }, icon("back", 16), t.lessons)),
+    el("h1", { class: "page-title" }, t.account),
+
+    section(t.signIn,
+      el("div", { class: "card who" },
+        el("span", { class: "avatar" }, icon("person", 26)),
+        el("span", { class: "row-body" },
+          el("p", { class: "row-title" }, name || t.noName),
+          el("p", { class: "row-note" }, t.notSignedIn))),
+      el("label", { class: "field" },
+        el("span", {}, t.yourName),
+        el("input", {
+          class: "text-field", type: "text", value: name, maxlength: "40",
+          placeholder: t.namePlaceholder, autocomplete: "given-name",
+          onchange: event => onName(event.target.value.trim())
+        })),
+      el("p", { class: "block-note" }, t.nameHint)),
+
+    section(t.colour,
+      accentPicker(state.settings.accent, onAccent),
+      el("p", { class: "block-note" }, t.colourHint)),
+
+    section(t.markedSection,
+      marked.length
+        ? el("div", { class: "list" },
+            ...marked.map(({ lesson, exercise }) => el("a", {
+              class: "row", href: `#/lesson/${lesson.id}/run/${exercise.id}`
+            },
+              el("span", { class: "tool-mark" }, icon("bookmark", 19)),
+              el("span", { class: "row-body" },
+                el("p", { class: "row-title" }, exercise.shortTitle || exercise.title),
+                el("p", { class: "row-note" }, displayTitle(lesson))),
+              el("span", { class: "row-go" }, icon("forward", 16)))))
+        : el("p", { class: "block-note" }, t.nothingMarked)),
+
+    section(t.more,
+      el("div", { class: "list" },
+        linkRow({ href: "#/account/glossary", name: t.glossary, note: t.glossaryNote, mark: "question" }),
+        linkRow({ onclick: onBackup, name: t.backup, note: t.backupNote, mark: "chart" }),
+        linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }),
+        linkRow({ name: t.deleteAccount, note: t.deleteAccountNote, mark: "close", soon: true }))),
+
+    el("p", { class: "lesson-code" }, t.lessonsLoaded(lessons.length)));
+}
+
+/** Every symbol and word the app uses, in the place people look afterwards. */
+export function glossary() {
+  const entry = (mark, name, text) => el("div", { class: "entry" },
+    el("span", { class: "entry-mark" }, mark),
+    el("span", {},
+      el("p", { class: "row-title" }, name),
+      el("p", { class: "entry-text" }, text)));
+
+  return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: "#/account" }, icon("back", 16), t.account)),
+    el("h1", { class: "page-title" }, t.glossary),
+    el("p", { class: "lead" }, t.glossaryLead),
+
+    section(t.symbols,
+      entry(icon("repeat", 22), t.repeat, t.explainRepeat),
+      entry(icon("book", 22), t.basics, t.explainBasics),
+      entry(icon("practise", 22), t.practise, t.explainPractise),
+      entry(icon("bookmark", 22), t.remind, t.explainRemind),
+      entry(icon("question", 22), t.askAboutThis, t.explainAsk),
+      entry(icon("calendar", 22), t.history, t.explainHistory)),
+
+    section(t.words,
+      entry(el("span", { class: "entry-word" }, "%"), t.secureWord, t.explainSecure),
+      entry(el("span", { class: "entry-word" }, "⟳"), t.dueWord, t.explainDue),
+      entry(el("span", { class: "entry-word" }, "150"), t.dailyGoalWord, t.explainDailyGoal),
+      entry(icon("flame", 22), t.streak, t.explainStreak),
+      entry(el("span", { class: "entry-word" }, "+10"), t.pointsLabel, t.explainPoints)),
+
+    section(t.badges,
+      entry(medal("bronze", 22), t.badge.bronze, t.explainBronze),
+      entry(medal("silver", 22), t.badge.silver, t.explainSilver),
+      entry(medal("gold", 22), t.badge.gold, t.explainGold)));
+}

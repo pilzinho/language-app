@@ -23,7 +23,7 @@ export function chapterList({ lesson, state }) {
           t.level[LEVEL[chapter.difficulty]],
           " · ",
           read ? t.read : t.notRead)),
-      read ? icon("check", 16) : null);
+      read ? el("span", { class: "row-done" }, icon("check", 16)) : null);
   });
 
   return el("div", { class: "screen" },

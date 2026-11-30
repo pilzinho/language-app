@@ -243,6 +243,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .row {
   display: flex; align-items: center; gap: 13px;
+  text-align: left;
   background: var(--surface); border-radius: var(--r-medium);
   padding: 12px 15px;
   color: var(--ink);
@@ -256,8 +257,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row-body { flex-grow: 1; min-width: 0; }
 .row-title { font-size: var(--t-small); line-height: 1.25; font-weight: 700; }
 .row-note { margin-top: 3px; font-size: var(--t-tiny); color: var(--muted); }
-.row .icon { color: var(--celebrate); flex: none; }
-.row--done .icon { color: var(--accent); }
+/* Icons in a row mean three different things, so each says which it is:
+   a flag the learner set, the fact that something is done, and the chevron
+   that only says the row leads somewhere. */
+.row .icon { flex: none; }
+.row-flag { display: flex; color: var(--celebrate); }
+.row-done { display: flex; color: var(--accent); }
+.row-go { display: flex; color: var(--faint); }
 
 /* Not reachable yet. Dimmer than a card, but still legible: it says what to
    read to open it, and that line has to be readable to do its job. */
@@ -686,3 +692,73 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* The chapter's own markup is styled the same wherever it is shown. */
 .chapter-body > :first-child { margin-top: 0; }
+
+/* --- the account screen --------------------------------------------------- */
+
+.block { display: flex; flex-direction: column; gap: var(--gap-3); }
+.block-head {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-head); line-height: 1.2;
+}
+.block-note { color: var(--muted); font-size: var(--t-tiny); line-height: 1.4; }
+
+.who { display: flex; align-items: center; gap: var(--gap-3); }
+.avatar {
+  width: 52px; height: 52px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-round);
+  background: var(--surface-2); color: var(--muted);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { color: var(--muted); font-size: var(--t-tiny); }
+.text-field {
+  min-height: var(--tap);
+  padding: 0 14px; border: 0; border-radius: var(--r-medium);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--t-body);
+}
+.text-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.swatches { display: flex; gap: 10px; }
+.swatch {
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-round);
+  border: 2px solid transparent;
+  color: var(--on-accent);
+}
+.swatch.is-on { border-color: var(--ink); }
+/* Each swatch shows its own colour, not the one currently in force, so the
+   choice can be seen before it is made. */
+.swatch--violett { background: linear-gradient(160deg, #7A68FF 0%, #6150E0 100%); }
+.swatch--blau    { background: linear-gradient(160deg, #3D86F5 0%, #2A6FD8 100%); }
+.swatch--purpur  { background: linear-gradient(160deg, #AE52EC 0%, #8E3ACB 100%); }
+.swatch--teal    { background: linear-gradient(160deg, #0295CA 0%, #125D78 100%); }
+
+.tool-mark {
+  width: 36px; height: 36px; flex: none;
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-small);
+  background: var(--surface-2); color: var(--muted);
+}
+.row--soon { background: var(--surface-3); }
+.row--soon .row-title { color: var(--muted); }
+.row--soon .row-note { color: var(--dim); }
+.soon {
+  flex: none; padding: 3px 9px; border-radius: var(--r-round);
+  background: var(--surface-2); color: var(--dim);
+  font-size: var(--t-label); font-weight: 700;
+}
+
+.lead { color: var(--muted); font-size: var(--t-small); line-height: 1.45; }
+.entry { display: flex; gap: var(--gap-3); align-items: flex-start; padding: 11px 0; }
+.entry + .entry { border-top: 1px solid var(--surface-2); }
+.entry-mark {
+  width: 30px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent);
+}
+.entry-word { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.entry-text { margin-top: 3px; color: var(--muted); font-size: var(--t-small); line-height: 1.4; }

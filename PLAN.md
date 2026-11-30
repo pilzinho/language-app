@@ -468,6 +468,16 @@ Offen, bevor das gebaut wird:
 
 Die Liste selbst steht noch aus.
 
+### Vorlesen
+
+Ein Vokabeltrainer steht und fällt mit der Aussprache, also gehört ein Lautsprecher-Knopf dazu. Dafür gibt es zwei Wege, und der billige ist einen Versuch wert, bevor der teure gebaut wird.
+
+**Die eingebaute Sprachausgabe** (`speechSynthesis`) kostet nichts, braucht kein Netz und keine Bibliothek, etwa zwanzig Zeilen. Drei Dinge sind dabei zu beachten: Die erste Ausgabe muss auf iOS aus einer echten Berührung kommen, nicht von selbst. Die Stimme wird ausdrücklich auf `de-DE` gesetzt — sonst liest womöglich eine englische Stimme deutsche Wörter, was schlimmer ist als gar nichts. Und welche Stimmen vorhanden sind, hängt am Gerät: Gibt es keine deutsche, verschwindet der Knopf, statt ins Leere zu drücken.
+
+**Audiodateien** sind der sichere Weg: einmal beim Schreiben der Lektion erzeugt und ins Repo gelegt. Immer dieselbe Aussprache, offline, auf jedem Gerät gleich. Bei ein paar hundert Wörtern wenige Megabyte. Teurer im Aufwand und ein Schritt mehr in der Werkzeugkette.
+
+Was zuerst zu klären ist: ob die eingebauten Stimmen auf Sofias Gerät taugen. Eine kleine Testseite mit einem Knopf beantwortet das in fünf Minuten und erspart die Spekulation.
+
 ## Schritte
 
 Du richtest einmalig zwei Dienste ein, danach baue ich in sechs Schritten. Jeder Schritt endet mit etwas, das du anfassen kannst — kein Schritt braucht den nächsten, um brauchbar zu sein.

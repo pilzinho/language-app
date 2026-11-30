@@ -37,7 +37,7 @@ function exerciseRow({ lesson, exercise, index, status, missing }) {
     el("span", { class: "row-body" },
       el("p", { class: "row-title" }, exercise.shortTitle || exercise.title),
       el("p", { class: "row-note" }, ...[].concat(note))),
-    status.reminder ? icon("bookmark", 14) : null);
+    status.reminder ? el("span", { class: "row-flag" }, icon("bookmark", 14)) : null);
 }
 
 export function exerciseList({ lesson, state, status, hasRead }) {
