@@ -546,15 +546,23 @@ Durchgang mit allen Aufgabenarten der ersten Lektion, Rundenende, Verlauf mit
 Kalender, Konto mit Farbwahl, Glossar, Meine Fragen, Anmeldung über Firebase
 samt Abgleich und Zusammenführung zweier Geräte.
 
+Seit dem 30. November ist die App außerdem installierbar und startet ohne Netz.
+
 Geprüft wird mit fünf Testläufen (`tools/test-core`, `-answers`, `-history`,
-`-merge`, `-run`) und dem Lektionsprüfer `tools/check-lesson.mjs`. Der
-Durchgangs-Test spielt sechzig Tage durch und hält fest, dass nie ein Tag ohne
-neues Material bleibt und die Wiederholungen sich nicht zu Blöcken stapeln.
+`-merge`, `-run`), dem Lektionsprüfer `tools/check-lesson.mjs` und
+`tools/check-cache.mjs`, der meckert, wenn die Liste der zwischengespeicherten
+Dateien und die tatsächlich geladenen auseinanderlaufen. Der Durchgangs-Test
+spielt sechzig Tage durch und hält fest, dass nie ein Tag ohne neues Material
+bleibt und die Wiederholungen sich nicht zu Blöcken stapeln.
 
 Als Nächstes, in dieser Reihenfolge sinnvoll:
 
-- [ ] **PWA**: Manifest, Service Worker, Mitteilung über neue Fassungen und der
-      Notausstieg. Das Briefing dafür steht in `HANDOFF.md`.
+- [x] **PWA**: Manifest, Service Worker, Mitteilung über neue Fassungen und
+      Notausstieg. Offline nachgeprüft: Startseite, Lektion und Übung laufen
+      ohne Netz, die Antwort wird gespeichert; eine neue Fassung wird bemerkt
+      und auf Tippen übernommen. Offen bleibt eine Kleinigkeit, siehe unten.
+- [ ] **Auf einem echten Telefon ausprobieren.** Installieren, Symbol, Starten
+      ohne Netz. Geht erst nach dem Zusammenführen nach `main`.
 - [ ] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel) umwandeln.
 - [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
 - [ ] **Die Freunde-Hälfte**: Codes, Bestenliste, Wochenwette, Anstupser und das
@@ -567,6 +575,17 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
 - [ ] **Avatare**: Zeichnen, Kennungen festlegen, Auswahl im Konto, Feld in den
       Einstellungen und in `merge.js`. Dazu die Abzeichen-Grafiken.
+
+Zwei Dinge sind nach dem Einbau offen geblieben:
+
+- **Der Urheberhinweis für die Avatare fehlt in der App.** Die Bilder stammen
+  von Freepik/Magnific und stehen unter einer freien Lizenz, die eine sichtbare
+  Nennung verlangt (`assets/avatars/CREDITS.md`). Solange die nicht in der App
+  steht, darf nichts veröffentlicht werden, was die Avatare zeigt.
+- **Die Mitteilung über eine neue Fassung erscheint nicht auf dem Kontoschirm**,
+  wenn die Fassung ankommt, während man gerade dort ist: Nur die Startseite
+  zeichnet dann neu. Nachgeprüft — Punkt und Karte fehlen bis zum nächsten
+  Seitenwechsel. Ausgerechnet dort steht der Knopf.
 
 Offene Entscheidungen: ob der Bildschirm weiter „Konto“ heißt oder „Mehr“, jetzt
 wo die Anmeldung oben darauf steht; und ob das Testkonto `test-sofia@example.com`
