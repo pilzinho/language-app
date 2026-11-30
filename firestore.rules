@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// Who may read and write what.
+//
+// CAREFUL: deploying this file REPLACES whatever is currently live in the
+// console. Before the first deploy, read what is live and make sure nothing
+// here drops a rule that is already in use.
+//
+// Only the paths the app actually writes today are allowed. The collections
+// the plan describes but nothing writes yet are at the bottom, switched off:
+// a rule for a collection nobody writes is a guess, and a wrong guess here is
+// either a locked-out learner or an open door.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // A learner's progress. Theirs alone, in both directions — there is
+    // nothing in here anyone else has any business reading.
+    match /users/{uid}/{rest=**} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // --- not built yet -------------------------------------------------
+    // These are in the plan. They are written here so the shape is on
+    // record, and left closed so nothing is open before it is thought
+    // through. Each one is switched on in the commit that builds it.
+    //
+    // match /public/{uid} {
+    //   // First name, weekly points, streak, badges — what friends see.
+    //   // "any signed-in reader" is too wide: once friends exist, this
+    //   // reads a friends list rather than trusting every account.
+    //   allow read: if signedIn();
+    //   allow write: if isOwner(uid);
+    // }
+    //
+    // match /codes/{code} {
+    //   // Six characters that connect two accounts.
+    //   allow read: if signedIn();
+    //   allow write: if isOwner(request.resource.data.owner);
+    // }
+    //
+    // match /nudges/{id} {
+    //   // A short prod from one learner to another.
+    //   allow read: if signedIn() && resource.data.to == request.auth.uid;
+    //   allow create: if signedIn() && request.resource.data.from == request.auth.uid;
+    // }
+    //
+    // match /questions/{id} {
+    //   // A learner's question, and later a teacher's answer to it.
+    //   allow read: if signedIn() && (resource.data.from == request.auth.uid
+    //                                 || resource.data.to == request.auth.uid);
+    //   allow create: if signedIn() && request.resource.data.from == request.auth.uid;
+    // }
+
+    // Everything else: no.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
