@@ -93,6 +93,12 @@ account screen shows it) and records a fingerprint of every file it covers.
 While working, `check-cache.mjs` only warns when files have changed since the
 last release; `--strict` fails. Commits on `scaffold` need no release each.
 
+**Releasing is part of finishing the work, not a separate chore.** When a
+piece of work changes what the learner gets, make the release in the same
+go: pick the number by the rule above, run both commands, and say in the
+reply which version it is and why that number. Changes that never reach a
+phone (tools, docs, tests) get no release.
+
 If a release goes wrong after it is live, the kill switch is described at the
 top of `sw.js`.
 
