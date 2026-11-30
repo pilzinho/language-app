@@ -15,7 +15,7 @@
 // unregisters. The next load comes straight from the network, as before there
 // was a worker. Set the flag back to false once a fixed worker is ready.
 
-const VERSION = "1";
+const VERSION = "2";
 
 // GitHub Pages serves every repository of an account from one origin, and the
 // Cache API is per origin, not per path. So every cache carries this prefix,
@@ -59,11 +59,11 @@ const PRECACHE = [
   "app/views/run.js",
   "lessons/index.json",
   "lessons/3083.js",
-  "icons/icon-1.svg",
-  "icons/icon-1-192.png",
-  "icons/icon-1-512.png",
-  "icons/icon-1-maskable-192.png",
-  "icons/icon-1-maskable-512.png"
+  "icons/icon-2.svg",
+  "icons/icon-2-192.png",
+  "icons/icon-2-512.png",
+  "icons/icon-2-maskable-192.png",
+  "icons/icon-2-maskable-512.png"
 ];
 
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
