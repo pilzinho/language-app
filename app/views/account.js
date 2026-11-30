@@ -43,7 +43,71 @@ function accentPicker(current, onAccent) {
     }, id === current ? icon("check", 18) : null)));
 }
 
-export function account({ state, lessons, marked, onName, onAccent, onBackup }) {
+/**
+ * The sign-in block, in whichever of its states applies. It never hides a
+ * failure: an app that quietly stops syncing is worse than one that says it
+ * could not.
+ */
+function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDelete, name }) {
+  if (cloud.available === false) {
+    return el("div", { class: "card who" },
+      el("span", { class: "avatar" }, icon("person", 26)),
+      el("span", { class: "row-body" },
+        el("p", { class: "row-title" }, t.noCloud),
+        el("p", { class: "row-note" }, t.noCloudNote)));
+  }
+
+  if (cloud.user) {
+    const line = {
+      working: t.syncing,
+      ready: cloud.lastSync ? t.syncedAt(cloud.lastSync) : t.synced,
+      error: t.syncFailed,
+      offline: t.syncWaiting
+    }[cloud.status];
+
+    return el("div", { class: "signed-in" },
+      el("div", { class: "card who" },
+        el("span", { class: "avatar" }, icon("person", 26)),
+        el("span", { class: "row-body" },
+          el("p", { class: "row-title" }, name || cloud.user.email),
+          el("p", { class: `row-note${cloud.status === "error" ? " is-wrong" : ""}` }, line))),
+      cloud.status === "error" && cloud.error
+        ? el("p", { class: "block-note is-wrong" }, t.errorDetail(cloud.error.message))
+        : null,
+      el("div", { class: "pair" },
+        el("button", { class: "button", type: "button", onclick: onSignOut }, t.signOut),
+        el("button", { class: "button button--danger", type: "button", onclick: onDelete },
+          t.deleteAccount)));
+  }
+
+  // Signed out: one form, two buttons. Registering and signing in take the
+  // same two fields, so they are not two screens.
+  const email = el("input", {
+    class: "text-field", type: "email", value: form.email, autocomplete: "email",
+    inputmode: "email", placeholder: "name@beispiel.de",
+    oninput: event => onForm({ email: event.target.value })
+  });
+  const password = el("input", {
+    class: "text-field", type: "password", value: form.password,
+    autocomplete: "current-password", placeholder: t.passwordPlaceholder,
+    oninput: event => onForm({ password: event.target.value })
+  });
+
+  return el("div", { class: "signed-out" },
+    el("p", { class: "block-note" }, t.whySignIn),
+    el("label", { class: "field" }, el("span", {}, t.email), email),
+    el("label", { class: "field" }, el("span", {}, t.password), password),
+    form.error ? el("p", { class: "block-note is-wrong" }, form.error) : null,
+    el("div", { class: "pair" },
+      el("button", { class: "button", type: "button",
+                     disabled: form.busy ? "" : null, onclick: onSignUp }, t.signUp),
+      el("button", { class: "button button--primary", type: "button",
+                     disabled: form.busy ? "" : null, onclick: onSignIn }, t.signInNow)));
+}
+
+export function account({ state, lessons, marked, cloud, form,
+                          onName, onAccent, onBackup, onForm,
+                          onSignIn, onSignUp, onSignOut, onDelete }) {
   const name = state.settings.name;
 
   return el("div", { class: "screen" },
@@ -52,11 +116,7 @@ export function account({ state, lessons, marked, onName, onAccent, onBackup }) 
     el("h1", { class: "page-title" }, t.account),
 
     section(t.signIn,
-      el("div", { class: "card who" },
-        el("span", { class: "avatar" }, icon("person", 26)),
-        el("span", { class: "row-body" },
-          el("p", { class: "row-title" }, name || t.noName),
-          el("p", { class: "row-note" }, t.notSignedIn))),
+      signInBlock({ cloud, form, name, onForm, onSignIn, onSignUp, onSignOut, onDelete }),
       el("label", { class: "field" },
         el("span", {}, t.yourName),
         el("input", {
@@ -87,8 +147,7 @@ export function account({ state, lessons, marked, onName, onAccent, onBackup }) 
       el("div", { class: "list" },
         linkRow({ href: "#/account/glossary", name: t.glossary, note: t.glossaryNote, mark: "question" }),
         linkRow({ onclick: onBackup, name: t.backup, note: t.backupNote, mark: "chart" }),
-        linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }),
-        linkRow({ name: t.deleteAccount, note: t.deleteAccountNote, mark: "close", soon: true }))),
+        linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }))),
 
     el("p", { class: "lesson-code" }, t.lessonsLoaded(lessons.length)));
 }

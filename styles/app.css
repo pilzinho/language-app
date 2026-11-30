@@ -762,3 +762,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .entry-word { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
 .entry-text { margin-top: 3px; color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
+
+/* --- signing in ----------------------------------------------------------- */
+
+.signed-in, .signed-out { display: flex; flex-direction: column; gap: var(--gap-3); }
+.pair { display: flex; gap: 10px; }
+.pair .button { flex: 1 1 0; }
+.button--danger { color: var(--wrong); }
+.is-wrong { color: var(--wrong); }

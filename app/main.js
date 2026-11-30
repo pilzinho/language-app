@@ -15,6 +15,7 @@ import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { account, glossary } from "./views/account.js";
+import * as cloud from "./firebase.js";
 import { monthOf } from "./history.js";
 import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
 
@@ -26,13 +27,16 @@ const app = {
   filter: "all",
   run: null,       // the round in progress, or null
   tab: "calendar",
-  month: null      // which month the calendar shows; set on first open
+  month: null,     // which month the calendar shows; set on first open
+  form: { email: "", password: "", busy: false, error: null }
 };
 
 /** Everything that changes the state goes through here, so saving is not forgotten. */
 export function update(change) {
   change(app.state);
   save(app.state);
+  // Firebase gathers these up: a round of ten questions is one write.
+  cloud.push(app.state);
   applyAccent();
   render();
 }
@@ -71,9 +75,22 @@ function render() {
       state: app.state,
       lessons: app.lessons,
       marked: markedExercises(),
+      cloud: cloud.state,
+      form: app.form,
       onName: value => update(state => { state.settings.name = value; }),
       onAccent: id => update(state => { state.settings.accent = id; }),
-      onBackup: saveBackup
+      onBackup: saveBackup,
+      // Typing does not redraw: the caret would jump and the password field
+      // would lose what is in it.
+      onForm: patch => Object.assign(app.form, patch),
+      onSignUp: () => enter(cloud.signUp, t.signUpFailed),
+      onSignIn: () => enter(cloud.signIn, t.signInFailed),
+      onSignOut: async () => { await cloud.signOutNow(app.state); render(); },
+      onDelete: async () => {
+        if (!confirm(t.confirmDelete)) return;
+        await cloud.deleteAccount();
+        render();
+      }
     }));
     return;
   }
@@ -179,6 +196,32 @@ function lessonRoute(lesson, rest) {
   }
 
   return null;
+}
+
+/**
+ * Signing up and signing in differ by one call, so they share everything
+ * else: the same two fields, the same busy flag, the same place for the
+ * message when it fails.
+ */
+async function enter(call, failedLabel) {
+  const { email, password } = app.form;
+  if (!email.trim() || !password) {
+    app.form.error = t.needEmailAndPassword;
+    render();
+    return;
+  }
+  app.form.busy = true;
+  app.form.error = null;
+  render();
+
+  const done = await call(email.trim(), password);
+  app.form.busy = false;
+  if (done) {
+    app.form = { email: "", password: "", busy: false, error: null };
+  } else {
+    app.form.error = `${failedLabel}: ${cloud.state.error?.message ?? "?"}`;
+  }
+  render();
 }
 
 /** The exercises a learner has bookmarked, as lesson and exercise. */
@@ -347,11 +390,31 @@ function applyAccent() {
   document.documentElement.dataset.accent = app.state.settings.accent;
 }
 
+/**
+ * Firebase is started after the lessons, never before: it may be slow, it may
+ * be blocked, and nothing on the screen waits for it.
+ */
+function connect() {
+  cloud.onChange(() => { if (route().name === "account") render(); });
+  cloud.start({
+    readLocal: () => app.state,
+    writeLocal: merged => { app.state = merged; save(app.state); },
+    onUser: merged => { if (merged) { applyAccent(); render(); } }
+  }).catch(error => console.warn("Firebase nicht verfügbar:", error));
+
+  // The last answers of a session go up as the page closes. pagehide fires
+  // where unload does not, which on a phone is most of the time.
+  addEventListener("pagehide", () => cloud.flush(app.state));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") cloud.flush(app.state);
+  });
+}
+
 function boot() {
   applyAccent();
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
-    .then(lessons => { app.lessons = lessons; render(); })
+    .then(lessons => { app.lessons = lessons; render(); connect(); })
     .catch(error => {
       console.error(error);
       clear(root).append(el("div", { class: "empty empty--page" },
