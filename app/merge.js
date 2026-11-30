@@ -1,17 +1,22 @@
 // Putting two copies of one learner's progress back together.
 //
-// This runs when someone signs in on a second device, or after a stretch
-// offline. Both copies are real work, so nothing here throws anything away:
-// every field has a rule, and every rule keeps the better-informed side.
+// This runs when someone signs in on a second device, after a stretch
+// offline, and before every write to the cloud. Both copies are real work, so
+// nothing here throws anything away: every field has a rule, and every rule
+// keeps the better-informed side.
 //
 // The rules differ per field because the fields mean different things. A
-// level is "how well is this known" — the later answer wins. Points are a
-// running total of the same history seen twice — the larger wins, never the
-// sum, which would pay twice for the same answers.
+// level is "how well is this known" — the later answer wins. The day's counts
+// are kept per device, and each device's own count only ever grows, so the
+// larger of two copies of one device's count is the newer one, and the day is
+// the sum over devices: two devices practising on the same day add up, the
+// same history seen twice does not. Removals are marks with a time, so a
+// removal on one device is not undone by the other device's older copy.
 //
 // No DOM, no network, no clock: the day is passed in, so this can be tested.
 
 import { dayOf } from "./scheduler.js";
+import { clean, settle } from "./state.js";
 
 const BADGE_ORDER = ["bronze", "silver", "gold"];
 const later = (a, b) => ((a ?? "") >= (b ?? "") ? a ?? b : b);
@@ -31,122 +36,145 @@ function mergeQuestion(mine, theirs) {
   return { ...winner, wrong: Math.max(mine.wrong, theirs.wrong) };
 }
 
-function mergeLogDay(mine, theirs) {
-  if (!mine) return theirs;
-  if (!theirs) return mine;
+// Lists and keys come out in one fixed order, so the result does not depend on
+// which side was merged into which.
+const union = (a, b) => [...new Set([...a, ...b])].sort();
+const byRank = list => [...list].sort((x, y) => BADGE_ORDER.indexOf(y) - BADGE_ORDER.indexOf(x));
+
+function mergeLogDay(mine = { lessons: [], badges: [], goal: false, by: {} },
+                     theirs = { lessons: [], badges: [], goal: false, by: {} }) {
+  const by = {};
+  for (const device of union(Object.keys(mine.by), Object.keys(theirs.by))) {
+    const a = mine.by[device], b = theirs.by[device];
+    by[device] = {
+      answered: Math.max(a?.answered ?? 0, b?.answered ?? 0),
+      right: Math.max(a?.right ?? 0, b?.right ?? 0),
+      points: Math.max(a?.points ?? 0, b?.points ?? 0)
+    };
+  }
   return {
-    answered: Math.max(mine.answered ?? 0, theirs.answered ?? 0),
-    right: Math.max(mine.right ?? 0, theirs.right ?? 0),
-    points: Math.max(mine.points ?? 0, theirs.points ?? 0),
-    lessons: [...new Set([...(mine.lessons ?? []), ...(theirs.lessons ?? [])])],
-    badges: [...new Set([...(mine.badges ?? []), ...(theirs.badges ?? [])])]
+    answered: 0, right: 0, points: 0,   // settled below, from `by`
+    lessons: union(mine.lessons, theirs.lessons),
+    // The best first: it is the one the history list shows.
+    badges: byRank(union(mine.badges, theirs.badges)),
+    goal: mine.goal || theirs.goal,
+    by
   };
 }
 
 /**
- * Merges `theirs` into `mine` and returns a new state. Neither argument is
- * changed. `mine` wins only where both are equally informed, so merging is
- * stable: doing it twice changes nothing.
+ * A bookmark set or taken away: the later change is meant. Two old ones with
+ * no time on them follow the old rule, where a date beats no date.
  */
-export function mergeStates(mine, theirs, today = dayOf()) {
-  if (!theirs) return { ...mine };
-  if (!mine) return { ...theirs };
+function mergeReminder(mine, theirs) {
+  if (!mine) return theirs;
+  if (!theirs) return mine;
+  if (mine.changedAt !== theirs.changedAt) return mine.changedAt > theirs.changedAt ? mine : theirs;
+  const live = r => r.deletedAt == null;
+  if (live(mine) !== live(theirs)) return live(mine) ? mine : theirs;
+  return mine.at ? mine : theirs.at ? theirs : mine;
+}
+
+/** A setting is a choice: the one made later wins, each setting on its own. */
+function pick(mine, theirs, field, atField) {
+  const a = mine.settings, b = theirs.settings;
+  if (a[atField] !== b[atField]) return a[atField] > b[atField] ? a : b;
+  // Neither side knows when: a value beats an empty one.
+  return a[field] || !b[field] ? a : b;
+}
+
+/**
+ * Merges `theirs` into `mine` and returns a new state. Neither argument is
+ * changed, and both are cleaned first: `theirs` usually comes from another
+ * device, and is trusted no more than anything else read from outside.
+ * `mine` wins only where both are equally informed, so merging is stable:
+ * doing it twice changes nothing.
+ */
+export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
+  if (!theirsRaw) return clean(mineRaw);
+  if (!mineRaw) return clean(theirsRaw);
+  const mine = clean(mineRaw);
+  const theirs = clean(theirsRaw);
 
   const out = { ...mine };
 
   // Questions: every key from both sides, each resolved on its own.
   out.questions = { ...mine.questions };
-  for (const [key, record] of Object.entries(theirs.questions ?? {})) {
-    out.questions[key] = mergeQuestion(mine.questions?.[key], record);
+  for (const [key, record] of Object.entries(theirs.questions)) {
+    out.questions[key] = mergeQuestion(mine.questions[key], record);
   }
 
   // A chapter read is read. The first time it happened is the true one.
   out.chaptersRead = { ...mine.chaptersRead };
-  for (const [key, day] of Object.entries(theirs.chaptersRead ?? {})) {
-    out.chaptersRead[key] = earlier(mine.chaptersRead?.[key], day);
+  for (const [key, day] of Object.entries(theirs.chaptersRead)) {
+    out.chaptersRead[key] = earlier(mine.chaptersRead[key], day);
   }
 
-  // A flag set anywhere is set. A date beats no date: it does something.
   out.reminders = { ...mine.reminders };
-  for (const [key, value] of Object.entries(theirs.reminders ?? {})) {
-    const held = mine.reminders?.[key];
-    out.reminders[key] = held?.at ? held : (value?.at ? value : held ?? value);
+  for (const [key, value] of Object.entries(theirs.reminders)) {
+    out.reminders[key] = mergeReminder(mine.reminders[key], value);
   }
 
-  // Own questions are notes. Keep every one, oldest first, no duplicates.
+  // Own questions are notes. Keep every one, oldest first, no duplicates; a
+  // note removed on either side stays removed.
   const byId = new Map();
-  for (const q of [...(theirs.myQuestions ?? []), ...(mine.myQuestions ?? [])]) {
-    if (q?.id) byId.set(q.id, q);
+  for (const q of [...theirs.myQuestions, ...mine.myQuestions]) {
+    const held = byId.get(q.id);
+    if (!held) { byId.set(q.id, q); continue; }
+    if (q.deletedAt != null && (held.deletedAt == null || q.deletedAt < held.deletedAt)) byId.set(q.id, q);
   }
-  out.myQuestions = [...byId.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+  out.myQuestions = [...byId.values()].sort((a, b) => a.at - b.at);
 
-  // Totals of one shared history: the larger side has seen more of it.
-  out.points = Math.max(mine.points ?? 0, theirs.points ?? 0);
+  // Points from before the per-device log: one shared history, the larger
+  // side has seen more of it.
+  out.pointsBase = Math.max(mine.pointsBase, theirs.pointsBase);
 
   out.scored = { ...mine.scored };
-  for (const [key, day] of Object.entries(theirs.scored ?? {})) {
-    out.scored[key] = later(mine.scored?.[key], day);
+  for (const [key, day] of Object.entries(theirs.scored)) {
+    out.scored[key] = later(mine.scored[key], day);
   }
 
   out.best = { ...mine.best };
-  for (const [id, share] of Object.entries(theirs.best ?? {})) {
-    out.best[id] = Math.max(mine.best?.[id] ?? 0, share ?? 0);
+  for (const [id, share] of Object.entries(theirs.best)) {
+    out.best[id] = Math.max(mine.best[id] ?? 0, share ?? 0);
   }
 
   out.badges = { ...mine.badges };
-  for (const [id, badge] of Object.entries(theirs.badges ?? {})) {
-    const held = mine.badges?.[id];
+  for (const [id, badge] of Object.entries(theirs.badges)) {
+    const held = mine.badges[id];
     out.badges[id] =
       BADGE_ORDER.indexOf(badge) > BADGE_ORDER.indexOf(held) ? badge : held;
   }
 
-  // The streak counted furthest, at the day it was last counted.
-  const mineStreak = mine.streak ?? { days: 0, lastDay: null };
-  const theirStreak = theirs.streak ?? { days: 0, lastDay: null };
-  if ((mineStreak.lastDay ?? "") === (theirStreak.lastDay ?? "")) {
-    out.streak = { ...mineStreak, days: Math.max(mineStreak.days, theirStreak.days) };
-  } else {
-    out.streak = (mineStreak.lastDay ?? "") > (theirStreak.lastDay ?? "")
-      ? { ...mineStreak } : { ...theirStreak };
-  }
-
-  // The day's tally only merges within the same day; an older one is spent.
-  const mineDay = mine.day ?? {};
-  const theirDay = theirs.day ?? {};
-  if (mineDay.date === theirDay.date && mineDay.date) {
-    out.day = {
-      date: mineDay.date,
-      points: Math.max(mineDay.points ?? 0, theirDay.points ?? 0),
-      answered: Math.max(mineDay.answered ?? 0, theirDay.answered ?? 0),
-      right: Math.max(mineDay.right ?? 0, theirDay.right ?? 0),
-      // The pile at the start of the day: the larger side began earlier.
-      dueAtStart: Math.max(mineDay.dueAtStart ?? 0, theirDay.dueAtStart ?? 0) || null
-    };
-  } else if (theirDay.date === today && mineDay.date !== today) {
-    out.day = { ...theirDay };
-  } else {
-    out.day = { ...mineDay };
-  }
-
-  // The log keeps every day either side knows about.
+  // The log keeps every day either side knows about, and each device's share
+  // of every day.
   out.log = {};
-  const months = new Set([...Object.keys(mine.log ?? {}), ...Object.keys(theirs.log ?? {})]);
-  for (const month of months) {
-    const mineMonth = mine.log?.[month] ?? {};
-    const theirMonth = theirs.log?.[month] ?? {};
+  for (const month of union(Object.keys(mine.log), Object.keys(theirs.log))) {
+    const mineMonth = mine.log[month] ?? {};
+    const theirMonth = theirs.log[month] ?? {};
     out.log[month] = {};
-    for (const day of new Set([...Object.keys(mineMonth), ...Object.keys(theirMonth)])) {
+    for (const day of union(Object.keys(mineMonth), Object.keys(theirMonth))) {
       out.log[month][day] = mergeLogDay(mineMonth[day], theirMonth[day]);
     }
   }
 
-  // Settings are a choice, not an accumulation: the newer one is meant.
-  out.settings = (theirs.updatedAt ?? 0) > (mine.updatedAt ?? 0)
-    ? { ...mine.settings, ...theirs.settings }
-    : { ...theirs.settings, ...mine.settings };
-  // A name typed on either side beats an empty one.
-  out.settings.name = mine.settings?.name || theirs.settings?.name || "";
+  // Which day the tally belongs to: the later one, never beyond today. Its
+  // counts are read from the log when the state is settled.
+  const dates = [mine.day.date, theirs.day.date].filter(d => d && d <= today).sort();
+  const date = dates.at(-1) ?? mine.day.date;
+  const starts = [mine.day, theirs.day].filter(d => d.date === date && d.dueAtStart !== null)
+    .map(d => d.dueAtStart);
+  out.day = {
+    date, points: 0, answered: 0, right: 0,
+    // The pile at the start of the day: the larger side began earlier.
+    dueAtStart: starts.length ? Math.max(...starts) : null
+  };
 
-  out.updatedAt = Math.max(mine.updatedAt ?? 0, theirs.updatedAt ?? 0);
-  return out;
+  const name = pick(mine, theirs, "name", "nameAt");
+  const accent = pick(mine, theirs, "accent", "accentAt");
+  out.settings = { name: name.name, nameAt: name.nameAt,
+                   accent: accent.accent, accentAt: accent.accentAt };
+
+  out.updatedAt = Math.max(mine.updatedAt, theirs.updatedAt);
+  return settle(out);
 }

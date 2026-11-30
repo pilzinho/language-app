@@ -62,9 +62,9 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
          reachedGoal ? t.pointsToday(dayPoints) : null,
          reachedGoal),
     fact(icon("flame", 20),
-         streak.days > 0 ? t.streakLine(streak.days) : t.streakNone,
-         streak.days > 0 ? null : t.streakStarts,
-         streak.days > 0));
+         streak > 0 ? t.streakLine(streak) : t.streakNone,
+         streak > 0 ? null : t.streakStarts,
+         streak > 0));
 }
 
 export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {

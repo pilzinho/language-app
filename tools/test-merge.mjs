@@ -2,7 +2,9 @@
 // checked against the case that would otherwise lose work silently.
 
 import { mergeStates } from "../app/merge.js";
-import { empty } from "../app/state.js";
+import { empty, clean, scoreAnswer, toggleReminder, addQuestion, removeQuestion,
+         setName, setAccent, isReminded, liveQuestions } from "../app/state.js";
+import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -16,41 +18,79 @@ const ok = (v, what) => is(!!v, true, what);
 const TODAY = "2026-11-30";
 const q = (level, seen, wrong, lastAt, dueAt) => ({ level, seen, wrong, lastAt, dueAt });
 
-const base = () => ({ ...empty(), updatedAt: 1000 });
+/** A device of its own: a fresh state, cleaned, with a name for its counts. */
+const device = (name, fields = {}) => clean({ ...empty(), device: name, updatedAt: 1000, ...fields });
+/** A state as version 1 wrote it, before the counts were kept per device. */
+const old = fields => ({ version: 1, updatedAt: 1000, ...fields });
+const copy = state => JSON.parse(JSON.stringify(state));
+const answerRight = (state, day, n, prefix) => {
+  for (let i = 0; i < n; i += 1) scoreAnswer(state, `${prefix}-${i}`, true, day);
+};
 
 // --- a question is known as well as the later answer says --------------------
 {
-  const mine = { ...base(), questions: { a: q(2, 2, 0, "2026-11-28", "2026-11-30") } };
-  const theirs = { ...base(), questions: { a: q(4, 4, 0, "2026-11-29", "2026-12-06") } };
+  const mine = device("dA", { questions: { a: q(2, 2, 0, "2026-11-28", "2026-11-30") } });
+  const theirs = device("dB", { questions: { a: q(4, 4, 0, "2026-11-29", "2026-12-06") } });
   is(mergeStates(mine, theirs, TODAY).questions.a.level, 4, "the later answer decides the level");
   is(mergeStates(theirs, mine, TODAY).questions.a.level, 4, "and it decides it from either side");
 }
 {
-  const mine = { ...base(), questions: { a: q(3, 5, 1, TODAY, "2026-12-03") } };
-  const theirs = { ...base(), questions: { a: q(1, 2, 2, TODAY, "2026-12-01") } };
+  const mine = device("dA", { questions: { a: q(3, 5, 1, TODAY, "2026-12-03") } });
+  const theirs = device("dB", { questions: { a: q(1, 2, 2, TODAY, "2026-12-01") } });
   const merged = mergeStates(mine, theirs, TODAY).questions.a;
   is(merged.seen, 5, "answered on the same day: the side that has seen it more");
   is(merged.wrong, 2, "but a mistake made on either device is still a mistake");
 }
 {
-  const mine = { ...base(), questions: { a: q(1, 1, 0, TODAY, TODAY) } };
-  const theirs = { ...base(), questions: { b: q(1, 1, 0, TODAY, TODAY) } };
+  const mine = device("dA", { questions: { a: q(1, 1, 0, TODAY, TODAY) } });
+  const theirs = device("dB", { questions: { b: q(1, 1, 0, TODAY, TODAY) } });
   is(Object.keys(mergeStates(mine, theirs, TODAY).questions).sort(), ["a", "b"],
      "questions only one side knows about are kept");
 }
 
 // --- totals of one shared history are never added up -------------------------
 {
-  const mine = { ...base(), points: 1240 };
-  const theirs = { ...base(), points: 900 };
-  is(mergeStates(mine, theirs, TODAY).points, 1240, "points take the larger, never the sum");
+  const mine = old({ points: 1240 });
+  const theirs = old({ points: 900 });
+  is(mergeStates(mine, theirs, TODAY).points, 1240, "old totals take the larger, never the sum");
   is(mergeStates(theirs, mine, TODAY).points, 1240, "from either side");
+}
+
+// --- two devices on the same day add up --------------------------------------
+// Both start from the same synced copy at 1000 points. Each earns 50 that day
+// without seeing the other. Both fifties are real work.
+{
+  const synced = clean(old({ points: 1000 }));
+  const a = clean({ ...copy(synced), device: "dA" });
+  const b = clean({ ...copy(synced), device: "dB" });
+  answerRight(a, TODAY, 5, "a");
+  answerRight(b, TODAY, 5, "b");
+  const merged = mergeStates(a, b, TODAY);
+  is(merged.points, 1100, "fifty here and fifty there make a hundred on top");
+  is(merged.day.points, 100, "the day's tally holds both");
+  is(merged.day.answered, 10, "and every answer");
+  is(merged.log["2026-11"]["30"].points, 100, "so does the day in the log");
+  is(mergeStates(b, a, TODAY).points, 1100, "whichever side is merged into which");
+
+  // The merged copy goes back to both, and each carries on.
+  const a2 = mergeStates(a, merged, TODAY);
+  answerRight(a2, TODAY, 2, "a-later");
+  const again = mergeStates(a2, mergeStates(b, merged, TODAY), TODAY);
+  is(again.points, 1120, "a history both sides have seen is not counted twice");
+  is(again.day.points, 120, "nor is the day");
+}
+{
+  // Two devices together cannot pay more than one day's maximum.
+  const a = device("dA"), b = device("dB");
+  answerRight(a, TODAY, 50, "a");
+  answerRight(b, TODAY, 50, "b");
+  is(mergeStates(a, b, TODAY).day.points, 600, "the day is capped as a whole");
 }
 
 // --- a chapter read is read; the first time is the true one ------------------
 {
-  const mine = { ...base(), chaptersRead: { "3083:g1": "2026-11-20" } };
-  const theirs = { ...base(), chaptersRead: { "3083:g1": "2026-11-12", "3083:g2": "2026-11-25" } };
+  const mine = device("dA", { chaptersRead: { "3083:g1": "2026-11-20" } });
+  const theirs = device("dB", { chaptersRead: { "3083:g1": "2026-11-12", "3083:g2": "2026-11-25" } });
   const merged = mergeStates(mine, theirs, TODAY).chaptersRead;
   is(merged["3083:g1"], "2026-11-12", "the earlier reading date wins");
   is(merged["3083:g2"], "2026-11-25", "and a chapter read only there is kept");
@@ -58,81 +98,134 @@ const base = () => ({ ...empty(), updatedAt: 1000 });
 
 // --- badges only ever go up --------------------------------------------------
 {
-  const mine = { ...base(), badges: { 3083: "gold" } };
-  const theirs = { ...base(), badges: { 3083: "bronze", 1032: "silver" } };
+  const mine = device("dA", { badges: { 3083: "gold" } });
+  const theirs = device("dB", { badges: { 3083: "bronze", 1032: "silver" } });
   const merged = mergeStates(mine, theirs, TODAY).badges;
   is(merged["3083"], "gold", "a better badge is never replaced by a worse one");
   is(merged["1032"], "silver", "and one earned only there is kept");
   is(mergeStates(theirs, mine, TODAY).badges["3083"], "gold", "from either side");
 }
 
-// --- the streak stands where it was last counted -----------------------------
+// --- the streak is read from both devices' days ------------------------------
+// P reached the goal on the 29th (day nine of a streak) and on the 30th. Q
+// last synced on the 29th and reaches the goal on 1 December. Together that
+// is eleven days in a row, not the one day Q's copy knows about.
 {
-  const mine = { ...base(), streak: { days: 3, lastDay: "2026-11-28" } };
-  const theirs = { ...base(), streak: { days: 12, lastDay: "2026-11-29" } };
-  is(mergeStates(mine, theirs, TODAY).streak, { days: 12, lastDay: "2026-11-29" },
-     "the more recently counted streak wins, even when it is longer");
-  const same = mergeStates(
-    { ...base(), streak: { days: 3, lastDay: TODAY } },
-    { ...base(), streak: { days: 5, lastDay: TODAY } }, TODAY).streak;
-  is(same, { days: 5, lastDay: TODAY }, "counted on the same day: the longer one");
+  const shared = clean(old({ streak: { days: 9, lastDay: "2026-11-29" } }));
+  const p = clean({ ...copy(shared), device: "dP" });
+  const qq = clean({ ...copy(shared), device: "dQ" });
+  answerRight(p, "2026-11-30", 15, "p");
+  answerRight(qq, "2026-12-01", 15, "q");
+  is(currentStreak(qq.log, "2026-12-01"), 1, "on its own, Q's copy starts over");
+  is(currentStreak(mergeStates(qq, p, "2026-12-01").log, "2026-12-01"), 11,
+     "merged, the streak runs on across both devices");
+  is(currentStreak(mergeStates(p, qq, "2026-12-01").log, "2026-12-01"), 11, "from either side");
 }
 
 // --- the day's tally only merges within the same day -------------------------
 {
-  const mine = { ...base(), day: { date: TODAY, points: 40, answered: 4, right: 3, dueAtStart: 14 } };
-  const theirs = { ...base(), day: { date: TODAY, points: 90, answered: 9, right: 9, dueAtStart: 20 } };
-  is(mergeStates(mine, theirs, TODAY).day,
-     { date: TODAY, points: 90, answered: 9, right: 9, dueAtStart: 20 },
-     "same day: the fuller tally");
-  const stale = { ...base(), day: { date: "2026-11-20", points: 600, answered: 60, right: 60, dueAtStart: 99 } };
+  const mine = device("dA"); answerRight(mine, TODAY, 4, "a");
+  const theirs = device("dB"); answerRight(theirs, TODAY, 9, "b");
+  mine.day.dueAtStart = 14; theirs.day.dueAtStart = 20;
+  const merged = mergeStates(mine, theirs, TODAY).day;
+  is(merged, { date: TODAY, points: 130, answered: 13, right: 13, dueAtStart: 20 },
+     "same day: both devices' answers, and the pile as the earlier side measured it");
+  const stale = device("dC"); answerRight(stale, "2026-11-20", 60, "c");
   is(mergeStates(mine, stale, TODAY).day.date, TODAY, "an old day never overwrites today");
   is(mergeStates(stale, theirs, TODAY).day.date, TODAY, "and today replaces an old one");
+  is(mergeStates(stale, theirs, TODAY).day.points, 90, "with today's tally, not the old one");
 }
 
 // --- the log keeps every day either side knows -------------------------------
 {
-  const mine = { ...base(), log: { "2026-11": { "28": { answered: 10, right: 9, points: 90, lessons: ["3083"], badges: [] } } } };
-  const theirs = { ...base(), log: {
+  const mine = old({ log: { "2026-11": { "28": { answered: 10, right: 9, points: 90, lessons: ["3083"], badges: [] } } } });
+  const theirs = old({ log: {
     "2026-11": { "28": { answered: 4, right: 4, points: 40, lessons: ["1032"], badges: ["bronze"] },
                  "29": { answered: 7, right: 6, points: 70, lessons: ["3083"], badges: [] } },
-    "2026-10": { "31": { answered: 3, right: 3, points: 30, lessons: [], badges: [] } } } };
+    "2026-10": { "31": { answered: 3, right: 3, points: 30, lessons: [], badges: [] } } } });
   const log = mergeStates(mine, theirs, TODAY).log;
-  is(log["2026-11"]["28"].answered, 10, "the fuller record of a shared day");
+  is(log["2026-11"]["28"].answered, 10, "an old shared day keeps the fuller record");
   is(log["2026-11"]["28"].lessons.sort(), ["1032", "3083"], "lessons from both devices");
   is(log["2026-11"]["28"].badges, ["bronze"], "and a badge noted on only one");
   ok(log["2026-11"]["29"] && log["2026-10"]["31"], "days and months known to only one side survive");
 }
 
-// --- notes and flags are never dropped ---------------------------------------
+// --- notes and flags: kept, and removed when removed -------------------------
 {
-  const mine = { ...base(), myQuestions: [{ id: "a", at: 2, text: "Warum Dativ?" }] };
-  const theirs = { ...base(), myQuestions: [{ id: "b", at: 1, text: "Und hier?" }, { id: "a", at: 2, text: "Warum Dativ?" }] };
+  const mine = device("dA", { myQuestions: [{ id: "a", at: 2, text: "Warum Dativ?" }] });
+  const theirs = device("dB", { myQuestions: [{ id: "b", at: 1, text: "Und hier?" }, { id: "a", at: 2, text: "Warum Dativ?" }] });
   is(mergeStates(mine, theirs, TODAY).myQuestions.map(x => x.id), ["b", "a"],
      "own questions are unioned by id and ordered oldest first");
 
   const flags = mergeStates(
-    { ...base(), reminders: { "3083:u1": { at: null } } },
-    { ...base(), reminders: { "3083:u1": { at: "2026-12-05" }, "3083:u7": { at: null } } }, TODAY).reminders;
-  is(flags["3083:u1"], { at: "2026-12-05" }, "a flag with a date beats one without: it does something");
+    old({ reminders: { "3083:u1": { at: null } } }),
+    old({ reminders: { "3083:u1": { at: "2026-12-05" }, "3083:u7": { at: null } } }), TODAY).reminders;
+  is(flags["3083:u1"].at, "2026-12-05", "between two old flags, one with a date wins: it does something");
   ok(flags["3083:u7"], "and a flag set only there is kept");
 }
-
-// --- settings are a choice, so the newer side is meant -----------------------
 {
-  const mine = { ...base(), updatedAt: 100, settings: { name: "", accent: "violett" } };
-  const theirs = { ...base(), updatedAt: 200, settings: { name: "Sofia", accent: "teal" } };
-  const merged = mergeStates(mine, theirs, TODAY).settings;
-  is(merged.accent, "teal", "the newer side's colour");
-  is(merged.name, "Sofia", "and a name typed anywhere beats an empty one");
+  // Both devices hold the bookmark. One removes it; the other's copy must not
+  // bring it back.
+  const synced = device("dA");
+  toggleReminder(synced, "3083:u7", 100);
+  addQuestion(synced, { id: "n1", lessonId: "3083", where: "u7", text: "Warum?", at: 100 });
+  const a = clean({ ...copy(synced), device: "dA" });
+  const b = clean({ ...copy(synced), device: "dB" });
+  toggleReminder(a, "3083:u7", 200);
+  removeQuestion(a, "n1", 200);
+  ok(!isReminded(a, "3083:u7"), "removed here");
+
+  const merged = mergeStates(b, a, TODAY);
+  ok(!isReminded(merged, "3083:u7"), "a removed bookmark stays removed after a merge");
+  is(liveQuestions(merged).length, 0, "and so does a removed question");
+  ok(!isReminded(mergeStates(a, b, TODAY), "3083:u7"), "from either side");
+  is(merged.myQuestions[0].text, undefined, "the mark keeps no text");
+
+  toggleReminder(b, "3083:u7", 300);   // removed on the other device too, later
+  toggleReminder(b, "3083:u7", 400);   // and set again after that
+  ok(isReminded(mergeStates(a, b, TODAY), "3083:u7"), "setting it again later is meant too");
+}
+
+// --- settings are a choice, so the newer choice is meant ---------------------
+{
+  const mine = device("dA");
+  const theirs = device("dB");
+  setAccent(mine, "teal", 500);
+  setName(theirs, "Sofi", 600);
+  setName(mine, "Sofia", 100);
+  // The other device answers after the colour was chosen here: its copy is
+  // newer as a whole, but its colour is not.
+  theirs.updatedAt = 9000;
+  const merged = mergeStates(theirs, mine, TODAY).settings;
+  is(merged.accent, "teal", "the colour chosen last, not the copy saved last");
+  is(merged.name, "Sofi", "a rename travels to the other device");
+  is(mergeStates(mine, theirs, TODAY).settings, merged, "from either side");
+
+  const named = mergeStates(old({ settings: { name: "", accent: "violett" } }),
+                            old({ settings: { name: "Sofia", accent: "violett" } }), TODAY).settings;
+  is(named.name, "Sofia", "between old copies, a name typed anywhere beats an empty one");
+}
+
+// --- what comes from outside is cleaned before it is used -------------------
+{
+  const mine = device("dA", { questions: { a: q(2, 2, 0, "2026-11-28", "2026-11-30") } });
+  const theirs = { version: 2, questions: { a: { level: 99, seen: -4, wrong: "x", lastAt: "2026-11-29" } },
+                   surprise: { anything: true }, settings: { accent: "neon" } };
+  const merged = mergeStates(mine, theirs, TODAY);
+  is(merged.questions.a.level, 6, "a level out of range is clamped");
+  is(merged.questions.a.seen, 0, "a negative count is not trusted");
+  ok(!("surprise" in merged), "unknown fields do not get in");
+  is(merged.settings.accent, "violett", "nor does an unknown colour");
+  is(merged.device, "dA", "and this device keeps its own name");
 }
 
 // --- merging is safe to repeat ------------------------------------------------
 {
-  const mine = { ...base(), points: 500, questions: { a: q(2, 2, 1, "2026-11-28", "2026-11-30") },
-                 badges: { 3083: "silver" }, log: { "2026-11": { "28": { answered: 5, right: 4, points: 50, lessons: ["3083"], badges: [] } } } };
-  const theirs = { ...base(), points: 700, questions: { a: q(4, 6, 0, "2026-11-29", "2026-12-06"), b: q(1, 1, 0, TODAY, TODAY) },
-                   badges: { 3083: "gold" } };
+  const mine = old({ points: 500, questions: { a: q(2, 2, 1, "2026-11-28", "2026-11-30") },
+                     badges: { 3083: "silver" }, log: { "2026-11": { "28": { answered: 5, right: 4, points: 50, lessons: ["3083"], badges: [] } } } });
+  const theirs = device("dB", { questions: { a: q(4, 6, 0, "2026-11-29", "2026-12-06"), b: q(1, 1, 0, TODAY, TODAY) },
+                                badges: { 3083: "gold" } });
+  answerRight(theirs, TODAY, 7, "b");
   const once = mergeStates(mine, theirs, TODAY);
   const twice = mergeStates(once, theirs, TODAY);
   is(JSON.stringify(twice), JSON.stringify(once), "merging the same thing again changes nothing");
@@ -141,69 +234,106 @@ const base = () => ({ ...empty(), updatedAt: 1000 });
 // --- the property that matters, on random pairs ------------------------------
 // The cases above are the ones I thought of. This checks the promise itself
 // against pairs I did not: whatever two states turn up, merging keeps every
-// question either side knows, never lowers a total, never takes a badge away,
-// and gives the same answer whichever side is merged into which.
+// question either side knows, never lowers a total or a streak, never takes a
+// badge away, never brings back what was removed, and gives the same answer
+// whichever side is merged into which.
 {
   let seed = 20261130;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const pick = list => list[Math.floor(rnd() * list.length)];
   const day = () => `2026-11-${String(10 + Math.floor(rnd() * 20)).padStart(2, "0")}`;
+  const DEVICES = ["dA", "dB", "dC"];
 
   const someState = () => {
-    const state = { ...base(), updatedAt: Math.floor(rnd() * 1e6) };
-    state.questions = {};
+    const raw = rnd() < 0.3
+      // a version-1 copy, totals and all
+      ? { version: 1, points: Math.floor(rnd() * 5000),
+          streak: { days: Math.floor(rnd() * 12), lastDay: day() } }
+      : { version: 2, device: pick(DEVICES), pointsBase: Math.floor(rnd() * 2000) };
+    raw.updatedAt = Math.floor(rnd() * 1e6);
+    raw.questions = {};
     for (let i = 0; i < 12; i += 1) {
       if (rnd() < 0.6) {
         const key = `u${1 + Math.floor(rnd() * 3)}-${i}`;
-        state.questions[key] = q(Math.floor(rnd() * 7), 1 + Math.floor(rnd() * 6),
-                                 Math.floor(rnd() * 3), day(), day());
+        raw.questions[key] = q(Math.floor(rnd() * 7), 1 + Math.floor(rnd() * 6),
+                               Math.floor(rnd() * 3), day(), day());
       }
     }
-    state.points = Math.floor(rnd() * 5000);
-    state.badges = rnd() < 0.7 ? { 3083: pick(["bronze", "silver", "gold"]) } : {};
-    state.streak = { days: Math.floor(rnd() * 30), lastDay: day() };
-    state.log = { "2026-11": {} };
+    raw.badges = rnd() < 0.7 ? { 3083: pick(["bronze", "silver", "gold"]) } : {};
+    raw.log = { "2026-11": {} };
     for (let d = 0; d < 6; d += 1) {
       if (rnd() < 0.5) {
-        state.log["2026-11"][String(10 + d)] =
-          { answered: Math.floor(rnd() * 40), right: Math.floor(rnd() * 40),
-            points: Math.floor(rnd() * 400), lessons: ["3083"], badges: [] };
+        const entry = { lessons: ["3083"], badges: [] };
+        const tally = () => ({ answered: Math.floor(rnd() * 40), right: Math.floor(rnd() * 40),
+                               points: Math.floor(rnd() * 300) });
+        if (raw.version === 1) Object.assign(entry, tally());
+        else entry.by = Object.fromEntries(DEVICES.filter(() => rnd() < 0.5).map(dev => [dev, tally()]));
+        raw.log["2026-11"][String(10 + d)] = entry;
       }
     }
-    return state;
+    raw.reminders = {};
+    raw.myQuestions = [];
+    for (let i = 0; i < 4; i += 1) {
+      if (rnd() < 0.5) {
+        const at = Math.floor(rnd() * 1000);
+        raw.reminders[`3083:u${i}`] = rnd() < 0.4 ? { at: null, changedAt: at, deletedAt: at }
+                                                  : { at: null, changedAt: at, deletedAt: null };
+      }
+      if (rnd() < 0.5) {
+        raw.myQuestions.push(rnd() < 0.3
+          ? { id: `n${i}`, lessonId: "3083", at: i, deletedAt: 500 + i }
+          : { id: `n${i}`, lessonId: "3083", where: "u1", text: "?", at: i });
+      }
+    }
+    return clean(raw);
   };
 
   const RANK = ["bronze", "silver", "gold"];
+  const removedIds = s => s.myQuestions.filter(x => x.deletedAt != null).map(x => x.id);
+  const complain = what => { failed += 1; console.error(`  ✗ ${what}`); };
   let rounds = 0;
   for (let n = 0; n < 300; n += 1) {
     const a = someState(), b = someState();
     const m = mergeStates(a, b, TODAY);
 
     for (const key of new Set([...Object.keys(a.questions), ...Object.keys(b.questions)])) {
-      if (!m.questions[key]) { failed += 1; console.error(`  ✗ question ${key} lost`); }
+      if (!m.questions[key]) complain(`question ${key} lost`);
     }
-    if (m.points < Math.max(a.points, b.points)) { failed += 1; console.error("  ✗ points went down"); }
-    if (m.streak.days < Math.min(a.streak.days, b.streak.days) &&
-        m.streak.lastDay < Math.max(a.streak.lastDay, b.streak.lastDay)) {
-      failed += 1; console.error("  ✗ streak lost its footing");
+    if (m.points < Math.max(a.points, b.points)) complain("points went down");
+    for (const at of ["2026-11-12", "2026-11-15", "2026-11-20", "2026-11-30"]) {
+      if (currentStreak(m.log, at) < Math.max(currentStreak(a.log, at), currentStreak(b.log, at))) {
+        complain(`streak on ${at} went down`);
+      }
     }
     const bestBadge = Math.max(RANK.indexOf(a.badges["3083"]), RANK.indexOf(b.badges["3083"]));
-    if (RANK.indexOf(m.badges["3083"]) !== bestBadge) { failed += 1; console.error("  ✗ badge downgraded"); }
-    for (const d of new Set([...Object.keys(a.log["2026-11"]), ...Object.keys(b.log["2026-11"])])) {
-      if (!m.log["2026-11"][d]) { failed += 1; console.error(`  ✗ logged day ${d} lost`); }
+    if (RANK.indexOf(m.badges["3083"]) !== bestBadge) complain("badge downgraded");
+    for (const d of new Set([...Object.keys(a.log["2026-11"] ?? {}), ...Object.keys(b.log["2026-11"] ?? {})])) {
+      if (!m.log["2026-11"][d]) complain(`logged day ${d} lost`);
+      for (const side of [a, b]) {
+        const e = side.log["2026-11"]?.[d];
+        if (e && m.log["2026-11"][d].answered < e.answered) complain(`day ${d} lost answers`);
+      }
+    }
+    for (const id of [...removedIds(a), ...removedIds(b)]) {
+      if (liveQuestions(m).some(x => x.id === id)) complain(`removed question ${id} came back`);
     }
 
     // Same result whichever way round, for everything that is not a tie-break.
     const flipped = mergeStates(b, a, TODAY);
     if (flipped.points !== m.points ||
         JSON.stringify(flipped.badges) !== JSON.stringify(m.badges) ||
-        Object.keys(flipped.questions).length !== Object.keys(m.questions).length) {
-      failed += 1; console.error("  ✗ merging the other way round gave something else");
+        JSON.stringify(flipped.log) !== JSON.stringify(m.log) ||
+        Object.keys(flipped.questions).length !== Object.keys(m.questions).length ||
+        Object.keys(m.reminders).some(k => isReminded(m, k) !== isReminded(flipped, k)) ||
+        JSON.stringify(liveQuestions(m).map(x => x.id)) !== JSON.stringify(liveQuestions(flipped).map(x => x.id))) {
+      complain("merging the other way round gave something else");
     }
+    // And again changes nothing.
+    if (JSON.stringify(mergeStates(m, b, TODAY)) !== JSON.stringify(m)) complain("merging twice changed something");
     rounds += 1;
   }
   ran += rounds;
-  console.log(`  ${rounds} random pairs checked: nothing lost, nothing lowered`);
+  console.log(`  ${rounds} random pairs checked: nothing lost, nothing lowered, nothing brought back`);
 }
 
 if (failed) { console.error(`\n${failed} of ${ran} checks failed`); process.exit(1); }

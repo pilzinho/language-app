@@ -4,7 +4,8 @@
 // touches the page. The view renders it and hands the answers back here.
 
 import { drawRound, answer as reschedule, blank, dayOf, isDue, DAILY_GOAL } from "./scheduler.js";
-import { scoreAnswer, logDay, touchStreak } from "./state.js";
+import { scoreAnswer, logDay } from "./state.js";
+import { currentStreak } from "./history.js";
 import { badgeFor, hasRead } from "./progress.js";
 import { check, same } from "./answers.js";
 
@@ -121,10 +122,9 @@ export function reinsert(queue, at, index, gap = 3) {
  * the middle of a round would interrupt the only thing the screen is for.
  */
 export function finish(state, lessons, today = dayOf()) {
-  // The streak is for days of real work, not for opening the app: it only
-  // moves once the day's goal is reached.
+  // The streak is for days of real work, not for opening the app: it is read
+  // from the days on which the goal was reached.
   const reached = state.day.points >= DAILY_GOAL;
-  const streak = reached ? touchStreak(state, today) : state.streak;
   const earnedBadges = [];
 
   for (const lesson of lessons) {
@@ -136,5 +136,5 @@ export function finish(state, lessons, today = dayOf()) {
     }
   }
 
-  return { streak, badges: earnedBadges, reached };
+  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached };
 }

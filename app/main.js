@@ -3,7 +3,8 @@
 
 import { el, clear, icon } from "./ui.js";
 import { t } from "./text.js";
-import { load, save, rememberDue, markRead } from "./state.js";
+import { load, save, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
+         addQuestion, removeQuestion, setName, setAccent } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
@@ -79,8 +80,8 @@ function render() {
       marked: markedExercises(),
       cloud: cloud.state,
       form: app.form,
-      onName: value => update(state => { state.settings.name = value; }),
-      onAccent: id => update(state => { state.settings.accent = id; }),
+      onName: value => update(state => setName(state, value)),
+      onAccent: id => update(state => setAccent(state, id)),
       onBackup: saveBackup,
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
@@ -154,20 +155,18 @@ function lessonRoute(lesson, rest) {
     return lessonPage({
       lesson,
       status: status(),
-      myQuestions: app.state.myQuestions.filter(q => String(q.lessonId) === String(lesson.id)).length
+      myQuestions: liveQuestions(app.state).filter(q => String(q.lessonId) === String(lesson.id)).length
     });
   }
 
   if (part === "questions") {
     return questionList({
       lesson,
-      questions: app.state.myQuestions
+      questions: liveQuestions(app.state)
         .filter(q => String(q.lessonId) === String(lesson.id))
         .sort((a, b) => b.at - a.at),
       onDelete: id => {
-        update(state => {
-          state.myQuestions = state.myQuestions.filter(q => q.id !== id);
-        });
+        update(state => removeQuestion(state, id));
         render();
       }
     });
@@ -254,6 +253,7 @@ async function enter(call, failedLabel) {
 function markedExercises() {
   const out = [];
   for (const key of Object.keys(app.state.reminders)) {
+    if (!isReminded(app.state, key)) continue;
     const [lessonId, exerciseId] = key.split(":");
     const lesson = app.lessons.find(l => String(l.id) === lessonId);
     const exercise = lesson?.exercises.find(e => e.id === exerciseId);
@@ -312,9 +312,9 @@ function runView() {
       item,
       onClose: () => { app.asking = null; render(); },
       onSave: text => {
-        update(state => state.myQuestions.push({
+        update(state => addQuestion(state, {
           id: `${item.key}-${Date.now()}`,
-          lessonId: lesson.id, where: exercise.id, text, at: Date.now()
+          lessonId: lesson.id, where: exercise.id, text
         }));
         app.asking = null;
         render();
@@ -334,7 +334,7 @@ function runView() {
 
   return runScreen({
     run,
-    reminded: !!app.state.reminders[reminderKey],
+    reminded: isReminded(app.state, reminderKey),
     onRespond: value => { run.response = value; render(); },
     // Typed answers do not redraw: the caret would jump to the end.
     onType: value => { run.response = value; },
@@ -398,10 +398,7 @@ function runView() {
       const chapterId = (exercise.needs ?? [])[0] ?? lesson.chapters[0].id;
       location.hash = `#/lesson/${lesson.id}/chapter/${chapterId}`;
     },
-    onRemind: () => update(state => {
-      if (state.reminders[reminderKey]) delete state.reminders[reminderKey];
-      else state.reminders[reminderKey] = { at: null };
-    }),
+    onRemind: () => update(state => toggleReminder(state, reminderKey)),
     onAsk: () => { app.asking = { lesson, exercise, item }; render(); }
   });
 }

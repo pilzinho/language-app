@@ -1,7 +1,7 @@
 // The calendar has to agree with a real calendar, including the awkward parts:
 // a month that starts on a Sunday, a leap year, a streak over a month border.
 
-import { days, entryOf, longestStreak, nextDay, monthGrid, totals, recent, shiftMonth } from "../app/history.js";
+import { days, entryOf, longestStreak, currentStreak, nextDay, monthGrid, totals, recent, shiftMonth } from "../app/history.js";
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -13,9 +13,9 @@ const is = (got, want, what) => {
 };
 
 const log = {
-  "2026-10": { "30": { answered: 10, right: 9, points: 90, lessons: ["3083"], badges: [] },
-               "31": { answered: 12, right: 12, points: 120, lessons: ["3083"], badges: [] } },
-  "2026-11": { "01": { answered: 8, right: 6, points: 60, lessons: ["3083"], badges: ["bronze"] },
+  "2026-10": { "30": { answered: 17, right: 16, points: 160, lessons: ["3083"], badges: [] },
+               "31": { answered: 20, right: 20, points: 200, lessons: ["3083"], badges: [] } },
+  "2026-11": { "01": { answered: 18, right: 15, points: 150, lessons: ["3083"], badges: ["bronze"] },
                "05": { answered: 20, right: 18, points: 200, lessons: ["3083"], badges: [] },
                "06": { answered: 0, right: 0, points: 0, lessons: [], badges: [] } }
 };
@@ -32,7 +32,16 @@ is(nextDay("2026-02-28"), "2026-03-01", "and does not in 2026");
 
 is(longestStreak(log), 3, "a streak counts across a month border");
 is(longestStreak({}), 0, "no days, no streak");
-is(longestStreak({ "2026-11": { "05": { answered: 1 } } }), 1, "a single day is a streak of one");
+is(longestStreak({ "2026-11": { "05": { answered: 15, points: 150 } } }), 1, "a single goal day is a streak of one");
+// The same definition as the home screen: a day counts once its goal is met.
+is(longestStreak({ "2026-11": { "05": { answered: 1, points: 10 } } }), 0,
+   "a day practised short of the goal is not a streak");
+is(longestStreak({ "2026-11": { "05": { answered: 2, points: 20, goal: true } } }), 1,
+   "a day marked as reached counts, whatever its points say");
+is(currentStreak(log, "2026-11-05"), 1, "the streak today: just today");
+is(currentStreak(log, "2026-11-06"), 1, "tomorrow it still stands, the day is not over");
+is(currentStreak(log, "2026-11-07"), 0, "the day after, it has ended");
+is(currentStreak(log, "2026-11-02"), 3, "the run across the month border, the morning after");
 
 // November 2026 starts on a Sunday, so Monday-first leaves six blanks.
 const november = monthGrid(2026, 11);

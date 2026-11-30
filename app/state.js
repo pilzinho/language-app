@@ -2,40 +2,129 @@
 // No DOM. Storage is injected, so tests can hand it a plain object and the
 // sync layer can hand it something else later.
 
-import { dayOf, DAILY_MAX } from "./scheduler.js";
+import { dayOf, addDays, DAILY_MAX, DAILY_GOAL } from "./scheduler.js";
 
-export const VERSION = 1;
+// 2: the day's counts are kept per device, the streak is read from the log,
+//    deletions leave a mark, and settings carry the time they were changed.
+export const VERSION = 2;
 
 /** The accents the account screen offers. "violett" is the default and is
     defined in tokens.css itself; the rest are blocks further down that file. */
 export const ACCENTS = ["teal", "himmel", "blau", "indigo", "violett", "purpur"];
 const KEY = "language-app";
 
+/** What a version-1 state's counts are filed under: one device, as far as anyone can tell. */
+export const LEGACY_DEVICE = "v1";
+
+/** A name for this copy of the state, so two devices can count side by side. */
+export function newDevice(rand = Math.random) {
+  const random = globalThis.crypto?.randomUUID?.().replace(/-/g, "").slice(0, 12) ??
+    Array.from({ length: 12 }, () => Math.floor(rand() * 36).toString(36)).join("");
+  return `d${random}`;
+}
+
 export const empty = () => ({
   version: VERSION,
+  device: newDevice(),
   questions: {},      // item key -> { level, seen, wrong, dueAt, lastAt }
   chaptersRead: {},   // "3083:g1" -> day it was read
-  reminders: {},      // "3083:u7" -> { at: day | null }
-  myQuestions: [],    // { id, lessonId, where, text, at }
-  points: 0,
-  streak: { days: 0, lastDay: null },
+  reminders: {},      // "3083:u7" -> { at: day | null, changedAt, deletedAt }
+  myQuestions: [],    // { id, lessonId, where, text, at } or { id, lessonId, at, deletedAt }
+  points: 0,          // derived: pointsBase plus every day in the log
+  pointsBase: 0,      // points from before the log counted them per device
   badges: {},         // lesson id -> "bronze" | "silver" | "gold"
   day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
   best: {},           // exercise id -> best share of a round, 0..1
-  settings: { name: "", accent: "violett" },
-  log: {},            // "2026-11" -> { "29": { answered, right, points, lessons, badges } }
+  settings: { name: "", accent: "violett", nameAt: 0, accentAt: 0 },
+  // "2026-11" -> { "29": { answered, right, points, lessons, badges, goal,
+  //                        by: { <device>: { answered, right, points } } } }
+  // The totals are derived from `by`; `by` is what is stored and merged.
+  log: {},
   updatedAt: 0
 });
 
+const count = value => Math.max(0, Math.trunc(Number(value)) || 0);
+const stamp = value => (Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0);
+const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const strings = list => (Array.isArray(list) ? [...new Set(list.filter(x => typeof x === "string" || typeof x === "number").map(String))] : []);
+
+function cleanTally(raw) {
+  return { answered: count(raw?.answered), right: count(raw?.right), points: count(raw?.points) };
+}
+
+/**
+ * One day of the log. A day written before version 2 has its totals and no
+ * `by`; those totals become the legacy device's share, so two devices that
+ * both carried the same old day still agree on it after a merge.
+ */
+function cleanLogDay(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const by = {};
+  if (raw.by && typeof raw.by === "object") {
+    for (const [device, tally] of Object.entries(raw.by)) {
+      if (tally && typeof tally === "object") by[device] = cleanTally(tally);
+    }
+  } else if (count(raw.answered) || count(raw.points)) {
+    by[LEGACY_DEVICE] = cleanTally(raw);
+  }
+  return { answered: 0, right: 0, points: 0,
+           lessons: strings(raw.lessons), badges: strings(raw.badges),
+           goal: raw.goal === true, by };
+}
+
+function cleanLog(raw) {
+  const log = {};
+  if (!raw || typeof raw !== "object") return log;
+  for (const [month, days] of Object.entries(raw)) {
+    if (!/^\d{4}-\d{2}$/.test(month) || !days || typeof days !== "object") continue;
+    for (const [dayNo, entry] of Object.entries(days)) {
+      if (!/^\d{2}$/.test(dayNo)) continue;
+      const clean = cleanLogDay(entry);
+      if (clean) (log[month] ??= {})[dayNo] = clean;
+    }
+  }
+  return log;
+}
+
+function cleanReminder(raw) {
+  // Version 1 stored { at } and, in one old test, a bare day.
+  if (typeof raw === "string") return { at: isDay(raw) ? raw : null, changedAt: 0, deletedAt: null };
+  if (!raw || typeof raw !== "object") return null;
+  return {
+    at: isDay(raw.at) ? raw.at : null,
+    changedAt: stamp(raw.changedAt),
+    deletedAt: raw.deletedAt == null ? null : stamp(raw.deletedAt)
+  };
+}
+
+function cleanMyQuestion(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const at = stamp(raw.at);
+  const id = typeof raw.id === "string" && raw.id ? raw.id : `q-${at}`;
+  const lessonId = raw.lessonId == null ? null : String(raw.lessonId);
+  if (raw.deletedAt != null) return { id, lessonId, at, deletedAt: stamp(raw.deletedAt) };
+  return {
+    id, lessonId, at,
+    where: typeof raw.where === "string" ? raw.where : null,
+    text: typeof raw.text === "string" ? raw.text.slice(0, 2000) : ""
+  };
+}
+
 /**
  * Accepts anything and returns something the app can use. Unknown fields are
- * dropped rather than trusted: this object comes back from storage and, later,
- * from another device.
+ * dropped rather than trusted: this object comes back from storage and from
+ * another device. A state from before version 2 is brought up to date here.
  */
 export function clean(raw) {
   const out = empty();
   if (!raw || typeof raw !== "object") return out;
+  const legacy = !(Number(raw.version) >= 2);
+
+  if (typeof raw.device === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(raw.device) &&
+      raw.device !== LEGACY_DEVICE) {
+    out.device = raw.device;
+  }
 
   if (raw.questions && typeof raw.questions === "object") {
     for (const [key, r] of Object.entries(raw.questions)) {
@@ -43,44 +132,105 @@ export function clean(raw) {
       const level = Number(r.level);
       out.questions[key] = {
         level: Number.isFinite(level) ? Math.max(0, Math.min(6, Math.trunc(level))) : 0,
-        seen: Math.max(0, Math.trunc(Number(r.seen)) || 0),
-        wrong: Math.max(0, Math.trunc(Number(r.wrong)) || 0),
+        seen: count(r.seen),
+        wrong: count(r.wrong),
         dueAt: typeof r.dueAt === "string" ? r.dueAt : null,
         lastAt: typeof r.lastAt === "string" ? r.lastAt : null
       };
     }
   }
-  for (const field of ["chaptersRead", "reminders", "badges", "scored", "best"]) {
+  for (const field of ["chaptersRead", "badges", "scored", "best"]) {
     if (raw[field] && typeof raw[field] === "object") out[field] = { ...raw[field] };
   }
-  if (Array.isArray(raw.myQuestions)) out.myQuestions = raw.myQuestions.slice(0, 500);
+  if (raw.reminders && typeof raw.reminders === "object") {
+    for (const [key, value] of Object.entries(raw.reminders)) {
+      const reminder = cleanReminder(value);
+      if (reminder) out.reminders[key] = reminder;
+    }
+  }
+  if (Array.isArray(raw.myQuestions)) {
+    // Removed questions stay as a small mark, so the cap counts live ones.
+    const all = raw.myQuestions.map(cleanMyQuestion).filter(Boolean);
+    const byId = new Map(all.map(q => [q.id, q]));
+    const list = [...byId.values()];
+    const live = list.filter(q => q.deletedAt == null).slice(-500);
+    out.myQuestions = [...list.filter(q => q.deletedAt != null), ...live]
+      .sort((a, b) => a.at - b.at);
+  }
   if (raw.settings && typeof raw.settings === "object") {
     out.settings = {
       name: typeof raw.settings.name === "string" ? raw.settings.name.slice(0, 40) : "",
       // An unknown name here would leave the app with no accent at all, so it
       // falls back rather than being written through.
-      accent: ACCENTS.includes(raw.settings.accent) ? raw.settings.accent : "violett"
-    };
-  }
-  out.points = Math.max(0, Math.trunc(Number(raw.points)) || 0);
-  if (raw.streak && typeof raw.streak === "object") {
-    out.streak = {
-      days: Math.max(0, Math.trunc(Number(raw.streak.days)) || 0),
-      lastDay: typeof raw.streak.lastDay === "string" ? raw.streak.lastDay : null
+      accent: ACCENTS.includes(raw.settings.accent) ? raw.settings.accent : "violett",
+      nameAt: stamp(raw.settings.nameAt),
+      accentAt: stamp(raw.settings.accentAt)
     };
   }
   if (raw.day && typeof raw.day === "object") {
     out.day = {
-      date: typeof raw.day.date === "string" ? raw.day.date : null,
-      points: Math.max(0, Math.trunc(Number(raw.day.points)) || 0),
-      answered: Math.max(0, Math.trunc(Number(raw.day.answered)) || 0),
-      right: Math.max(0, Math.trunc(Number(raw.day.right)) || 0),
-      dueAtStart: Number.isFinite(Number(raw.day.dueAtStart)) ? Math.max(0, Math.trunc(Number(raw.day.dueAtStart))) : null
+      date: isDay(raw.day.date) ? raw.day.date : null,
+      points: 0, answered: 0, right: 0,
+      dueAtStart: raw.day.dueAtStart == null || !Number.isFinite(Number(raw.day.dueAtStart))
+        ? null : count(raw.day.dueAtStart)
     };
   }
-  if (raw.log && typeof raw.log === "object") out.log = { ...raw.log };
+  out.log = cleanLog(raw.log);
+
+  // A streak counted before version 2 is written into the log as the days it
+  // stood for, so reading the streak from the log loses none of it.
+  if (legacy && raw.streak && isDay(raw.streak.lastDay)) {
+    const days = Math.min(count(raw.streak.days), 3660);
+    for (let i = 0; i < days; i += 1) {
+      const day = addDays(raw.streak.lastDay, -i);
+      dayEntry(out, day).goal = true;
+    }
+  }
+
+  out.pointsBase = count(raw.pointsBase);
+  settle(out);
+  // Points the log cannot account for are kept, not dropped: a version-1
+  // total, or anything a lost log day used to hold.
+  const stored = count(raw.points);
+  if (stored > out.points) {
+    out.pointsBase += stored - out.points;
+    out.points = stored;
+  }
   out.updatedAt = Number(raw.updatedAt) || 0;
   return out;
+}
+
+/** The log entry for a day, made if missing. */
+export function dayEntry(state, day) {
+  const month = (state.log[day.slice(0, 7)] ??= {});
+  return (month[day.slice(8)] ??= {
+    answered: 0, right: 0, points: 0, lessons: [], badges: [], goal: false, by: {}
+  });
+}
+
+/**
+ * Recomputes everything that is derived: each day's totals from its devices,
+ * the goal mark, the running total, and today's tally. The day is capped as a
+ * whole, so two devices together cannot pay more than one day's maximum.
+ */
+export function settle(state) {
+  let sum = 0;
+  for (const days of Object.values(state.log)) {
+    for (const entry of Object.values(days)) {
+      const tallies = Object.values(entry.by ?? {});
+      entry.answered = tallies.reduce((n, x) => n + x.answered, 0);
+      entry.right = tallies.reduce((n, x) => n + x.right, 0);
+      entry.points = Math.min(DAILY_MAX, tallies.reduce((n, x) => n + x.points, 0));
+      if (entry.points >= DAILY_GOAL) entry.goal = true;
+      sum += entry.points;
+    }
+  }
+  state.points = state.pointsBase + sum;
+  const today = state.day.date && state.log[state.day.date.slice(0, 7)]?.[state.day.date.slice(8)];
+  state.day.points = today?.points ?? 0;
+  state.day.answered = today?.answered ?? 0;
+  state.day.right = today?.right ?? 0;
+  return state;
 }
 
 /** Rolls the day over if the stored one is not today. Mutates and returns state. */
@@ -88,42 +238,39 @@ export function startDay(state, today = dayOf()) {
   if (state.day.date === today) return state;
   state.day = { date: today, points: 0, answered: 0, right: 0, dueAtStart: null };
   state.scored = {};
-  return state;
+  return settle(state);
 }
 
 /**
  * Records one answer and the points it earned. A question pays once a day, so
  * repeating the same round does not inflate anything, and the day stops paying
- * at DAILY_MAX.
+ * at DAILY_MAX. The answer is counted on this device's own line of the day,
+ * which is what lets another device's answers on the same day add to it.
  */
 export function scoreAnswer(state, key, correct, today = dayOf()) {
   startDay(state, today);
-  state.day.answered += 1;
-  if (correct) state.day.right += 1;
+  const mine = (dayEntry(state, today).by[state.device] ??= { answered: 0, right: 0, points: 0 });
+  mine.answered += 1;
+  if (correct) mine.right += 1;
 
   let earned = 0;
   if (correct && state.scored[key] !== today && state.day.points < DAILY_MAX) {
     earned = Math.min(10, DAILY_MAX - state.day.points);
     state.scored[key] = today;
-    state.day.points += earned;
-    state.points += earned;
+    mine.points += earned;
   }
+  settle(state);
   return earned;
 }
 
 /**
- * Writes the day into the log. The history screen is far off, but a calendar
- * cannot be filled in retrospect, so this runs from the first version.
+ * Notes a lesson touched and a badge won in the day's line of the log. The
+ * history screen came late, but a calendar cannot be filled in retrospect, so
+ * this has run from the first version.
  */
 export function logDay(state, { lessonId = null, badge = null } = {}, today = dayOf()) {
-  const month = today.slice(0, 7);
-  const dayNo = today.slice(8);
-  const log = (state.log[month] ??= {});
-  const entry = (log[dayNo] ??= { answered: 0, right: 0, points: 0, lessons: [], badges: [] });
-  entry.answered = state.day.answered;
-  entry.right = state.day.right;
-  entry.points = state.day.points;
-  if (lessonId && !entry.lessons.includes(lessonId)) entry.lessons.push(lessonId);
+  const entry = dayEntry(state, today);
+  if (lessonId != null && !entry.lessons.includes(String(lessonId))) entry.lessons.push(String(lessonId));
   if (badge && !entry.badges.includes(badge)) entry.badges.push(badge);
   return entry;
 }
@@ -149,29 +296,76 @@ export function rememberDue(state, due, today = dayOf()) {
   return state.day.dueAtStart;
 }
 
-/** Counts the day towards the streak once the goal is reached. */
-export function touchStreak(state, today = dayOf()) {
-  const { lastDay, days } = state.streak;
-  if (lastDay === today) return state.streak;
-  const yesterday = lastDay && addDay(lastDay, 1) === today;
-  state.streak = { days: yesterday ? days + 1 : 1, lastDay: today };
-  return state.streak;
+// --- things that can be taken back -------------------------------------------
+// A removal is kept as a mark with the time it happened. Simply deleting the
+// entry would let the other device's copy bring it back at the next merge.
+
+export const isReminded = (state, key) => {
+  const r = state.reminders[key];
+  return !!r && r.deletedAt == null;
+};
+
+export function toggleReminder(state, key, now = Date.now()) {
+  state.reminders[key] = isReminded(state, key)
+    ? { at: null, changedAt: now, deletedAt: now }
+    : { at: null, changedAt: now, deletedAt: null };
+  return state;
 }
 
-const addDay = (day, n) => {
-  const [y, m, d] = day.split("-").map(Number);
-  return dayOf(new Date(y, m - 1, d + n));
-};
+export const liveQuestions = state => state.myQuestions.filter(q => q.deletedAt == null);
 
-/** Browser storage, wrapped: private mode and full quotas must not take the app down. */
+export function addQuestion(state, { id, lessonId, where, text, at = Date.now() }) {
+  state.myQuestions.push({ id, lessonId: String(lessonId), where, text, at });
+  return state;
+}
+
+export function removeQuestion(state, id, now = Date.now()) {
+  state.myQuestions = state.myQuestions.map(q => (q.id === id
+    ? { id: q.id, lessonId: q.lessonId, at: q.at, deletedAt: now }
+    : q));
+  return state;
+}
+
+/** Settings remember when each was changed, so the newer choice travels. */
+export function setName(state, name, now = Date.now()) {
+  state.settings.name = String(name).slice(0, 40);
+  state.settings.nameAt = now;
+  return state;
+}
+
+export function setAccent(state, accent, now = Date.now()) {
+  if (!ACCENTS.includes(accent)) return state;
+  state.settings.accent = accent;
+  state.settings.accentAt = now;
+  return state;
+}
+
+// --- storage -----------------------------------------------------------------
+
+/**
+ * Browser storage, wrapped: private mode and full quotas must not take the app
+ * down. Besides the state it keeps whose account the state was last synced
+ * with, and a copy set aside for each other account signed in on this device.
+ */
 export const localStore = {
-  read() {
-    try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; }
-  },
-  write(state) {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; }
+  read() { return readJson(KEY); },
+  write(state) { return writeJson(KEY, state); },
+  owner() { return readJson(`${KEY}:owner`); },
+  setOwner(uid) { return writeJson(`${KEY}:owner`, uid ?? null); },
+  setAside(uid, state) { return writeJson(`${KEY}:aside:${uid}`, state); },
+  takeBack(uid) {
+    const kept = readJson(`${KEY}:aside:${uid}`);
+    try { localStorage.removeItem(`${KEY}:aside:${uid}`); } catch { /* nothing to remove */ }
+    return kept;
   }
 };
+
+function readJson(key) {
+  try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
+}
+function writeJson(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
 
 export function load(store = localStore) {
   return startDay(clean(store.read()));

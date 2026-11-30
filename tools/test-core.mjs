@@ -4,9 +4,10 @@
 
 import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
-import { empty, clean, startDay, scoreAnswer, touchStreak, logDay } from "../app/state.js";
+import { empty, clean, startDay, scoreAnswer, logDay, VERSION } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound } from "../app/progress.js";
 import { reinsert } from "../app/run.js";
+import { currentStreak, longestStreak } from "../app/history.js";
 
 let failed = 0, ran = 0;
 const is = (got, want, what) => {
@@ -100,27 +101,46 @@ for (let i = 0; i < 200; i += 1) scoreAnswer(rich, "q" + i, true, TODAY);
 is(rich.day.points, DAILY_MAX, "the day stops paying at the cap");
 
 // --- streak -----------------------------------------------------------------
+// The streak is read from the log: days on which the goal was reached.
+const reachGoal = (state, day, from = 0) => {
+  for (let i = 0; i < 15; i += 1) scoreAnswer(state, `goal-${from + i}`, true, day);
+};
 let st = empty();
-touchStreak(st, "2026-11-27");
-touchStreak(st, "2026-11-28");
-touchStreak(st, "2026-11-28");
-is(st.streak.days, 2, "twice on one day does not count twice");
-touchStreak(st, "2026-11-29");
-is(st.streak.days, 3, "consecutive days add up");
-touchStreak(st, "2026-12-02");
-is(st.streak.days, 1, "a gap starts over");
+reachGoal(st, "2026-11-27");
+reachGoal(st, "2026-11-28");
+reachGoal(st, "2026-11-28", 100);
+is(currentStreak(st.log, "2026-11-28"), 2, "twice on one day does not count twice");
+reachGoal(st, "2026-11-29");
+is(currentStreak(st.log, "2026-11-29"), 3, "consecutive days add up");
+is(currentStreak(st.log, "2026-11-30"), 3, "today is still open: yesterday's streak stands");
+is(currentStreak(st.log, "2026-12-01"), 0, "a day without the goal ends it, even before anything is done");
+reachGoal(st, "2026-12-02");
+is(currentStreak(st.log, "2026-12-02"), 1, "a gap starts over");
+is(longestStreak(st.log), 3, "and the longest run is still known");
+{
+  let short = empty();
+  for (let i = 0; i < 14; i += 1) scoreAnswer(short, `s${i}`, true, TODAY);
+  is(currentStreak(short.log, TODAY), 0, "practising without reaching the goal is not a streak");
+  is(longestStreak(short.log), 0, "not on the history screen either");
+}
 
 // --- the daily log ----------------------------------------------------------
 let logged = empty();
 scoreAnswer(logged, "x", true, TODAY);
 logDay(logged, { lessonId: "3083", badge: "bronze" }, TODAY);
-is(logged.log["2026-11"]["29"], { answered: 1, right: 1, points: 10, lessons: ["3083"], badges: ["bronze"] },
-   "the day is written to the log");
+{
+  const { answered, right, points, lessons, badges } = logged.log["2026-11"]["29"];
+  is({ answered, right, points, lessons, badges },
+     { answered: 1, right: 1, points: 10, lessons: ["3083"], badges: ["bronze"] },
+     "the day is written to the log");
+  is(logged.log["2026-11"]["29"].by[logged.device], { answered: 1, right: 1, points: 10 },
+     "on this device's own line");
+}
 logDay(logged, { lessonId: "3083" }, TODAY);
 is(logged.log["2026-11"]["29"].lessons, ["3083"], "the same lesson is not listed twice");
 
 // --- cleaning ---------------------------------------------------------------
-is(clean(null).version, 1, "nothing at all still gives a usable state");
+is(clean(null).version, VERSION, "nothing at all still gives a usable state");
 is(clean({ questions: { a: { level: 99, seen: -3, wrong: "x" } } }).questions.a,
    { level: 6, seen: 0, wrong: 0, dueAt: null, lastAt: null }, "nonsense is clamped, not trusted");
 is(clean({ points: "lots" }).points, 0, "a bad number becomes zero");
@@ -192,38 +212,53 @@ is(round.next.opens, 1, "including how many exercises that frees");
 
 // --- a saved day survives being read back -----------------------------------
 // Every field a real save carries has to come back through clean(), or a
-// learner loses their points on the next reload.
+// learner loses their points on the next reload. This is a version-1 save, as
+// the app wrote it before the log counted per device.
 const saved = {
   version: 1,
   questions: { "u1-0": { level: 5, seen: 3, wrong: 0, dueAt: "2027-06-01", lastAt: "2026-11-20" } },
   chaptersRead: { "3083:g1": "2026-11-20" },
-  reminders: { "3083:g2": "2026-11-21" },
+  reminders: { "3083:u2": { at: null }, "3083:u3": "2026-11-21" },
   myQuestions: [{ text: "Warum Dativ?", at: 1764000000000 }],
   points: 1240,
   streak: { days: 3, lastDay: TODAY },
   badges: { 3083: "bronze" },
   day: { date: TODAY, points: 40, answered: 4, right: 3, dueAtStart: 14 },
   scored: { "u1-0": TODAY },
-  log: { [TODAY]: { answered: 4, right: 3, points: 40 } },
+  log: { "2026-11": { "29": { answered: 4, right: 3, points: 40, lessons: ["3083"], badges: [] },
+                      "20": { answered: 9, right: 9, points: 90, lessons: ["3083"], badges: [] } } },
+  settings: { name: "Sofia", accent: "teal" },
   updatedAt: 1764000000000
 };
 const back = clean(JSON.parse(JSON.stringify(saved)));
+is(back.version, VERSION, "an old save is brought up to date");
 is(back.points, 1240, "points survive a save and a load");
-is(back.streak.days, 3, "the streak survives");
-is(back.streak.lastDay, TODAY, "with the day it was last counted");
+is(back.pointsBase, 1110, "what the log does not account for is kept as a base");
+is(currentStreak(back.log, TODAY), 3, "the streak survives, as the days it stood for");
+is(currentStreak(back.log, "2026-11-30"), 3, "and still stands the next morning");
 is(Object.keys(back.chaptersRead).length, 1, "read chapters survive");
-is(Object.keys(back.reminders).length, 1, "reminders survive");
+is(Object.keys(back.reminders).length, 2, "reminders survive");
+is(back.reminders["3083:u3"].at, "2026-11-21", "with their date");
 is(back.myQuestions.length, 1, "own questions survive");
+ok(back.myQuestions[0].id, "and get an id to be told apart by");
 is(back.badges["3083"], "bronze", "badges survive");
 is(back.day.dueAtStart, 14, "the pile measured at the start of the day survives");
 is(back.day.answered, 4, "and what has been answered since");
+is(back.day.points, 40, "and what it paid");
 is(Object.keys(back.scored).length, 1, "what already earned points survives");
-is(back.log[TODAY].right, 3, "and the day's line in the log");
+is(back.log["2026-11"]["29"].right, 3, "and the day's line in the log");
+is(back.log["2026-11"]["20"].points, 90, "and every other day in it");
 is(Object.keys(back.questions).length, 1, "the questions themselves survive");
+is(back.settings, { name: "Sofia", accent: "teal", nameAt: 0, accentAt: 0 }, "and the settings");
 
 // A state written by the app must read back identically a second time.
 const twice = clean(JSON.parse(JSON.stringify(back)));
 is(JSON.stringify(twice), JSON.stringify(back), "cleaning an already clean state changes nothing");
+
+// Answering after the upgrade adds to the old total rather than replacing it.
+scoreAnswer(back, "u1-1", true, TODAY);
+is(back.points, 1250, "a new answer adds to the old total");
+is(back.day.points, 50, "and to the day");
 
 // ----------------------------------------------------------------------------
 if (failed) {

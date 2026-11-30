@@ -2,6 +2,7 @@
 // No DOM. Every function takes the day, so nothing depends on a hidden clock.
 
 import { dayOf, isDue, hasOpenMistake, isSettled } from "./scheduler.js";
+import { isReminded } from "./state.js";
 
 const chapterKey = (lessonId, chapterId) => `${lessonId}:${chapterId}`;
 const exerciseKey = (lessonId, exerciseId) => `${lessonId}:${exerciseId}`;
@@ -40,7 +41,8 @@ export function exerciseStatus(state, lesson, exercise, today = dayOf()) {
 
   return {
     seen, settled, due, open, share, secure, available,
-    reminder: state.reminders[exerciseKey(lesson.id, exercise.id)] ?? null,
+    reminder: isReminded(state, exerciseKey(lesson.id, exercise.id))
+      ? state.reminders[exerciseKey(lesson.id, exercise.id)] : null,
     unseen: exercise.items.length - seen
   };
 }

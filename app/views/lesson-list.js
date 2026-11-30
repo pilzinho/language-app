@@ -3,6 +3,8 @@
 import { el, icon, ring, medal, bar } from "../ui.js";
 import { t } from "../text.js";
 import { lessonStatus, dayRound } from "../progress.js";
+import { currentStreak } from "../history.js";
+import { dayOf } from "../scheduler.js";
 import { displayTitle } from "../lessons.js";
 
 const FILTERS = [
@@ -46,12 +48,14 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
  * can appear while the screen is open without moving anything.
  */
 function statusBar(state, updateReady) {
+  // Read from the log, so a streak that broke last week does not still show.
+  const streak = currentStreak(state.log, dayOf());
   return el("header", { class: "topbar" },
     el("div", { class: "status" },
       // A streak of nothing is not an achievement, so it does not get the
       // colour that is meant to appear about once a session.
-      state.streak.days > 0
-        ? el("span", { class: "streak" }, icon("flame", 15), t.streakDays(state.streak.days))
+      streak > 0
+        ? el("span", { class: "streak" }, icon("flame", 15), t.streakDays(streak))
         : null,
       el("span", { class: "muted" }, t.points(state.points))),
     el("nav", { class: "topbar-actions" },

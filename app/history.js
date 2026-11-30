@@ -4,6 +4,8 @@
 // The log is written as it happens, never reconstructed. A calendar filled in
 // afterwards from the schedule would show days that were never practised.
 
+import { DAILY_GOAL } from "./scheduler.js";
+
 /** Every logged day as "YYYY-MM-DD", oldest first. */
 export function days(log) {
   const out = [];
@@ -26,9 +28,25 @@ const stepBack = day => {
   return date.toISOString().slice(0, 10);
 };
 
-/** The longest run of consecutive practised days there has ever been. */
+/**
+ * Every day the goal was reached, oldest first. This is what a streak is made
+ * of, here and on the home screen alike: a day merely opened is not one.
+ */
+export function goalDays(log) {
+  const out = [];
+  for (const [month, inMonth] of Object.entries(log ?? {})) {
+    for (const [day, entry] of Object.entries(inMonth ?? {})) {
+      if (reachedGoal(entry)) out.push(`${month}-${day}`);
+    }
+  }
+  return out.sort();
+}
+
+const reachedGoal = entry => entry?.goal === true || (entry?.points ?? 0) >= DAILY_GOAL;
+
+/** The longest run of consecutive goal days there has ever been. */
 export function longestStreak(log) {
-  const all = new Set(days(log));
+  const all = new Set(goalDays(log));
   let best = 0;
   for (const day of all) {
     if (all.has(stepBack(day))) continue;   // not the start of a run
@@ -41,6 +59,19 @@ export function longestStreak(log) {
     if (length > best) best = length;
   }
   return best;
+}
+
+/**
+ * The streak as it stands today. Today still counts as open until midnight,
+ * so a run that ended yesterday is alive; one that ended the day before is
+ * over, whatever number it reached.
+ */
+export function currentStreak(log, today) {
+  const all = new Set(goalDays(log));
+  let at = all.has(today) ? today : stepBack(today);
+  let length = 0;
+  while (all.has(at)) { length += 1; at = stepBack(at); }
+  return length;
 }
 
 export function nextDay(day) {

@@ -12,6 +12,8 @@
 
 import { FIREBASE_CDN, firebaseConfig } from "./firebase-config.js";
 import { mergeStates } from "./merge.js";
+import { currentStreak } from "./history.js";
+import { dayOf } from "./scheduler.js";
 
 /** How long to wait before writing the state up, so a round is one write. */
 const SETTLE_MS = 4000;
@@ -170,7 +172,7 @@ async function pushNow(value) {
       // without reading the whole document.
       summary: {
         points: value.points ?? 0,
-        streak: value.streak?.days ?? 0,
+        streak: currentStreak(value.log, dayOf()),
         name: value.settings?.name ?? ""
       }
     });
