@@ -520,9 +520,11 @@ Umkehrbar bleibt das unter einer Bedingung, und die ist bindend: **Stufenplan, D
 
 ## Stand
 
-**30. November 2026.** Zweig `scaffold`, siebzehn Commits lokal, noch nicht
-gepusht — `git push origin scaffold` läuft nur von Ferdis Rechner, aus der
-Arbeitsumgebung hier ist Hochschieben gesperrt.
+**30. November 2026.** Gearbeitet wird auf dem Zweig `scaffold`. Hochschieben
+geht nur von Ferdis Rechner (`git push origin scaffold`); aus einer
+Arbeitsumgebung heraus ist es gesperrt. Wie weit der Zweig gegenüber `origin`
+vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
+falsch.
 
 Gebaut und benutzbar: Startseite mit Tagesrunde, Lektionsseite, Grundlagen als
 Seite zum Lesen und als klappbares Blatt zum Nachschlagen, Übungsliste,
