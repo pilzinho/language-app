@@ -8,15 +8,19 @@ import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
 import { lessonPage } from "./views/lesson.js";
-import { chapterList, chapterSheet } from "./views/chapters.js";
+import { chapterList, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
+import { runScreen, askSheet } from "./views/run.js";
+import { roundDone } from "./views/round-done.js";
+import { exerciseRound, dueRound, record, finish } from "./run.js";
 
 const root = document.getElementById("app");
 
 const app = {
   state: load(),
   lessons: [],
-  filter: "all"
+  filter: "all",
+  run: null        // the round in progress, or null
 };
 
 /** Everything that changes the state goes through here, so saving is not forgotten. */
@@ -50,6 +54,25 @@ function render() {
     return;
   }
 
+  if (name === "done") {
+    const last = app.lastRound;
+    if (!last) { location.hash = "#/"; return; }
+    const next = last.lesson ? nextExerciseAfter(last.lesson, last.exercise) : null;
+    root.append(roundDone({
+      round: last,
+      again: last.again,
+      onwards: next ? `#/lesson/${last.lesson.id}/run/${next.id}` : "#/",
+      onwardsLabel: next ? t.nextExercise : t.backToLessons
+    }));
+    return;
+  }
+
+  if (name === "round") {
+    startRun(() => dueRound(app.state, app.lessons), "#/");
+    root.append(runView());
+    return;
+  }
+
   if (name === "lesson" && rest.length >= 1) {
     const lesson = app.lessons.find(l => String(l.id) === rest[0]);
     const node = lesson && lessonRoute(lesson, rest.slice(1));
@@ -78,11 +101,31 @@ function lessonRoute(lesson, rest) {
     return exerciseList({ lesson, state: app.state, status: status(), hasRead });
   }
 
+  if (part === "run") {
+    const exercise = arg ? lesson.exercises.find(e => e.id === arg) : null;
+    if (arg && !exercise) return null;
+    startRun(
+      () => exercise ? exerciseRound(app.state, lesson, exercise) : dueRound(app.state, [lesson]),
+      `#/lesson/${lesson.id}/exercises`
+    );
+    return runView();
+  }
+
   if (part === "chapter" && arg) {
     const chapter = lesson.chapters.find(c => c.id === arg);
     if (!chapter) return null;
     const index = lesson.chapters.indexOf(chapter) + 1;
     const after = lesson.chapters[index] ?? null;
+    const waiting = app.run && app.run.at < app.run.items.length ? app.run : null;
+    if (waiting) {
+      return chapterSheet({
+        lesson, chapter,
+        behind: behindQuestion(waiting.items[waiting.at].item.text ?? ""),
+        closeHref: waiting.href,
+        action: { label: t.backToQuestion, run: () => { location.hash = waiting.href; } }
+      });
+    }
+
     return chapterSheet({
       lesson, chapter,
       behind: chapterList({ lesson, state: app.state }),
@@ -102,6 +145,107 @@ function lessonRoute(lesson, rest) {
   }
 
   return null;
+}
+
+/** The next exercise a learner can actually do, or null at the end. */
+function nextExerciseAfter(lesson, exercise) {
+  const from = lesson.exercises.indexOf(exercise) + 1;
+  return lesson.exercises.slice(from)
+    .find(e => (e.needs ?? []).every(id => hasRead(app.state, lesson.id, id))) ?? null;
+}
+
+/** Opens a round unless one is already running for this very screen. */
+function startRun(draw, back) {
+  // A round in progress survives a detour to a chapter and back, but opening
+  // a different exercise has to start a different round.
+  if (app.run && app.run.href === location.hash && app.run.at < app.run.items.length) return;
+  const items = draw();
+  app.run = items.length
+    ? { items, at: 0, response: null, result: null, earned: 0, href: location.hash, back }
+    : null;
+}
+
+function runView() {
+  if (app.asking) {
+    const { lesson, exercise, item } = app.asking;
+    return askSheet({
+      item,
+      onClose: () => { app.asking = null; render(); },
+      onSave: text => {
+        update(state => state.myQuestions.push({
+          id: `${item.key}-${Date.now()}`,
+          lessonId: lesson.id, where: exercise.id, text, at: Date.now()
+        }));
+        app.asking = null;
+        render();
+      }
+    });
+  }
+
+  if (!app.run) return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: "#/" }, icon("back", 16), t.lessons)),
+    el("div", { class: "empty empty--page" }, el("p", {}, t.noRound)));
+
+  const run = app.run;
+  const { lesson, exercise, item } = run.items[run.at];
+  const reminderKey = `${lesson.id}:${exercise.id}`;
+
+  return runScreen({
+    run,
+    reminded: !!app.state.reminders[reminderKey],
+    onRespond: value => { run.response = value; render(); },
+    // Typed answers do not redraw: the caret would jump to the end.
+    onType: value => { run.response = value; },
+    onCheck: () => {
+      update(state => { run.result = record(state, run.items[run.at], run.response); });
+      run.earned += run.result.earned;
+      if (run.result.correct) run.right = (run.right ?? 0) + 1;
+    },
+    onNext: () => {
+      if (run.at + 1 < run.items.length) {
+        run.at += 1; run.response = null; run.result = null;
+        render();
+        return;
+      }
+      const lessons = [...new Set(run.items.map(e => e.lesson))];
+      const right = run.right ?? 0;
+      const total = run.items.length;
+      const share = total ? right / total : 0;
+      // One exercise can have a best round; a mixed round is not comparable
+      // to anything, so it never claims one.
+      const single = new Set(run.items.map(e => e.exercise)).size === 1
+        ? run.items[0].exercise : null;
+      let isBest = false;
+
+      update(state => {
+        if (single && share > (state.best[single.id] ?? 0) && total > 1) {
+          isBest = (state.best[single.id] ?? null) !== null;
+          state.best[single.id] = share;
+        }
+        run.done = finish(state, lessons);
+      });
+
+      app.lastRound = {
+        right, total, earned: run.earned, isBest,
+        streak: run.done.streak, badges: run.done.badges, reachedGoal: run.done.reached,
+        again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single
+      };
+      app.run = null;
+      location.hash = "#/done";
+    },
+    onLeave: () => { const back = run.back; app.run = null; location.hash = back; },
+    // The run stays open behind the sheet; closing it comes straight back.
+    onBook: () => {
+      const chapterId = (exercise.needs ?? [])[0] ?? lesson.chapters[0].id;
+      location.hash = `#/lesson/${lesson.id}/chapter/${chapterId}`;
+    },
+    onRemind: () => update(state => {
+      if (state.reminders[reminderKey]) delete state.reminders[reminderKey];
+      else state.reminders[reminderKey] = { at: null };
+    }),
+    onAsk: () => { app.asking = { lesson, exercise, item }; render(); }
+  });
 }
 
 /** Honest placeholder: the screens arrive one at a time. */

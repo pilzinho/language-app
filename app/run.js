@@ -1,0 +1,95 @@
+// Putting a round together and recording what comes back.
+//
+// This module decides *what* is asked and *what an answer means*; it never
+// touches the page. The view renders it and hands the answers back here.
+
+import { drawRound, answer as reschedule, blank, dayOf, isDue, DAILY_GOAL } from "./scheduler.js";
+import { scoreAnswer, logDay, touchStreak } from "./state.js";
+import { badgeFor, hasRead } from "./progress.js";
+import { check } from "./answers.js";
+
+/** Every item of an exercise, carrying what is needed to ask and judge it. */
+const entries = (lesson, exercise, items) =>
+  items.map(item => ({ lesson, exercise, item }));
+
+const available = (state, lesson, exercise) =>
+  (exercise.needs ?? []).every(id => hasRead(state, lesson.id, id));
+
+/** One exercise, practised on its own. New questions are allowed. */
+export function exerciseRound(state, lesson, exercise, today = dayOf()) {
+  const items = drawRound({
+    items: exercise.items,
+    pick: exercise.pick,
+    records: state.questions,
+    today,
+    allowNew: available(state, lesson, exercise)
+  });
+  return entries(lesson, exercise, items);
+}
+
+/**
+ * Everything due across these lessons, hardest first within each exercise and
+ * then interleaved, so two questions from the same exercise rarely follow one
+ * another. A round that marches through one exercise at a time teaches the
+ * pattern of the exercise rather than the grammar.
+ */
+export function dueRound(state, lessons, today = dayOf(), limit = 20) {
+  const byExercise = [];
+
+  for (const lesson of lessons) {
+    for (const exercise of lesson.exercises) {
+      const due = exercise.items.filter(item => isDue(state.questions[item.key], today));
+      if (due.length) byExercise.push(entries(lesson, exercise, due));
+    }
+  }
+
+  const mixed = [];
+  for (let i = 0; mixed.length < limit; i += 1) {
+    const taking = byExercise.filter(list => list.length > i);
+    if (!taking.length) break;
+    for (const list of taking) {
+      if (mixed.length >= limit) break;
+      mixed.push(list[i]);
+    }
+  }
+  return mixed;
+}
+
+/**
+ * Records one answer: the schedule, the points, the day's tally.
+ * Returns what the view needs to show, not what it needs to do next.
+ */
+export function record(state, { lesson, exercise, item }, response, today = dayOf()) {
+  const correct = check(exercise, item, response);
+  const before = state.questions[item.key] ?? blank();
+
+  state.questions[item.key] = reschedule(before, correct, today);
+  const earned = scoreAnswer(state, item.key, correct, today);
+  logDay(state, { lessonId: lesson.id }, today);
+
+  return { correct, earned };
+}
+
+/**
+ * Closes a round: the streak, the badge, the line in the day's log.
+ * Done once at the end rather than per answer, because a badge announced in
+ * the middle of a round would interrupt the only thing the screen is for.
+ */
+export function finish(state, lessons, today = dayOf()) {
+  // The streak is for days of real work, not for opening the app: it only
+  // moves once the day's goal is reached.
+  const reached = state.day.points >= DAILY_GOAL;
+  const streak = reached ? touchStreak(state, today) : state.streak;
+  const earnedBadges = [];
+
+  for (const lesson of lessons) {
+    const badge = badgeFor(state, lesson);
+    if (badge && state.badges[lesson.id] !== badge) {
+      state.badges[lesson.id] = badge;
+      earnedBadges.push({ lesson, badge });
+      logDay(state, { lessonId: lesson.id, badge }, today);
+    }
+  }
+
+  return { streak, badges: earnedBadges, reached };
+}

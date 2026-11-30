@@ -18,6 +18,7 @@ export const empty = () => ({
   badges: {},         // lesson id -> "bronze" | "silver" | "gold"
   day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
+  best: {},           // exercise id -> best share of a round, 0..1
   log: {},            // "2026-11" -> { "29": { answered, right, points, lessons, badges } }
   updatedAt: 0
 });
@@ -44,7 +45,7 @@ export function clean(raw) {
       };
     }
   }
-  for (const field of ["chaptersRead", "reminders", "badges", "scored"]) {
+  for (const field of ["chaptersRead", "reminders", "badges", "scored", "best"]) {
     if (raw[field] && typeof raw[field] === "object") out[field] = { ...raw[field] };
   }
   if (Array.isArray(raw.myQuestions)) out.myQuestions = raw.myQuestions.slice(0, 500);

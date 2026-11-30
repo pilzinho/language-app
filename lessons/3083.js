@@ -71,7 +71,7 @@ export default {
       "needs": [
         "g3"
       ],
-      "instruction": "Schreib die richtige Präposition. Alle Verben hier haben Akkusativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
+      "instruction": "Wähle die richtige Präposition. Alle Verben hier haben Akkusativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
       "shortTitle": "Akkusativ-Verben + Präposition",
       "bank": [
         "auf",
@@ -241,7 +241,7 @@ export default {
       "needs": [
         "g4"
       ],
-      "instruction": "Schreib die richtige Präposition. Alle Verben hier haben Dativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
+      "instruction": "Wähle die richtige Präposition. Alle Verben hier haben Dativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
       "shortTitle": "Dativ-Verben + Präposition",
       "bank": [
         "von",

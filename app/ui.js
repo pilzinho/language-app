@@ -66,11 +66,19 @@ const PATHS = {
   idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4"
 };
 
+// Drawn as a shape rather than a line: a hollow star does not read as a reward.
+const FILLED = {
+  star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z"
+};
+
 export function icon(name, size = 18) {
+  const solid = FILLED[name];
   return svgEl("svg", { class: "icon", width: size, height: size, viewBox: "0 0 20 20",
                         fill: "none", "aria-hidden": "true" },
-    svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": 1.6,
-                    "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    solid
+      ? svgEl("path", { d: solid, fill: "currentColor" })
+      : svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": 1.6,
+                        "stroke-linecap": "round", "stroke-linejoin": "round" }));
 }
 
 /** A ring with its fraction inside. done/total, never more than full. */

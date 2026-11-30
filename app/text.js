@@ -69,6 +69,39 @@ export const t = {
     ? `öffnet Kapitel ${chapters[0]}`
     : `öffnet Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)}`,
 
+  // the run
+  answeredOf: (done, total) => `${done} von ${total} Fragen beantwortet`,
+  yourAnswer: "Deine Antwort",
+  tapWords: "Tippe die Wörter an",
+  right: "Richtig",
+  wrong: "Noch nicht",
+  checkAnswer: "Prüfen",
+  next: "Weiter",
+  finishRound: "Runde beenden",
+  remind: "Vormerken",
+  askAboutThis: "Ich habe eine Frage",
+  leaveExercise: "Übung verlassen",
+  askTitle: "Deine Frage",
+  askHint: "Schreib auf, was unklar ist. Du findest die Frage später auf der Lektionsseite wieder.",
+  askPlaceholder: "Warum heißt es hier …?",
+  saveQuestion: "Frage merken",
+  noRound: "Hier ist gerade nichts zu üben.",
+
+  // the end of a round
+  rightOf: (n, total) => `${n} von ${total} richtig`,
+  newBadge: "Neues Abzeichen",
+  allRight: "Alles richtig",
+  bestRound: "Beste Runde bisher",
+  goalReached: "Tagesziel erreicht",
+  roundDone: "Runde geschafft",
+  reached: "erreicht",
+  notYet: "noch nicht",
+  dailyGoal: "Tagesziel",
+  streak: "Serie",
+  again: "Noch einmal",
+  nextExercise: "Nächste Übung",
+  backToLessons: "Zu den Lektionen",
+
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
