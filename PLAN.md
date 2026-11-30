@@ -516,6 +516,20 @@ Umkehrbar bleibt das unter einer Bedingung, und die ist bindend: **Stufenplan, D
 
 **Sprache der Entwicklung: Englisch.** Code, Bezeichner, Kommentare, Dateinamen und Commit-Nachrichten. Das gilt ausdrücklich auch für die **Feldnamen in den Daten** — `title` statt `titel`, `dueAt` statt `faellig` — weil diese Namen in Firestore und im gespeicherten Fortschritt landen und ein späteres Umbenennen eine Migration erzwingt. Deutsch bleiben die Oberfläche der App und selbstverständlich die Lektionsinhalte.
 
+**Veröffentlichen.** GitHub Pages liefert den Zweig `main`. Gearbeitet wird auf `scaffold`; sichtbar wird eine Änderung erst nach dem Zusammenführen. Mit dem ersten Service Worker ändert sich dabei etwas Grundsätzliches: Bis dahin ist eine misslungene Veröffentlichung ein Neuladen entfernt, danach nicht mehr — ein Browser, der eine kaputte Hülle zwischengespeichert hat, liefert sie weiter, auch wenn der Fehler längst behoben ist. Deshalb trägt der Service Worker von Anfang an einen **Notausstieg**: eine kleine Datei, die er beim Aktivieren liest und die ihn alle Zwischenspeicher löschen und sich abmelden lässt. Reihenfolge deshalb: erst lokal fertig und geprüft, dann zusammenführen, dann die installierte App von der echten Adresse aus noch einmal durchspielen.
+
+**Neue Fassungen.** Die App sagt Bescheid, wenn eine neue Fassung bereitliegt, und lädt sie **nur auf Tippen** nach. Von selbst zu wechseln hieße, einer laufenden Seite eine Mischung aus alten und neuen Modulen unterzuschieben. Die Mitteilung ist eine leise Zeile auf der Startseite, im Ton von „Nichts zu wiederholen" — keine schwebende Leiste, und während einer Übung gar nichts: Auf diesem Bildschirm darf sich unter dem Daumen nichts verschieben.
+
+**Das App-Symbol.** Zwei Dateien, nicht eine. Das normale Symbol behält seine runden Ecken. Das **maskierbare** hat keine: Dort füllt der Hintergrund das Quadrat randlos, und alles Gezeichnete bleibt in den mittleren 80 Prozent, weil jeder Launcher seine eigene Maske darüberlegt und den Rest wegschneidet. Weiter gilt: lesbar bei 48 px, eigener deckender Hintergrund (nichts Transparentes), weder fast schwarz noch weiß, keine Buchstaben, und nicht in der Akzentfarbe — die darf Sofia ändern, das Symbol ist fest.
+
+**Avatare.** Eine kleine Auswahl, die man im Konto für sich aussucht. Ihr eigentlicher Zweck kommt später: In der Bestenliste unter Freunden muss man Leute auseinanderhalten können. Drei Festlegungen dazu:
+
+- **Die Kennungen sind für immer**, aus demselben Grund wie die Kennungen der Fragen: Die Wahl wird gespeichert und zwischen Geräten abgeglichen, eine Umbenennung verliert sie stillschweigend.
+- **Unterscheidbar im Kleinen**, bei 32 bis 40 px in einer Liste, und zwar in der Form, nicht nur in der Farbe.
+- **Keine Verwechslung mit den Abzeichen.** Bronze, Silber und Gold sind runde Medaillen; ein runder Avatar in Gold daneben wäre missverständlich. Und sie müssen neben jeder der sechs Akzentfarben bestehen, nicht nur neben Violett.
+
+Sechs bis zwölf reichen. Format wie das Symbol: SVG, eine Datei je Avatar, gleicher Aufbau, damit sie als Familie wirken. Die Auswahl steht in den Einstellungen und muss durch `merge.js`, sonst geht sie beim Gerätewechsel verloren.
+
 **Grafiken.** Das **App-Symbol** wird in Schritt 6 gebraucht, sonst lässt sich die App nicht sauber installieren. Die **Abzeichen** kommen zuletzt, nach Schritt 7: Sie sind die am leichtesten austauschbare Schicht, lassen sich erst in der laufenden App beurteilen, und sind die beste Gelegenheit, eine Woche ohne Funktionsgewinn zu verbringen. Früh festgelegt wird nur ihr Format — SVG, eine Datei je Abzeichen, feste Kantenlänge — damit die Plätze dafür von Anfang an da sind.
 
 ## Stand
@@ -539,8 +553,8 @@ neues Material bleibt und die Wiederholungen sich nicht zu Blöcken stapeln.
 
 Als Nächstes, in dieser Reihenfolge sinnvoll:
 
-- [ ] **PWA**: Manifest und Service Worker, damit die App installierbar ist und
-      offline startet. `icon.svg` liegt bereit.
+- [ ] **PWA**: Manifest, Service Worker, Mitteilung über neue Fassungen und der
+      Notausstieg. Das Briefing dafür steht in `HANDOFF.md`.
 - [ ] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel) umwandeln.
 - [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
 - [ ] **Die Freunde-Hälfte**: Codes, Bestenliste, Wochenwette, Anstupser und das
@@ -551,7 +565,8 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
 - [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
-- [ ] Avatar und Abzeichen-Grafiken.
+- [ ] **Avatare**: Zeichnen, Kennungen festlegen, Auswahl im Konto, Feld in den
+      Einstellungen und in `merge.js`. Dazu die Abzeichen-Grafiken.
 
 Offene Entscheidungen: ob der Bildschirm weiter „Konto“ heißt oder „Mehr“, jetzt
 wo die Anmeldung oben darauf steht; und ob das Testkonto `test-sofia@example.com`
