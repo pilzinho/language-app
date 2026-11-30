@@ -63,14 +63,15 @@ const PATHS = {
   chart: "M4 16V9m6 7V4m6 12V8",
   check: "M4 10.5l4 4 8-9",
   lock: "M6 9V6.5a4 4 0 118 0V9M4.5 9h11v8h-11z",
-  idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4"
+  idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4",
+  // The day's goal while it is still ahead: an open ring, not a verdict. One
+  // circle only — a ring with a centre dot closes into a blob at this size.
+  target: "M10 3.4a6.6 6.6 0 100 13.2 6.6 6.6 0 000-13.2z"
 };
 
 // Drawn as a shape rather than a line: a hollow star does not read as a reward.
 const FILLED = {
-  star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z",
-  // The day's goal while it is still ahead: a ring to aim at, not a verdict.
-  target: "M10 3.2a6.8 6.8 0 100 13.6 6.8 6.8 0 000-13.6zM10 7.4a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z"
+  star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z"
 };
 
 export function icon(name, size = 18) {

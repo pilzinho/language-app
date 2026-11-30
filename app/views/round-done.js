@@ -57,11 +57,11 @@ function fact(mark, text, note, won) {
 function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
   const left = Math.max(0, (dailyGoal ?? 0) - (dayPoints ?? 0));
   return el("div", { class: "facts" },
-    fact(icon(reachedGoal ? "check" : "target", 18),
+    fact(icon(reachedGoal ? "check" : "target", 20),
          reachedGoal ? t.goalDone : t.goalLeft(left),
          reachedGoal ? t.pointsToday(dayPoints) : null,
          reachedGoal),
-    fact(icon("flame", 18),
+    fact(icon("flame", 20),
          streak.days > 0 ? t.streakLine(streak.days) : t.streakNone,
          streak.days > 0 ? null : t.streakStarts,
          streak.days > 0));

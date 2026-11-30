@@ -490,7 +490,11 @@ Ich schreibe dir vor Schritt 1 eine Anleitung mit den Klicks in der Firebase-Kon
 
 ## Weitere Festlegungen
 
-**Wie der Fortschritt gemessen wird.** Der Balken einer Lektion zeigt, wie viele ihrer Übungen sicher sitzen, bezogen auf **alle** Übungen der Lektion — nicht nur auf die begonnenen, sonst könnte er sinken, sobald eine neue dazukommt. Eine Übung gilt als sicher, wenn sie keinen offenen Fehler mehr hat und jede Frage, die man aus ihr bisher hatte, auf Stufe 4 oder höher steht. Damit jede Übung auch anteilig zählt und der Wert nicht in Zwölfteln springt, trägt jede ihren eigenen Anteil bei; der Balken ist der Mittelwert über alle Übungen. Davon getrennt steht, was heute zu wiederholen ist: Das ist das Tagespensum und kein Fortschritt. Beide tragen deshalb immer ein Wort.
+**Wie der Fortschritt gemessen wird.** Der Balken einer Lektion hat **zwei Schichten über denselben Fragen**: blass, wie viele der Fragen mindestens einmal beantwortet wurden, kräftig, wie viele davon sitzen. Beide zählen über **alle** Fragen der Lektion, nicht nur über die begonnenen — sonst könnte der Balken sinken, sobald eine Übung dazukommt — und über denselben Nenner, damit die kräftige Schicht die blasse nie überholen kann. Die Prozentzahl daneben ist die kräftige Schicht.
+
+Zwei Schichten sind nötig, weil eine einzelne eine Woche lang auf null stünde: Eine Frage gilt ab Stufe 4 als sicher, und die Abstände 1, 2, 4, 7 bedeuten, dass sie frühestens am achten Tag dort ankommt. Wer viel übt, sähe sonst tagelang keine Bewegung. Die blasse Schicht bewegt sich ab der ersten Antwort.
+
+Die Rundengröße bleibt die Untergrenze des Nenners auf der Ebene **einer Übung** (`exerciseStatus.share`) — eine sichere Frage von fünfundzwanzig darf nicht als fertige Übung erscheinen. Davon getrennt steht, was heute zu wiederholen ist: Das ist das Tagespensum und kein Fortschritt. Beide tragen deshalb immer ein Wort.
 
 **Vormerken.** Ein Lesezeichen an einer Übung oder einem Kapitel, von Hand gesetzt. Ohne Datum steht der Eintrag auf einer Liste im Konto, mit Datum kommt er an diesem Tag als eigene Zeile in die Tagesrunde. Der Stufenplan entscheidet sonst allein, was wann zurückkommt; Vormerken ist der Handgriff für das, was er nicht wissen kann — „das habe ich nicht verstanden“, „danach will ich fragen“.
 
@@ -513,6 +517,49 @@ Umkehrbar bleibt das unter einer Bedingung, und die ist bindend: **Stufenplan, D
 **Sprache der Entwicklung: Englisch.** Code, Bezeichner, Kommentare, Dateinamen und Commit-Nachrichten. Das gilt ausdrücklich auch für die **Feldnamen in den Daten** — `title` statt `titel`, `dueAt` statt `faellig` — weil diese Namen in Firestore und im gespeicherten Fortschritt landen und ein späteres Umbenennen eine Migration erzwingt. Deutsch bleiben die Oberfläche der App und selbstverständlich die Lektionsinhalte.
 
 **Grafiken.** Das **App-Symbol** wird in Schritt 6 gebraucht, sonst lässt sich die App nicht sauber installieren. Die **Abzeichen** kommen zuletzt, nach Schritt 7: Sie sind die am leichtesten austauschbare Schicht, lassen sich erst in der laufenden App beurteilen, und sind die beste Gelegenheit, eine Woche ohne Funktionsgewinn zu verbringen. Früh festgelegt wird nur ihr Format — SVG, eine Datei je Abzeichen, feste Kantenlänge — damit die Plätze dafür von Anfang an da sind.
+
+## Stand
+
+**30. November 2026.** Zweig `scaffold`, siebzehn Commits lokal, noch nicht
+gepusht — `git push origin scaffold` läuft nur von Ferdis Rechner, aus der
+Arbeitsumgebung hier ist Hochschieben gesperrt.
+
+Gebaut und benutzbar: Startseite mit Tagesrunde, Lektionsseite, Grundlagen als
+Seite zum Lesen und als klappbares Blatt zum Nachschlagen, Übungsliste,
+Durchgang mit allen Aufgabenarten der ersten Lektion, Rundenende, Verlauf mit
+Kalender, Konto mit Farbwahl, Glossar, Meine Fragen, Anmeldung über Firebase
+samt Abgleich und Zusammenführung zweier Geräte.
+
+Geprüft wird mit fünf Testläufen (`tools/test-core`, `-answers`, `-history`,
+`-merge`, `-run`) und dem Lektionsprüfer `tools/check-lesson.mjs`. Der
+Durchgangs-Test spielt sechzig Tage durch und hält fest, dass nie ein Tag ohne
+neues Material bleibt und die Wiederholungen sich nicht zu Blöcken stapeln.
+
+Als Nächstes, in dieser Reihenfolge sinnvoll:
+
+- [ ] **PWA**: Manifest und Service Worker, damit die App installierbar ist und
+      offline startet. `icon.svg` liegt bereit.
+- [ ] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel) umwandeln.
+- [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
+- [ ] **Die Freunde-Hälfte**: Codes, Bestenliste, Wochenwette, Anstupser und das
+      Lehrer-Konto. Dafür fehlt in `firestore.rules` noch `to == request.auth.uid`
+      bei `questions`, sonst kann das Lehrer-Konto die an es gerichteten Fragen
+      nicht lesen.
+- [ ] **Vormerken mit Datum** — gebaut ist nur die Liste ohne Datum. Wenn das
+      Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
+- [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
+      `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
+- [ ] Avatar und Abzeichen-Grafiken.
+
+Offene Entscheidungen: ob der Bildschirm weiter „Konto“ heißt oder „Mehr“, jetzt
+wo die Anmeldung oben darauf steht; und ob das Testkonto `test-sofia@example.com`
+bleibt oder gelöscht wird.
+
+Was eine neue Sitzung wissen muss: Firebase ist aus der Arbeitsumgebung heraus
+nicht erreichbar, nur aus Ferdis eigenem Browser — ein Abgleichsfehler dort sagt
+also nichts über die App. Und `.mcp.json` lässt sich von hier aus nicht
+schreiben; der Firebase-MCP-Server läuft über die globale Konfiguration der
+Desktop-App.
 
 ## Offene Punkte
 

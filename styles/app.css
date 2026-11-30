@@ -707,19 +707,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    space between the score and the buttons. */
 .facts {
   width: 100%; margin-block: auto;
-  display: flex; flex-direction: column; align-items: center; gap: var(--gap-4);
+  display: flex; flex-direction: column; align-items: center; gap: 26px;
 }
+/* The mark sits above its heading rather than beside it: beside it, each row
+   is centred on its own width and the two marks end up at different places.
+   Stacked, they share the screen's axis with everything else. */
 .fact {
-  display: flex; align-items: flex-start; gap: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
   text-align: center;
 }
-/* The mark is given the height of one line of the text and centred inside it,
-   so it sits in the middle of the first line rather than on its baseline —
-   and stays there when a second line follows. */
-.fact-mark {
-  flex: none; display: inline-flex; align-items: center;
-  height: 21px; color: var(--muted);
-}
+.fact-mark { display: inline-flex; color: var(--muted); }
 /* The rare colour, and only where something was actually reached: a goal met
    and a streak that is running. Not on a goal still ahead. */
 .fact--won .fact-mark { color: var(--celebrate); }

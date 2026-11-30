@@ -102,7 +102,7 @@ export const t = {
   pointsToday: n => `${n} Punkte heute`,
   streakLine: n => (n === 1 ? "Erster Tag deiner Serie" : `${n} Tage in Folge`),
   streakNone: "Noch keine Serie",
-  streakStarts: "Das Tagesziel startet sie.",
+  streakStarts: "Das Tagesziel startet sie",
   again: "Noch einmal",
   keepRepeating: n => `Weiter: noch ${n}`,
   nextExercise: "Nächste Übung",
