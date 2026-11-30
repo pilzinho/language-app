@@ -67,10 +67,16 @@ No framework, no dependencies: three scripts that either print `ok` or exit 1.
 node tools/test-core.mjs       # dates, scheduling, points, streak, progress
 node tools/test-answers.mjs    # the answer rules, against the real lesson
 node tools/test-history.mjs    # the calendar, including leap years
+node tools/test-merge.mjs      # putting two devices' progress back together
 ```
 
 `test-answers.mjs` checks that every item in the lesson has a reachable right
 answer. That is the one a learner would otherwise find by being stuck forever.
+
+`test-merge.mjs` ends with 300 random pairs of states rather than only the
+cases someone thought of, and asserts the promise directly: no question lost,
+no total lowered, no badge taken away, same answer whichever side is merged
+into which. A merge bug costs a learner real work and leaves no trace.
 
 Screens are checked in a browser at 390x844 against `design/`, which carries
 the agreed measurements. Read values out of the artboard markup rather than
