@@ -115,6 +115,16 @@ export function logDay(state, { lessonId = null, badge = null } = {}, today = da
 }
 
 /**
+ * Marks a chapter as read. The day is kept rather than a flag: a learner who
+ * comes back in March wants to know when they last looked at this, and a
+ * boolean cannot answer that later.
+ */
+export function markRead(state, lessonId, chapterId, today = dayOf()) {
+  state.chaptersRead[`${lessonId}:${chapterId}`] ??= today;
+  return state;
+}
+
+/**
  * Notes how large today's pile of due questions was when the day began, so the
  * ring on the home screen can show how much of it is behind you. It cannot be
  * derived afterwards: answering a question moves it out of the pile.

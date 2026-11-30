@@ -60,7 +60,10 @@ const PATHS = {
   close: "M5.5 5.5l9 9M14.5 5.5l-9 9",
   bookmark: "M5 2.5h10v15l-5-3.7-5 3.7z",
   question: "M7.5 7.5a2.5 2.5 0 113.7 2.1c-.75.5-1.2 1-1.2 1.9M10 14.5h.01",
-  chart: "M4 16V9m6 7V4m6 12V8"
+  chart: "M4 16V9m6 7V4m6 12V8",
+  check: "M4 10.5l4 4 8-9",
+  lock: "M6 9V6.5a4 4 0 118 0V9M4.5 9h11v8h-11z",
+  idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4"
 };
 
 export function icon(name, size = 18) {

@@ -34,6 +34,11 @@ for (const [i, c] of (lesson.chapters ?? []).entries()) {
   if (!c.title) fail(at, "missing title");
   if (!LEVELS.includes(c.difficulty)) fail(at, `difficulty must be one of ${LEVELS.join(", ")}`);
   if (!c.html || c.html.length < 40) fail(at, "html missing or suspiciously short");
+  // A chapter is reading material. Navigation belongs to the app: a link or a
+  // button in here either points nowhere or fights the router for the hash.
+  for (const tag of c.html.match(/<a\b|<button\b|onclick=/g) ?? []) {
+    fail(at, `html carries "${tag}" — chapters hold no links, buttons or handlers`);
+  }
 }
 if (chapterIds.size === 0) fail("lesson", "no chapters");
 

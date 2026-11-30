@@ -16,6 +16,7 @@
   --ink:    #ECEEF3;
   --muted:  #8B91A1;
   --faint:  #4E5563;
+  --dim:    #6E7585;   /* between muted and faint: a line on a locked row */
 
   /* The working colour: progress, selection, primary buttons, "now". */
   --accent:        #7C6CF5;

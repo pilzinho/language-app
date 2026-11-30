@@ -151,6 +151,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--ink);
   font-size: var(--t-small);
 }
+.button--wide { display: flex; width: 100%; min-height: 54px; background: var(--surface-2); font-size: var(--t-body); }
+.button--primary { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; }
 
 /* Someone who asked for less movement gets less movement. */
 @media (prefers-reduced-motion: no-preference) {
@@ -215,3 +217,195 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tool:hover { color: var(--ink); }
 
 .lesson-code { margin-top: 14px; color: var(--faint); font-size: var(--t-label); }
+
+/* --- a page of rows ------------------------------------------------------- */
+
+.page-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-title); line-height: 1.15;
+  margin-top: 2px;
+}
+.screen > .page-title { margin-top: calc(2px - var(--gap-5)); }
+
+.list { display: flex; flex-direction: column; gap: 7px; }
+
+.row {
+  display: flex; align-items: center; gap: 13px;
+  background: var(--surface); border-radius: var(--r-medium);
+  padding: 12px 15px;
+  color: var(--ink);
+}
+.row-no {
+  flex: none; width: 20px; text-align: center;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 23px; line-height: 1;
+  color: var(--accent);
+}
+.row-body { flex-grow: 1; min-width: 0; }
+.row-title { font-size: var(--t-small); line-height: 1.25; font-weight: 700; }
+.row-note { margin-top: 3px; font-size: var(--t-tiny); color: var(--muted); }
+.row .icon { color: var(--celebrate); flex: none; }
+.row--done .icon { color: var(--accent); }
+
+/* Not reachable yet. Dimmer than a card, but still legible: it says what to
+   read to open it, and that line has to be readable to do its job. */
+.row--locked { background: var(--surface-3); }
+.row--locked .row-no { color: var(--faint); }
+.row--locked .row-title { color: var(--muted); }
+.row--locked .row-note { color: var(--dim); }
+
+.jump { display: flex; align-items: center; gap: 13px; padding: 14px 16px; }
+.jump-body { flex-grow: 1; min-width: 0; }
+.jump-body h2 { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.jump-body p { margin-top: 2px; font-size: 12px; color: var(--on-accent-dim); }
+
+/* --- the chapter sheet ---------------------------------------------------- */
+
+.sheet-screen { min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.sheet-behind {
+  flex: none; height: 96px; overflow: hidden;
+  opacity: .2; pointer-events: none;
+}
+.behind-question {
+  padding: 70px 24px 0;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 27px; line-height: 1.3; text-align: center;
+}
+
+.sheet {
+  flex-grow: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  padding: 0 var(--page-x);
+  max-width: 440px; width: 100%; margin-inline: auto;
+}
+.sheet-grip { display: flex; justify-content: center; padding: 10px 0 2px; }
+.sheet-grip span { width: 38px; height: 4px; border-radius: var(--r-round); background: #39404E; }
+
+.sheet-head { display: flex; align-items: flex-start; gap: var(--gap-3); padding-top: var(--gap-2); }
+.sheet-head-text { flex-grow: 1; min-width: 0; }
+.sheet-head h2 {
+  margin-top: var(--gap-1);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-head-lg); line-height: 1.15;
+}
+.eyebrow {
+  color: var(--muted); font-size: var(--t-label);
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+
+.sheet-body {
+  flex-grow: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--gap-4) 0 var(--gap-4);
+  font-size: 15px; line-height: 1.5;
+}
+.sheet-foot {
+  flex: none;
+  padding-bottom: max(var(--gap-5), env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+/* --- chapter content ------------------------------------------------------
+   Written by the lesson file, not by a view. The classes come from the
+   lesson format and are styled only here, scoped to the sheet, so a lesson
+   can never reach into the rest of the app. */
+
+.sheet-body > :first-child { margin-top: 0; }
+.sheet-body p { margin-top: 12px; }
+.sheet-body b { font-weight: 700; }
+/* Example sentences. Italic sets them apart; dimming them would bury the
+   very thing the chapter is trying to show. */
+.sheet-body em { font-style: italic; }
+
+.sheet-body h3.grp {
+  margin-top: var(--gap-5);
+  font-family: var(--font-display); font-weight: 700; font-size: 17px;
+}
+.sheet-body .prep, .sheet-body .gtitle {
+  display: inline-flex; align-items: center;
+  padding: 3px 11px; border-radius: var(--r-round);
+  background: var(--accent-soft); color: var(--accent);
+  font-size: var(--t-small);
+}
+.sheet-body .gtitle { background: var(--surface-2); color: var(--ink); }
+.sheet-body .gnote { color: var(--muted); font-size: 13.5px; }
+
+/* The rule of the chapter: the one box a learner should remember. */
+.sheet-body .rule {
+  margin-top: var(--gap-4);
+  background: rgba(124, 108, 245, 0.12);
+  border-radius: 18px; padding: var(--gap-4);
+}
+.sheet-body .rule > :first-child { margin-top: 0; }
+.rule-head {
+  display: flex; align-items: center; gap: 9px;
+  margin-bottom: 10px;
+  color: var(--accent); font-size: 15px; font-weight: 700;
+}
+.sheet-body .tip, .sheet-body .hint {
+  margin-top: var(--gap-4);
+  background: var(--surface-2); border-radius: 18px; padding: var(--gap-4);
+}
+.sheet-body .hint { font-size: 13.5px; color: var(--muted); }
+
+.sheet-body ul.bul { margin-top: 12px; padding-left: 20px; }
+.sheet-body ul.bul li { margin-top: 7px; }
+
+/* Case markers, so a learner can tell Akkusativ from Dativ at a glance. */
+.sheet-body .k {
+  display: inline-block; margin-left: 5px;
+  padding: 1px 7px; border-radius: var(--r-round);
+  font-size: var(--t-label); font-weight: 700; letter-spacing: 0.04em;
+}
+.sheet-body .k.akk { background: rgba(124, 108, 245, 0.18); color: #A79BFF; }
+.sheet-body .k.dat { background: rgba(242, 166, 90, 0.16); color: var(--celebrate); }
+.sheet-body .k.gen { background: var(--surface-2); color: var(--muted); }
+
+/* Wide tables keep their shape and scroll sideways; everything else becomes
+   rows, because a phone has no room for columns. */
+.sheet-body .scroll { margin-top: var(--gap-4); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sheet-body table.art { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+.sheet-body table.art th, .sheet-body table.art td {
+  text-align: left; padding: 9px 12px 9px 0; vertical-align: top;
+  border-bottom: 1px solid var(--surface-2); white-space: nowrap;
+}
+.sheet-body table.art th { color: var(--muted); font-weight: 700; font-size: var(--t-tiny); }
+
+.sheet-body .rows { margin-top: 12px; }
+.sheet-body .prow {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--surface-2);
+}
+.sheet-body .prow:last-child { border-bottom: 0; }
+.sheet-body .prow .w { flex: none; width: 42%; font-weight: 700; }
+.sheet-body .prow p { margin-top: 0; }
+.sheet-body .prow p + p { margin-top: 5px; }
+.sheet-body .prow .m { color: var(--muted); font-size: 13px; }
+
+/* Sache next to Person: the comparison the whole lesson turns on. */
+.sheet-body .vrow {
+  display: flex; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--surface-2);
+}
+.sheet-body .vrow > div { flex: 1 1 0; min-width: 0; }
+.sheet-body .vrow.head { color: var(--muted); font-size: var(--t-tiny); font-weight: 700; }
+.sheet-body .vrow:last-child { border-bottom: 0; }
+.sheet-body .lab {
+  display: none;
+  margin-right: 6px; padding: 1px 7px; border-radius: var(--r-round);
+  background: var(--surface-2); color: var(--muted);
+  font-size: var(--t-label); font-weight: 700;
+}
+.sheet-body .lab.show { display: inline-block; }
+
+@media (max-width: 420px) {
+  /* Two columns do not fit: stack them and let each row say which side it is. */
+  .sheet-body .vrow { flex-direction: column; gap: 7px; }
+  .sheet-body .vrow.head { display: none; }
+  .sheet-body .vrow .lab { display: inline-block; }
+  .sheet-body .prow { flex-direction: column; gap: 3px; }
+  .sheet-body .prow .w { width: auto; }
+}

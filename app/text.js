@@ -53,6 +53,22 @@ export const t = {
   myQuestions: "Meine Fragen",
   statistics: "Statistik",
 
+  // chapters and exercises
+  exercises: "Übungen",
+  level: { easy: "leicht", medium: "mittel", hard: "schwer" },
+  read: "gelesen",
+  nothingDueHere: "nichts zu wiederholen",
+  notRead: "noch nicht gelesen",
+  chapterNo: i => `Kapitel ${i}`,
+  close: "Schließen",
+  theRule: "Die Regel",
+  understood: "Verstanden",
+  nextChapter: i => `Weiter zu Kapitel ${i}`,
+  backToQuestion: "Zurück zur Aufgabe",
+  opensWith: chapters => chapters.length === 1
+    ? `öffnet Kapitel ${chapters[0]}`
+    : `öffnet Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)}`,
+
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
