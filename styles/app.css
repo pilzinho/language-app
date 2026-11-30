@@ -614,7 +614,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* In the foot, above the button that ends the question: a fixed place that
    nothing can push around, and far enough from the answers to read as a
    different kind of thing. */
-.run-tools { display: flex; justify-content: center; gap: 11px; padding-bottom: 12px; }
+.run-tools { display: flex; justify-content: center; gap: 11px; padding-bottom: var(--gap-5); }
 .run-tools .tool-round { width: 44px; height: 44px; }
 
 .verdict { width: 100%; border-radius: 18px; padding: var(--gap-4); background: var(--surface); }
@@ -710,15 +710,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex; flex-direction: column; align-items: center; gap: var(--gap-4);
 }
 .fact {
-  display: flex; align-items: baseline; gap: 10px;
+  display: flex; align-items: flex-start; gap: 10px;
   text-align: center;
 }
-.fact-mark { flex: none; color: var(--muted); }
+/* The mark is given the height of one line of the text and centred inside it,
+   so it sits in the middle of the first line rather than on its baseline —
+   and stays there when a second line follows. */
+.fact-mark {
+  flex: none; display: inline-flex; align-items: center;
+  height: 21px; color: var(--muted);
+}
 /* The rare colour, and only where something was actually reached: a goal met
    and a streak that is running. Not on a goal still ahead. */
 .fact--won .fact-mark { color: var(--celebrate); }
 .fact-body { min-width: 0; }
-.fact-text { font-size: 15px; font-weight: 700; }
+.fact-text { font-size: 15px; line-height: 1.4; font-weight: 700; }
 .fact-note { margin-top: 3px; color: var(--muted); font-size: 13px; }
 
 .tiles { width: 100%; display: flex; gap: 10px; }
