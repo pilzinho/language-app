@@ -655,14 +655,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* The score sits at the top of the middle, and the two facts take the space
    that is left, centred in it — so they land halfway between the points and
    the buttons instead of hanging under the score. */
+/* Two rows: the score takes all the free space and centres itself in it, the
+   two facts take only their own height and sit at the bottom. Sharing the
+   space evenly gave two short lines the whole lower half and pushed the ring
+   — the thing the screen is about — into the upper one. */
+/* Four rows: air, the score, less air, the two facts. The free space is split
+   two to one in favour of the top, which puts the ring near the middle of the
+   screen while leaving a clear gap above the facts. Splitting it evenly gave
+   two short lines the whole lower half; not splitting it at all pushed the
+   ring down against them. */
 .done-middle {
-  flex-grow: 1; position: relative;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: flex-start;
+  flex-grow: 1; min-height: 0; position: relative;
+  display: grid; grid-template-rows: 2fr auto 1fr auto; justify-items: center;
   padding: var(--gap-5) var(--gap-4) 0;
 }
 .done-score {
-  width: 100%;
+  width: 100%; grid-row: 2; align-self: center;
   display: flex; flex-direction: column; align-items: center; gap: var(--gap-6);
 }
 .done-middle > * { position: relative; }
@@ -706,8 +714,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    lines are not needed to tell two sentences apart. The block floats in the
    space between the score and the buttons. */
 .facts {
-  width: 100%; margin-block: auto;
-  display: flex; flex-direction: column; align-items: center; gap: 26px;
+  width: 100%; grid-row: 4; align-self: end; padding-bottom: var(--gap-4);
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+
+/* A short screen gets a smaller ring and tighter facts rather than a scroll
+   bar: the end of a round is one glance and should not have a below. */
+@media (max-height: 820px) {
+  .done-score { gap: var(--gap-5); }
+  .score { width: 150px; height: 150px; }
+  .score-ring { width: 150px; height: 150px; }
+  .score-right { font-size: 54px; }
+  .score-total { font-size: 21px; }
+  .done-head h1 { font-size: 26px; }
+  .done-points { font-size: 30px; }
+  .facts { gap: 14px; }
+  .fact-text { font-size: 14px; }
 }
 /* The mark sits above its heading rather than beside it: beside it, each row
    is centred on its own width and the two marks end up at different places.
