@@ -9,6 +9,7 @@ import { el, icon, medal } from "../ui.js";
 import { t } from "../text.js";
 import { ACCENTS } from "../state.js";
 import { displayTitle } from "../lessons.js";
+import { VERSION } from "../version.js";
 
 function section(title, ...children) {
   return el("section", { class: "block" },
@@ -155,7 +156,7 @@ export function account({ state, lessons, marked, cloud, form,
         linkRow({ onclick: onBackup, name: t.backup, note: t.backupNote, mark: "chart" }),
         linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }))),
 
-    el("p", { class: "lesson-code" }, t.lessonsLoaded(lessons.length)));
+    el("p", { class: "lesson-code" }, `${t.version(VERSION)} · ${t.lessonsLoaded(lessons.length)}`));
 }
 
 /** Every symbol and word the app uses, in the place people look afterwards. */

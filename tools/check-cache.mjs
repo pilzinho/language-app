@@ -8,10 +8,19 @@
 // links and scripts in index.html, the static imports from there on, the
 // manifest and its icons, and the lessons listed in lessons/index.json (which
 // app/lessons.js loads by name at runtime).
+//
+// It also checks the release: that sw.js and app/version.js carry the same
+// version, and that no file has changed since that version was made. A
+// changed file without a new version is a change installed copies never get.
+// While working that is only a warning; `--strict`, run before merging to
+// main, makes it a failure.
 
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fingerprint, precacheList } from "./fingerprint.mjs";
+
+const strict = process.argv.includes("--strict");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = path => readFileSync(join(root, path), "utf8");
@@ -23,12 +32,11 @@ const fail = message => { failed += 1; console.error(`  ✗ ${message}`); };
 // --- the list, out of sw.js ------------------------------------------------
 
 const sw = read("sw.js");
-const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
-if (!block) {
+const listed = precacheList(sw);
+if (!listed) {
   console.error("sw.js: no `const PRECACHE = [ … ];` found");
   process.exit(1);
 }
-const listed = [...block[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
 const listedSet = new Set(listed);
 
 for (const entry of listed) {
@@ -37,7 +45,21 @@ for (const entry of listed) {
   else if (!existsSync(join(root, entry))) fail(`sw.js lists a file that does not exist: ${entry}`);
 }
 if (listedSet.size !== listed.length) fail("sw.js lists a file twice");
-if (!/const VERSION = "[^"]+";/.test(sw)) fail("sw.js has no `const VERSION = \"…\";`");
+
+// --- the release -------------------------------------------------------------
+
+const version = sw.match(/const VERSION = "(\d+\.\d+\.\d+)";/)?.[1];
+const shown = existsSync(join(root, "app/version.js"))
+  ? read("app/version.js").match(/export const VERSION = "([^"]+)";/)?.[1] : null;
+const recorded = sw.match(/^\/\/ Fingerprint: ([0-9a-f]+)$/m)?.[1];
+let warning = null;
+
+if (!version) fail("sw.js has no `const VERSION = \"x.y.z\";` — run node tools/release.mjs");
+else if (shown !== version) fail(`app/version.js says ${shown}, sw.js says ${version} — run node tools/release.mjs`);
+else if (recorded !== fingerprint(root)) {
+  warning = `files changed since ${version}: run node tools/release.mjs <next version> before merging to main`;
+  if (strict) fail(warning);
+}
 
 // --- what the app loads ------------------------------------------------------
 
@@ -107,4 +129,5 @@ if (failed) {
   console.error(`check-cache: ${failed} problem${failed === 1 ? "" : "s"}`);
   process.exit(1);
 }
-console.log(`ok  (${listed.length} files precached, ${needed.size} loaded)`);
+console.log(`ok  (${listed.length} files precached, ${needed.size} loaded, version ${version})`);
+if (warning) console.log(`  ! ${warning}`);

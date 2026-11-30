@@ -72,10 +72,29 @@ node tools/test-run.mjs        # what a round is made of, over sixty days
 node tools/check-cache.mjs     # the service worker's precache list vs. what the app loads
 ```
 
-**Any change to a file the app loads needs `VERSION` bumped in `sw.js`**, or
-installed copies keep the old one. A new or renamed module also goes into
-`PRECACHE`; `check-cache.mjs` fails until it does. If a release goes wrong
-after it is live, the kill switch is described at the top of `sw.js`.
+A new or renamed module also goes into `PRECACHE` in `sw.js`;
+`check-cache.mjs` fails until it does.
+
+## Releases
+
+Installed copies only change when the version does. The app is versioned
+`major.minor.patch`: `0.x.y` while it is in beta, `1.0.0` when it is not. Last
+number for fixes, middle one for something new.
+
+Before merging to `main` (which is what GitHub Pages serves):
+
+```
+node tools/release.mjs 0.1.1
+node tools/check-cache.mjs --strict
+```
+
+`release.mjs` writes the version into `sw.js` and `app/version.js` (the
+account screen shows it) and records a fingerprint of every file it covers.
+While working, `check-cache.mjs` only warns when files have changed since the
+last release; `--strict` fails. Commits on `scaffold` need no release each.
+
+If a release goes wrong after it is live, the kill switch is described at the
+top of `sw.js`.
 
 `test-answers.mjs` checks that every item in the lesson has a reachable right
 answer. That is the one a learner would otherwise find by being stuck forever.

@@ -176,6 +176,7 @@ export const t = {
   deleteAccount: "Konto löschen",
   notYetBuilt: "kommt noch",
   lessonsLoaded: n => (n === 1 ? "1 Lektion geladen" : `${n} Lektionen geladen`),
+  version: v => `Version ${v}`,
 
   // glossary
   symbols: "Symbole",

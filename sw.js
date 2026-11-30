@@ -3,19 +3,22 @@
 // Infrastructure only. It knows file names, never what is in them, and imports
 // nothing from app/.
 //
-// Releasing a change: bump VERSION. The browser notices the changed bytes,
-// installs the new worker beside the old one, and it waits. The page then
-// offers a quiet line on the home screen; only a tap on it lets the new worker
-// take over (see "message" below). It never takes over by itself, because a
-// running page would be handed a mix of old and new modules.
+// Releasing a change: `node tools/release.mjs <next version>`, which sets
+// VERSION here and in app/version.js and records the fingerprint of the files
+// it covers. The browser notices the changed bytes, installs the new worker
+// beside the old one, and it waits. The home screen marks the account icon,
+// and only the button on the account screen lets the new worker take over
+// (see "message" below). It never takes over by itself, because a running
+// page would be handed a mix of old and new modules.
 //
 // The kill switch, for a deploy that went wrong: set sw-kill.json to
-// {"kill": true}, bump VERSION, push. The new worker sees the flag on install,
+// {"kill": true}, make a release, push. The new worker sees the flag on install,
 // skips the precache and the waiting, deletes this app's caches and
 // unregisters. The next load comes straight from the network, as before there
 // was a worker. Set the flag back to false once a fixed worker is ready.
 
-const VERSION = "2";
+const VERSION = "0.1.0";
+// Fingerprint: 228bd390e361f213
 
 // GitHub Pages serves every repository of an account from one origin, and the
 // Cache API is per origin, not per path. So every cache carries this prefix,
@@ -49,6 +52,7 @@ const PRECACHE = [
   "app/state.js",
   "app/text.js",
   "app/ui.js",
+  "app/version.js",
   "app/views/account.js",
   "app/views/chapters.js",
   "app/views/exercises.js",
