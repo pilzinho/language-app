@@ -68,7 +68,7 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
 }
 
 export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
-  const { right, total, earned, streak, badges, reachedGoal, isBest,
+  const { right, total, earned, streak, badges, reachedGoal, reachedGoalNow, isBest,
           dayPoints, dailyGoal } = round;
 
   const headline = badges.length
@@ -77,7 +77,9 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
       ? { text: t.allRight, mark: icon("star", 26), celebrate: true }
       : isBest
         ? { text: t.bestRound, mark: icon("star", 26), celebrate: true }
-        : reachedGoal
+        // Only the round that crossed the line celebrates it. Every round after
+        // that still says the goal is met, below, but does not cheer again.
+        : reachedGoalNow
           ? { text: t.goalReached, mark: icon("star", 26), celebrate: true }
           : { text: t.roundDone, mark: null, celebrate: false };
 

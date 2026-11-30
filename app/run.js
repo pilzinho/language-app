@@ -120,11 +120,16 @@ export function reinsert(queue, at, index, gap = 3) {
  * Closes a round: the streak, the badge, the line in the day's log.
  * Done once at the end rather than per answer, because a badge announced in
  * the middle of a round would interrupt the only thing the screen is for.
+ *
+ * `earned` is what this round paid. The goal counts as reached *by this
+ * round* only if the day stood below it before the round began: the fifth
+ * round of a day is not a celebration of something done in the first.
  */
-export function finish(state, lessons, today = dayOf()) {
+export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
   // The streak is for days of real work, not for opening the app: it is read
   // from the days on which the goal was reached.
   const reached = state.day.points >= DAILY_GOAL;
+  const reachedNow = reached && state.day.points - earned < DAILY_GOAL;
   const earnedBadges = [];
 
   for (const lesson of lessons) {
@@ -136,5 +141,5 @@ export function finish(state, lessons, today = dayOf()) {
     }
   }
 
-  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached };
+  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached, reachedNow };
 }

@@ -6,7 +6,7 @@ import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
 import { empty, clean, startDay, scoreAnswer, logDay, VERSION } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound } from "../app/progress.js";
-import { reinsert } from "../app/run.js";
+import { reinsert, finish } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
 
 let failed = 0, ran = 0;
@@ -122,6 +122,22 @@ is(longestStreak(st.log), 3, "and the longest run is still known");
   for (let i = 0; i < 14; i += 1) scoreAnswer(short, `s${i}`, true, TODAY);
   is(currentStreak(short.log, TODAY), 0, "practising without reaching the goal is not a streak");
   is(longestStreak(short.log), 0, "not on the history screen either");
+}
+
+// --- the round end celebrates the goal once ----------------------------------
+{
+  let g = empty();
+  const lessonless = [];
+  for (let i = 0; i < 10; i += 1) scoreAnswer(g, `r1-${i}`, true, TODAY);
+  let end = finish(g, lessonless, TODAY, { earned: 100 });
+  ok(!end.reached && !end.reachedNow, "a hundred points: not there yet");
+  for (let i = 0; i < 10; i += 1) scoreAnswer(g, `r2-${i}`, true, TODAY);
+  end = finish(g, lessonless, TODAY, { earned: 100 });
+  ok(end.reached && end.reachedNow, "the round that crosses the line reaches the goal");
+  is(end.streak, 1, "and starts the streak");
+  for (let i = 0; i < 10; i += 1) scoreAnswer(g, `r3-${i}`, false, TODAY);
+  end = finish(g, lessonless, TODAY, { earned: 0 });
+  ok(end.reached && !end.reachedNow, "a later round, nought out of ten, does not reach it again");
 }
 
 // --- the daily log ----------------------------------------------------------

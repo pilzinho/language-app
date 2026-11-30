@@ -377,7 +377,7 @@ function runView() {
           isBest = (state.best[single.id] ?? null) !== null;
           state.best[single.id] = share;
         }
-        run.done = finish(state, lessons);
+        run.done = finish(state, lessons, undefined, { earned: run.earned });
       });
 
       app.lastRound = {
@@ -386,7 +386,8 @@ function runView() {
         // than a yes or no: "noch 30 Punkte" says what to do, "nicht erreicht"
         // only says you failed.
         dayPoints: app.state.day.points, dailyGoal: DAILY_GOAL,
-        streak: run.done.streak, badges: run.done.badges, reachedGoal: run.done.reached,
+        streak: run.done.streak, badges: run.done.badges,
+        reachedGoal: run.done.reached, reachedGoalNow: run.done.reachedNow,
         again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single
       };
       app.run = null;
