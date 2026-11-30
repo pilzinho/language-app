@@ -440,14 +440,33 @@ function connect() {
   });
 }
 
+/**
+ * A new version is waiting. The current screen is redrawn so the dot on the
+ * home screen, or the card on the account screen, appears at once — except
+ * during a round, and while the learner is typing (a redraw would take the
+ * caret out of the field). Those pick it up the next time they are drawn.
+ */
+function showUpdate() {
+  if (!app.lessons.length || inRound()) return;
+  const typing = document.activeElement?.matches?.("input, textarea") &&
+                 root.contains(document.activeElement);
+  if (!typing) render();
+}
+
+/** A round's own screen, or a chapter opened from a question still waiting. */
+function inRound() {
+  const { name, rest } = route();
+  if (name === "round") return true;
+  if (name !== "lesson") return false;
+  if (rest[1] === "run") return true;
+  return rest[1] === "chapter" && !!app.run && app.run.at < app.run.items.length;
+}
+
 function boot() {
   applyAccent();
   // Before the lessons, not after: if a bad deploy breaks loading them, the
   // worker still has to be able to find the fixed version (or the kill file).
-  // A waiting update redraws only the home screen, where it is a dot on the
-  // account icon and moves nothing. Every other screen, a round above all,
-  // picks it up the next time it is drawn.
-  pwa.start({ onReady: () => { if (route().name === "" && app.lessons.length) render(); } });
+  pwa.start({ onReady: showUpdate });
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
     .then(lessons => { app.lessons = lessons; render(); connect(); })
