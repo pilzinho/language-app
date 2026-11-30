@@ -104,6 +104,7 @@ export const t = {
   streakNone: "Noch keine Serie",
   streakStarts: "Das Tagesziel startet sie.",
   again: "Noch einmal",
+  keepRepeating: n => `Weiter: noch ${n}`,
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",
 

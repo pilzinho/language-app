@@ -110,11 +110,19 @@ function render() {
     const last = app.lastRound;
     if (!last) { location.hash = "#/"; return; }
     const next = last.lesson ? nextExerciseAfter(last.lesson, last.exercise) : null;
+    // A repeat round serves twenty at a time. That is a helping, not a limit
+    // on the day: if more are waiting, going on is the obvious next step and
+    // the screen offers it rather than sending the learner back to count.
+    const dueLeft = dayRound(app.state, app.lessons).due;
+    const cameFromDaily = last.again === "#/round";
+
     root.append(roundDone({
       round: last,
-      again: last.again,
-      onwards: next ? `#/lesson/${last.lesson.id}/run/${next.id}` : "#/",
-      onwardsLabel: next ? t.nextExercise : t.backToLessons
+      again: cameFromDaily && dueLeft > 0 ? "#/" : last.again,
+      againLabel: cameFromDaily && dueLeft > 0 ? t.backToLessons : t.again,
+      onwards: dueLeft > 0 ? "#/round" : next ? `#/lesson/${last.lesson.id}/run/${next.id}` : "#/",
+      onwardsLabel: dueLeft > 0 ? t.keepRepeating(dueLeft)
+        : next ? t.nextExercise : t.backToLessons
     }));
     return;
   }

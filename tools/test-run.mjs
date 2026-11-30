@@ -5,6 +5,7 @@
 
 import { shuffleCards } from "../app/run.js";
 import { same } from "../app/answers.js";
+import { drawRound, answer, isDue, addDays } from "../app/scheduler.js";
 import lesson from "../lessons/3083.js";
 
 let ran = 0, failed = 0;
@@ -40,6 +41,66 @@ for (const exercise of builds) {
     ok(everMoved, `${item.key}: the cards actually move`);
   }
 }
+
+// --- two months of practice -------------------------------------------------
+//
+// Three things used to go wrong over weeks rather than in a single round, and
+// none of them shows up in a unit test of one call: new questions dried up as
+// soon as an exercise had a round's worth of them due, a day's practice came
+// back as a block on the same day each time, and the backlog grew faster than
+// it could be worked off. This plays a learner through sixty days.
+
+function simulate({ days = 60, perDay = 2, rightShare = 0.85, seed = 7 }) {
+  const rand = seeded(seed);
+  const records = {};
+  let day = "2026-01-01";
+  const log = [];
+
+  for (let d = 0; d < days; d += 1) {
+    let newToday = 0, dueToday = 0, answered = 0;
+
+    for (const item of lesson.exercises.flatMap(e => e.items)) {
+      if (isDue(records[item.key], day)) dueToday += 1;
+    }
+
+    for (let r = 0; r < perDay; r += 1) {
+      for (const exercise of lesson.exercises) {
+        const round = drawRound({
+          items: exercise.items, pick: exercise.pick, records, today: day
+        });
+        for (const item of round) {
+          if (!records[item.key]) newToday += 1;
+          records[item.key] = answer(records[item.key], rand() < rightShare, day, rand);
+          answered += 1;
+        }
+      }
+    }
+    log.push({ day, dueToday, newToday, answered });
+    day = addDays(day, 1);
+  }
+  return { log, records };
+}
+
+const sim = simulate({});
+const unseenAtEnd = lesson.exercises.flatMap(e => e.items)
+  .filter(it => !sim.records[it.key]).length;
+
+// Every practising day must still hand out something unseen while unseen
+// questions remain. This is the one that was silently broken.
+const totalItems = lesson.exercises.reduce((n, e) => n + e.items.length, 0);
+const dryDays = sim.log.filter((d, i) => {
+  const seenSoFar = sim.log.slice(0, i).reduce((n, x) => n + x.newToday, 0);
+  return seenSoFar < totalItems && d.newToday === 0;
+}).length;
+ok(dryDays === 0, `no practising day runs out of new material (${dryDays} did)`);
+ok(unseenAtEnd === 0, `the whole lesson is reached within sixty days (${unseenAtEnd} left over)`);
+
+// The load must not arrive in blocks. Without spreading, the day after a big
+// day carries nearly all of it; with it, neighbouring days are much closer.
+const steady = sim.log.slice(20);
+const peak = Math.max(...steady.map(d => d.dueToday));
+const mean = steady.reduce((n, d) => n + d.dueToday, 0) / steady.length;
+ok(peak < mean * 2.2, `the due pile stays level (peak ${peak}, mean ${mean.toFixed(1)})`);
 
 // The stored order is the thing that made this necessary: say so out loud, so
 // that a lesson written in solution order is a known state and not a surprise.

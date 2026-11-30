@@ -65,7 +65,7 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
          streak.days > 0 ? null : t.streakStarts));
 }
 
-export function roundDone({ round, again, onwards, onwardsLabel }) {
+export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
   const { right, total, earned, streak, badges, reachedGoal, isBest,
           dayPoints, dailyGoal } = round;
 
@@ -94,6 +94,6 @@ export function roundDone({ round, again, onwards, onwardsLabel }) {
       dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
 
     el("div", { class: "done-foot" },
-      el("a", { class: "button button--wide done-again", href: again }, t.again),
+      el("a", { class: "button button--wide done-again", href: again }, againLabel ?? t.again),
       el("a", { class: "button button--wide button--primary done-on", href: onwards }, onwardsLabel)));
 }

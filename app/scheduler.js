@@ -20,6 +20,9 @@ export const DAILY_MAX = 600;
 /** Reaching this counts the day as practised. */
 export const DAILY_GOAL = 150;
 
+/** Seats a round holds open for questions never seen, while any remain. */
+export const NEW_PER_ROUND = 3;
+
 /** "2026-11-29" for a Date, in local time: the learner's day, not UTC's. */
 export function dayOf(date = new Date()) {
   const pad = n => String(n).padStart(2, "0");
@@ -45,7 +48,18 @@ export const blank = () => ({ level: 0, seen: 0, wrong: 0, dueAt: null, lastAt: 
  * Rising takes one correct answer at a time; a mistake drops straight to 1,
  * because a wrong answer says the interval was too long, not slightly too long.
  */
-export function answer(record, correct, today) {
+/**
+ * How far a due date may wander from its interval, in days.
+ *
+ * Without this, everything practised on one day travels through the schedule
+ * as a block and comes back on the same days for weeks: an hour of practice on
+ * Sunday is an hour of repetition next Sunday. Spreading the longer intervals
+ * by about a sixth breaks the block up without changing what the intervals
+ * mean. Short ones are left alone — there is nowhere for one day to move to.
+ */
+export const spreadOf = days => (days < 4 ? 0 : Math.max(1, Math.round(days * 0.15)));
+
+export function answer(record, correct, today, rand = Math.random) {
   const r = { ...blank(), ...record };
   const next = { ...r, seen: r.seen + 1, lastAt: today };
   if (correct) {
@@ -54,7 +68,11 @@ export function answer(record, correct, today) {
     next.level = 1;
     next.wrong = r.wrong + 1;
   }
-  next.dueAt = addDays(today, INTERVALS[next.level]);
+  const days = INTERVALS[next.level];
+  const spread = spreadOf(days);
+  const shift = spread === 0 ? 0 : Math.round((rand() * 2 - 1) * spread);
+  // Never today: a question answered today is not due again today.
+  next.dueAt = addDays(today, Math.max(1, days + shift));
   return next;
 }
 
@@ -75,7 +93,8 @@ export const isSettled = record => !!record && record.level >= SETTLED;
  * `seen` is a lookup from item key to record; `allowNew` is false while the
  * chapters an exercise rests on are still unread.
  */
-export function drawRound({ items, pick, records, today, allowNew = true }) {
+export function drawRound({ items, pick, records, today, allowNew = true,
+                            keepForNew = NEW_PER_ROUND }) {
   const recordOf = key => records[key];
   const due = [], fresh = [], rest = [];
 
@@ -85,15 +104,30 @@ export function drawRound({ items, pick, records, today, allowNew = true }) {
     if (isDue(r, today)) due.push(item); else rest.push(item);
   }
 
-  due.sort((a, b) => {
+  const byMistakesThen = field => (a, b) => {
     const ra = recordOf(a.key), rb = recordOf(b.key);
     if (rb.wrong !== ra.wrong) return rb.wrong - ra.wrong;
-    return (ra.dueAt ?? "") < (rb.dueAt ?? "") ? -1 : 1;
-  });
-  rest.sort((a, b) => (recordOf(a.key).lastAt ?? "") < (recordOf(b.key).lastAt ?? "") ? -1 : 1);
+    return (ra[field] ?? "") < (rb[field] ?? "") ? -1 : 1;
+  };
+  due.sort(byMistakesThen("dueAt"));
+  // The filler used to go by age alone, so a question that keeps going wrong
+  // was treated like one that sits, as soon as it was not yet due.
+  rest.sort(byMistakesThen("lastAt"));
 
-  const round = due.slice(0, pick);
+  // Repetition comes first, but not at the price of never seeing anything new.
+  // Once an exercise had as many questions due as a round is long, no unseen
+  // question could get in again — and the backlog does not expire, so that was
+  // permanent. A few seats are held open while unseen questions remain.
+  // Never more than a third of a round: repetition still has the say, and a
+  // short round does not turn into a lesson of nothing but new material.
+  const held = allowNew
+    ? Math.min(keepForNew, fresh.length, Math.floor(pick / 3))
+    : 0;
+  const firstHelping = Math.min(due.length, Math.max(0, pick - held));
+
+  const round = due.slice(0, firstHelping);
   if (allowNew) for (const item of fresh) { if (round.length >= pick) break; round.push(item); }
+  for (const item of due.slice(firstHelping)) { if (round.length >= pick) break; round.push(item); }
   for (const item of rest) { if (round.length >= pick) break; round.push(item); }
   return round;
 }
