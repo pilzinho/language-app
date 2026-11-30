@@ -21,6 +21,7 @@ let app = null;
 let auth = null;
 let db = null;
 let pending = null;      // the debounce handle
+let pulled = false;      // whether this session has read what is up there
 let listeners = new Set();
 
 export const state = {
@@ -106,6 +107,7 @@ export async function start({ readLocal, writeLocal, onUser }) {
   }
 
   loaded.auth.onAuthStateChanged(auth, async user => {
+    pulled = false;
     if (!user) {
       state.user = null;
       state.status = "offline";
@@ -118,6 +120,9 @@ export async function start({ readLocal, writeLocal, onUser }) {
     announce();
 
     const merged = await pullAndMerge(readLocal());
+    // Only a copy that has seen what is up there may replace it. After a
+    // failed read the local copy is all there is, and writing it would
+    // overwrite another device's progress with this one's.
     if (merged) {
       writeLocal(merged);
       await pushNow(merged);
@@ -140,18 +145,23 @@ async function pullAndMerge(local) {
     const snap = await sdk.store.getDoc(docRef());
     const remote = snap.exists() ? snap.data()?.state ?? null : null;
     const merged = mergeStates(local, remote);
+    pulled = true;
     state.status = "ready";
     state.error = null;
     return merged;
   } catch (error) {
     fail(error, "pull");
-    // Signing in must never cost anyone their local progress.
-    return local;
+    // Signing in must never cost anyone their local progress — and it must
+    // not cost the other device its progress either, so nothing is merged
+    // and nothing is written. The local copy simply stays as it is.
+    return null;
   }
 }
 
 async function pushNow(value) {
-  if (!state.user || !db) return false;
+  // A write replaces the whole document. Until the remote copy has been read
+  // and merged in, this device does not know what it would be replacing.
+  if (!state.user || !db || !pulled) return false;
   try {
     await sdk.store.setDoc(docRef(), {
       state: value,
@@ -180,7 +190,7 @@ async function pushNow(value) {
  * questions is one write, not ten.
  */
 export function push(value) {
-  if (!state.user || !db) return;
+  if (!state.user || !db || !pulled) return;
   clearTimeout(pending);
   pending = setTimeout(() => pushNow(value), SETTLE_MS);
 }
