@@ -1,7 +1,6 @@
 // Spaced repetition. Pure functions: no DOM, no storage, no clock of its own —
 // the day is always passed in, so tests can move time around freely.
 
-/** Days to wait after reaching each level. Level 0 and 1 come back the same day. */
 // Days until a question comes round again, by level. Level 1 is one day, not
 // zero: a question answered today is never due again today. What a learner
 // just got wrong comes back inside the same round instead (see run.js), which
@@ -44,11 +43,6 @@ export function daysBetween(from, to) {
 export const blank = () => ({ level: 0, seen: 0, wrong: 0, dueAt: null, lastAt: null });
 
 /**
- * Answering a question. Returns a new record; the old one is left alone.
- * Rising takes one correct answer at a time; a mistake drops straight to 1,
- * because a wrong answer says the interval was too long, not slightly too long.
- */
-/**
  * How far a due date may wander from its interval, in days.
  *
  * Without this, everything practised on one day travels through the schedule
@@ -59,6 +53,11 @@ export const blank = () => ({ level: 0, seen: 0, wrong: 0, dueAt: null, lastAt: 
  */
 export const spreadOf = days => (days < 4 ? 0 : Math.max(1, Math.round(days * 0.15)));
 
+/**
+ * Answering a question. Returns a new record; the old one is left alone.
+ * Rising takes one correct answer at a time; a mistake drops straight to 1,
+ * because a wrong answer says the interval was too long, not slightly too long.
+ */
 export function answer(record, correct, today, rand = Math.random) {
   const r = { ...blank(), ...record };
   const next = { ...r, seen: r.seen + 1, lastAt: today };

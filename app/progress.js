@@ -46,9 +46,10 @@ export function exerciseStatus(state, lesson, exercise, today = dayOf()) {
 }
 
 /**
- * One lesson. The percentage is the mean of the exercises' shares over *all*
- * exercises, not only the ones begun — otherwise it would fall as soon as a new
- * exercise is touched. It is reachable, and it never goes backwards by itself.
+ * One lesson. The percentage counts settled questions over *all* questions of
+ * the lesson, not only the ones begun — otherwise it would fall as soon as a
+ * new exercise is touched. It is reachable, and it never goes backwards by
+ * itself.
  */
 export function lessonStatus(state, lesson, today = dayOf()) {
   const exercises = lesson.exercises.map(e => exerciseStatus(state, lesson, e, today));

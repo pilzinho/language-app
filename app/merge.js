@@ -25,7 +25,8 @@ function mergeQuestion(mine, theirs) {
     return (mine.lastAt ?? "") > (theirs.lastAt ?? "") ? mine : theirs;
   }
   // Answered on the same day on both: the one with more answers behind it.
-  // Mistakes are added up, because a mistake made is a mistake made.
+  // Mistakes are a running total like `seen`, so the larger count is kept —
+  // never the sum, which would count the shared history twice.
   const winner = mine.seen >= theirs.seen ? mine : theirs;
   return { ...winner, wrong: Math.max(mine.wrong, theirs.wrong) };
 }
