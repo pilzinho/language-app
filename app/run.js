@@ -6,11 +6,38 @@
 import { drawRound, answer as reschedule, blank, dayOf, isDue, DAILY_GOAL } from "./scheduler.js";
 import { scoreAnswer, logDay, touchStreak } from "./state.js";
 import { badgeFor, hasRead } from "./progress.js";
-import { check } from "./answers.js";
+import { check, same } from "./answers.js";
+
+/**
+ * Build cards come out of the lesson file in the order of the solution, so a
+ * learner could answer by tapping left to right without reading. They are
+ * shuffled once, here, and carried on the entry: the view must never shuffle,
+ * or the cards would jump on every tap.
+ *
+ * A shuffle that happens to land on an accepted sentence is thrown away. With
+ * two or three cards there are few arrangements, so the attempts are capped
+ * and the last one is taken rather than looping.
+ */
+export function shuffleCards(item, rand = Math.random) {
+  const cards = [...item.cards];
+  if (cards.length < 2) return cards;
+  const solves = order => (item.accepted ?? []).some(a => same(a, order.join(" ")));
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    for (let i = cards.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    if (!solves(cards)) break;
+  }
+  return cards;
+}
 
 /** Every item of an exercise, carrying what is needed to ask and judge it. */
-const entries = (lesson, exercise, items) =>
-  items.map(item => ({ lesson, exercise, item }));
+const entries = (lesson, exercise, items, rand = Math.random) =>
+  items.map(item => (exercise.type === "build"
+    ? { lesson, exercise, item, cards: shuffleCards(item, rand) }
+    : { lesson, exercise, item }));
 
 const available = (state, lesson, exercise) =>
   (exercise.needs ?? []).every(id => hasRead(state, lesson.id, id));

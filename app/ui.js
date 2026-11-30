@@ -68,7 +68,9 @@ const PATHS = {
 
 // Drawn as a shape rather than a line: a hollow star does not read as a reward.
 const FILLED = {
-  star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z"
+  star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z",
+  // The day's goal while it is still ahead: a ring to aim at, not a verdict.
+  target: "M10 3.2a6.8 6.8 0 100 13.6 6.8 6.8 0 000-13.6zM10 7.4a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z"
 };
 
 export function icon(name, size = 18) {
@@ -116,7 +118,14 @@ export function medal(kind, size = 20) {
 }
 
 /** A thin bar. Used where a ring would be too loud. */
-export function bar(share) {
+/**
+ * Two layers over one track: pale for what has been met, solid for what has
+ * settled. A single-layer bar stood at nothing for a week however much was
+ * practised, because settling takes four correct answers on four days.
+ */
+export function bar(settled, met = settled) {
+  const pc = n => `${Math.round(Math.min(1, Math.max(0, n)) * 100)}%`;
   return el("div", { class: "bar" },
-    el("div", { class: "bar-fill", style: { width: `${Math.round(Math.min(1, share) * 100)}%` } }));
+    el("div", { class: "bar-met", style: { width: pc(met) } }),
+    el("div", { class: "bar-fill", style: { width: pc(settled) } }));
 }

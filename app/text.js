@@ -16,8 +16,8 @@ export const t = {
   // the day's round
   repeat: "Wiederholen",
   repeatFrom: n => (n === 1 ? "aus 1 Lektion" : `aus ${n} Lektionen`),
-  nothingDue: "Heute nichts zu wiederholen",
-  nothingDueHint: "Schön. Du kannst trotzdem üben.",
+  nothingDue: "Nichts zu wiederholen",
+  begunOf: (seen, total) => `${seen} von ${total} begonnen`,
   readNew: "Neu",
   readOn: "Weiterlesen",
   lookUp: "Nachlesen",
@@ -74,7 +74,7 @@ export const t = {
   // the run
   answeredOf: (done, total) => `${done} von ${total} Fragen beantwortet`,
   yourAnswer: "Deine Antwort",
-  tapWords: "Tippe die Wörter an",
+  tapWords: "Tippe die Wörter an. Noch einmal tippen legt zurück.",
   right: "Richtig",
   wrong: "Noch nicht",
   checkAnswer: "Prüfen",
@@ -100,6 +100,13 @@ export const t = {
   notYet: "noch nicht",
   dailyGoal: "Tagesziel",
   streak: "Serie",
+  // The end of a round reads as two sentences, not as two labelled boxes.
+  goalDone: "Tagesziel erreicht",
+  goalLeft: n => `Noch ${n} Punkte bis zum Tagesziel`,
+  pointsToday: n => `${n} Punkte heute`,
+  streakLine: n => (n === 1 ? "Erster Tag deiner Serie" : `${n} Tage in Folge`),
+  streakNone: "Noch keine Serie",
+  streakStarts: "Das Tagesziel startet sie.",
   again: "Noch einmal",
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",

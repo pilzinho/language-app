@@ -4,7 +4,7 @@
 import { el, clear, icon } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, rememberDue, markRead } from "./state.js";
-import { dayOf } from "./scheduler.js";
+import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
@@ -356,6 +356,10 @@ function runView() {
 
       app.lastRound = {
         right, total, earned: run.earned, isBest,
+        // The day's own figures, so the goal can be shown as a distance rather
+        // than a yes or no: "noch 30 Punkte" says what to do, "nicht erreicht"
+        // only says you failed.
+        dayPoints: app.state.day.points, dailyGoal: DAILY_GOAL,
         streak: run.done.streak, badges: run.done.badges, reachedGoal: run.done.reached,
         again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single
       };

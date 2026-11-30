@@ -73,12 +73,10 @@ function dailyRound(round, state) {
   } else if (Object.keys(state.questions).length > 0) {
     // Before the first answer there is nothing to repeat and never was. A card
     // saying so would be the first thing a new learner reads.
-    cards.push(el("div", { class: "card daily daily--quiet" },
-      el("span", { class: "daily-mark" }, icon("repeat", 28)),
-      el("span", { class: "daily-inner" },
-        el("span", { class: "daily-body" },
-          el("h2", {}, t.nothingDue),
-          el("p", {}, t.nothingDueHint)))));
+    // Not a card. A card invites a tap, and there is nothing here to tap:
+    // this is a state of affairs, so it is written as one.
+    cards.push(el("p", { class: "daily-quiet" },
+      icon("repeat", 18), el("span", {}, t.nothingDue)));
   }
 
   if (round.next) cards.push(nextCard(round.next, !repeatIsNext));
@@ -101,7 +99,8 @@ function nextCard(next, accent) {
                     practise: t.practise, reread: t.lookUp }[kind];
   const under = { read: displayTitle(lesson),
                   practise: next.exercise?.shortTitle || next.exercise?.title,
-                  reread: t.allReadHint }[kind];
+                  // Naming the lesson, not repeating the heading back at it.
+                  reread: displayTitle(lesson) }[kind];
   const label = { read: t.chapterOf(index, total),
                   practise: t.secureOf(index, total), reread: t.basics }[kind];
 
@@ -117,10 +116,8 @@ function nextCard(next, accent) {
 function lessonCard(lesson, status) {
   const line = status.started
     ? el("p", { class: "muted" },
-        t.secure(status.percent), " · ",
-        status.due > 0
-          ? el("b", { class: "accent" }, t.dueCount(status.due))
-          : t.nothingToRepeat)
+        t.begunOf(status.seenItems, status.totalItems), " · ", t.secure(status.percent),
+        status.due > 0 ? [" · ", el("b", { class: "accent" }, t.dueCount(status.due))] : null)
     : el("p", { class: "muted" }, t.notStarted(status.totalChapters, status.totalExercises));
 
   return el("a", { class: "card lesson", href: `#/lesson/${lesson.id}` },
@@ -128,5 +125,7 @@ function lessonCard(lesson, status) {
       el("h3", {}, displayTitle(lesson)),
       status.badge ? medal(status.badge, 18) : null),
     line,
-    status.started ? bar(status.percent / 100) : null);
+    status.started
+      ? bar(status.settledItems / status.totalItems, status.seenItems / status.totalItems)
+      : null);
 }

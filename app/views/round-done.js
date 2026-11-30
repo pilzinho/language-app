@@ -41,14 +41,33 @@ function scoreRing(right, total, celebrate) {
         el("span", { class: "score-total" }, `/${total}`))));
 }
 
-function tile(value, label) {
-  return el("div", { class: "tile" },
-    el("p", { class: "tile-value" }, value),
-    el("p", { class: "tile-label" }, label));
+/**
+ * One fact about the day, written as a sentence. These were two tiles once,
+ * value above label, which read as "erreicht Tagesziel" and looked like a pair
+ * of buttons that could not be pressed. A fact is a line, not a control.
+ */
+function fact(mark, text, note) {
+  return el("div", { class: "fact" },
+    el("span", { class: "fact-mark" }, mark),
+    el("span", { class: "fact-body" },
+      el("p", { class: "fact-text" }, text),
+      note ? el("p", { class: "fact-note" }, note) : null));
+}
+
+function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
+  const left = Math.max(0, (dailyGoal ?? 0) - (dayPoints ?? 0));
+  return el("div", { class: "facts" },
+    fact(icon(reachedGoal ? "check" : "target", 18),
+         reachedGoal ? t.goalDone : t.goalLeft(left),
+         reachedGoal ? t.pointsToday(dayPoints) : null),
+    fact(icon("flame", 18),
+         streak.days > 0 ? t.streakLine(streak.days) : t.streakNone,
+         streak.days > 0 ? null : t.streakStarts));
 }
 
 export function roundDone({ round, again, onwards, onwardsLabel }) {
-  const { right, total, earned, streak, badges, reachedGoal, isBest } = round;
+  const { right, total, earned, streak, badges, reachedGoal, isBest,
+          dayPoints, dailyGoal } = round;
 
   const headline = badges.length
     ? { text: t.newBadge, mark: medal(badges[0].badge, 26), celebrate: true }
@@ -72,9 +91,7 @@ export function roundDone({ round, again, onwards, onwardsLabel }) {
 
       el("p", { class: "done-points" }, `+${earned}`),
 
-      el("div", { class: "tiles" },
-        tile(reachedGoal ? t.reached : t.notYet, t.dailyGoal),
-        tile(t.streakDays(streak.days), t.streak))),
+      dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
 
     el("div", { class: "done-foot" },
       el("a", { class: "button button--wide done-again", href: again }, t.again),

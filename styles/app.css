@@ -105,8 +105,27 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card--accent .ring-fill  { stroke: var(--on-accent); }
 .card--accent .ring-text  { fill: var(--on-accent); }
 
-.bar { height: 4px; margin-top: 10px; border-radius: var(--r-round); background: var(--surface-2); }
-.bar-fill { height: 4px; border-radius: var(--r-round); background: var(--accent); }
+/* Both layers sit on the track, the solid one over the pale one. */
+.bar {
+  position: relative; height: 4px; margin-top: 10px;
+  border-radius: var(--r-round); background: var(--surface-2);
+}
+.bar-met, .bar-fill {
+  position: absolute; left: 0; top: 0;
+  height: 4px; border-radius: var(--r-round);
+}
+/* The accent itself, held back: a translucent token would disappear against
+   the track, and this keeps the two layers obviously the same colour. */
+.bar-met { background: var(--accent); opacity: 0.34; }
+.bar-fill { background: var(--accent); }
+
+/* A day with nothing due says so in a line, not in a card that cannot be
+   tapped. The size matches the lesson headings, the colour does not. */
+.daily-quiet {
+  display: flex; align-items: center; gap: 9px;
+  padding: 2px 4px 4px;
+  color: var(--muted); font-size: 17px;
+}
 
 .medal--gold   { color: var(--gold); }
 .medal--silver { color: var(--silver); }
@@ -338,11 +357,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    very thing the chapter is trying to show. */
 .sheet-body em, .chapter-body em { font-style: italic; }
 
-.sheet-body h3.grp, .chapter-body h3.grp
+.sheet-body h3.grp, .chapter-body h3.grp {
   margin-top: var(--gap-5);
   font-family: var(--font-display); font-weight: 700; font-size: 17px;
 }
-.sheet-body .prep, .chapter-body .prep, .sheet-body .gtitle, .chapter-body .gtitle
+.sheet-body .prep, .chapter-body .prep, .sheet-body .gtitle, .chapter-body .gtitle {
   display: inline-flex; align-items: center;
   padding: 3px 11px; border-radius: var(--r-round);
   background: var(--accent-soft); color: var(--accent);
@@ -352,7 +371,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sheet-body .gnote, .chapter-body .gnote { color: var(--muted); font-size: 13.5px; }
 
 /* The rule of the chapter: the one box a learner should remember. */
-.sheet-body .rule, .chapter-body .rule
+.sheet-body .rule, .chapter-body .rule {
   margin-top: var(--gap-4);
   background: var(--accent-faint);
   border-radius: 18px; padding: var(--gap-4);
@@ -364,7 +383,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--accent); font-size: 15px; font-weight: 700;
 }
 .sheet-body .tip, .chapter-body .tip, .sheet-body p.hint, .chapter-body p.hint,
-.sheet-body div.hint, .chapter-body div.hint
+.sheet-body div.hint, .chapter-body div.hint {
   margin-top: var(--gap-4);
   background: var(--surface-2); border-radius: 18px; padding: var(--gap-4);
 }
@@ -382,7 +401,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sheet-body ul.bul li, .chapter-body ul.bul li { margin-top: 7px; }
 
 /* Case markers, so a learner can tell Akkusativ from Dativ at a glance. */
-.sheet-body .k, .chapter-body .k
+.sheet-body .k, .chapter-body .k {
   display: inline-block; margin-left: 5px;
   padding: 1px 7px; border-radius: var(--r-round);
   font-size: var(--t-label); font-weight: 700; letter-spacing: 0.04em;
@@ -395,14 +414,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    rows, because a phone has no room for columns. */
 .sheet-body .scroll, .chapter-body .scroll { margin-top: var(--gap-4); overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .sheet-body table.art, .chapter-body table.art { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-.sheet-body table.art th, .chapter-body table.art th, .sheet-body table.art td, .chapter-body table.art td
+.sheet-body table.art th, .chapter-body table.art th, .sheet-body table.art td, .chapter-body table.art td {
   text-align: left; padding: 9px 12px 9px 0; vertical-align: top;
   border-bottom: 1px solid var(--surface-2); white-space: nowrap;
 }
 .sheet-body table.art th, .chapter-body table.art th { color: var(--muted); font-weight: 700; font-size: var(--t-tiny); }
 
 .sheet-body .rows, .chapter-body .rows { margin-top: 12px; }
-.sheet-body .prow, .chapter-body .prow
+.sheet-body .prow, .chapter-body .prow {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 11px 0; border-bottom: 1px solid var(--surface-2);
 }
@@ -413,14 +432,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sheet-body .prow .m, .chapter-body .prow .m { color: var(--muted); font-size: 13px; }
 
 /* Sache next to Person: the comparison the whole lesson turns on. */
-.sheet-body .vrow, .chapter-body .vrow
+.sheet-body .vrow, .chapter-body .vrow {
   display: flex; gap: 12px;
   padding: 11px 0; border-bottom: 1px solid var(--surface-2);
 }
 .sheet-body .vrow > div, .chapter-body .vrow > div { flex: 1 1 0; min-width: 0; }
 .sheet-body .vrow.head, .chapter-body .vrow.head { color: var(--muted); font-size: var(--t-tiny); font-weight: 700; }
 .sheet-body .vrow:last-child, .chapter-body .vrow:last-child { border-bottom: 0; }
-.sheet-body .lab, .chapter-body .lab
+.sheet-body .lab, .chapter-body .lab {
   display: none;
   margin-right: 6px; padding: 1px 7px; border-radius: var(--r-round);
   background: var(--surface-2); color: var(--muted);
@@ -464,30 +483,50 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .step--done { background: var(--accent); }
 .run-count { color: var(--muted); font-size: var(--t-small); font-weight: 700; }
 
-.run-instruction { padding: 22px 6px 0; color: var(--muted); font-size: 15px; }
+.run-head { padding: 22px 6px 0; }
+.run-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 17px; line-height: 1.25;
+}
+.run-instruction { margin-top: 5px; color: var(--muted); font-size: 15px; }
 
+/* Anchored at the top, not centred. Centring meant that anything appearing
+   below the answers pushed the question upwards; now the question sits where
+   it sat, and the verdict simply opens underneath. */
 .run-middle {
   flex-grow: 1;
   display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: var(--gap-6);
-  padding: var(--gap-5) 6px;
+  align-items: center; justify-content: flex-start; gap: var(--gap-6);
+  padding: var(--gap-6) 6px var(--gap-5);
 }
-/* The slot under the answers. It holds the three round buttons before the
-   answer is checked and the verdict afterwards, and reserves enough height
-   for either, so nothing above it moves. */
+/* Under the answers: a slot that holds the verdict once there is one, and
+   below it the three round buttons, which stay put the whole time. The slot
+   keeps its height while it is empty, so checking an answer moves nothing. */
 .run-after {
-  width: 100%; min-height: 140px;
-  display: flex; align-items: flex-start; justify-content: center;
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
 }
-.run-after > * { width: 100%; }
-.run-after .run-tools { width: auto; }
+/* No reserved height: with the screen anchored at the top, the verdict can
+   open to whatever size it needs without moving anything above it. */
+.verdict-slot { width: 100%; }
+.verdict-slot:empty { display: none; }
 
 .ask {
   font-family: var(--font-display); font-weight: 700;
   font-size: 29px; line-height: 1.3; text-align: center;
 }
-/* A long sentence would push the answers off the screen at 29px. */
-@media (max-height: 720px) { .ask { font-size: 24px; } }
+/* A long sentence would push the answers off the screen at 29px. On a short
+   phone the reserved slots shrink with it: they exist to stop the screen
+   moving, and a slot that pushes the Prüfen button out of reach costs more
+   than it saves. The numbers are the same maxima, measured at this size. */
+@media (max-height: 720px) {
+  .ask { font-size: 24px; }
+  .run-middle { gap: var(--gap-5); padding: var(--gap-4) 6px; }
+  .card-word { min-height: 40px; padding: 0 12px; font-size: 15px; }
+  .build { min-height: 236px; gap: var(--gap-4); }
+  .built { min-height: 100px; }
+  .run-head { padding-top: var(--gap-4); }
+}
 
 .gap-slot {
   display: inline-block;
@@ -520,9 +559,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .answer.is-right { background: var(--right-soft); border-color: var(--right); color: var(--right); }
 .answer.is-wrong { background: var(--wrong-soft); border-color: var(--wrong); color: var(--wrong); }
 
-.build { display: flex; flex-direction: column; gap: var(--gap-5); align-items: center; width: 100%; }
+/* The sentence grows while the pool shrinks, so the block as a whole keeps a
+   fixed height: the tallest sentence (three rows) plus the fullest pool (two).
+   Reserving it here rather than on each half leaves the slack at the bottom,
+   where it cannot be seen, instead of inside the dashed box. */
+.build {
+  display: flex; flex-direction: column; gap: var(--gap-5);
+  align-items: center; justify-content: flex-start;
+  width: 100%; min-height: 288px;
+}
+/* Two rows of cards, always. The sentence grows as words are tapped, and a
+   box that grew with it would push the rest of the screen up and down. */
 .built {
-  min-height: 56px; width: 100%;
+  min-height: 116px; width: 100%;
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
   padding: 10px; border-radius: var(--r-medium);
   border: 1.5px dashed var(--surface-2);
@@ -551,7 +600,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .verdict-solution { margin-top: 8px; font-size: 17px; font-weight: 700; }
 .verdict-why { margin-top: 6px; color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
 
-.run-foot { padding-top: var(--gap-4); }
+/* On a tall phone nothing scrolls and this changes nothing. On a short one the
+   question can run past the fold, and the button that ends the question has to
+   stay where the thumb is. */
+.run-foot {
+  position: sticky; bottom: 0;
+  padding-top: var(--gap-4); padding-bottom: 2px;
+  background: var(--ground);
+}
 .run-foot .button--wide { min-height: 58px; border-radius: 18px; font-size: 17px; }
 .button[disabled] { opacity: .45; }
 
@@ -596,7 +652,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-family: var(--font-display); font-weight: 700;
   font-size: 29px; line-height: 1.08; text-align: center;
 }
-.done-head .icon, .done-head .medal { color: var(--accent); }
+/* The medal is deliberately left out: bronze, silver and gold are the whole
+   point of it, and this rule used to paint it in the account's accent. */
+.done-head .icon { color: var(--accent); }
 .done--celebrate .done-head h1 { color: var(--celebrate); }
 .done--celebrate .done-head .icon { color: var(--celebrate); }
 
@@ -616,6 +674,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: 38px; line-height: 1; color: var(--accent);
 }
 .done--celebrate .done-points { color: var(--celebrate); }
+
+/* Two facts about the day, read as sentences. No fill and no rounded box:
+   they are not buttons and must not look like a pair that can be pressed. */
+.facts { width: 100%; display: flex; flex-direction: column; }
+.fact {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 2px;
+  border-top: 1px solid var(--surface-2);
+  text-align: left;
+}
+.fact:last-child { border-bottom: 1px solid var(--surface-2); }
+.fact-mark { flex: none; margin-top: 1px; color: var(--muted); }
+.fact-body { min-width: 0; }
+.fact-text { font-size: 15px; font-weight: 700; }
+.fact-note { margin-top: 3px; color: var(--muted); font-size: 13px; }
 
 .tiles { width: 100%; display: flex; gap: 10px; }
 .tile { flex: 1 1 0; background: var(--surface); border-radius: 18px; padding: 15px 16px; text-align: center; }

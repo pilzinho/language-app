@@ -52,11 +52,19 @@ export function exerciseStatus(state, lesson, exercise, today = dayOf()) {
  */
 export function lessonStatus(state, lesson, today = dayOf()) {
   const exercises = lesson.exercises.map(e => exerciseStatus(state, lesson, e, today));
-  const total = exercises.length || 1;
-  const percent = Math.round(100 * exercises.reduce((n, e) => n + e.share, 0) / total);
+
+  // Two measures of the same lesson, counted over the same questions so that
+  // one can never overtake the other: how many have been met at all, and how
+  // many have settled. A question cannot settle before the eighth day, so the
+  // first number is the only one that moves in the first week — which is why
+  // the bar shows both.
+  const totalItems = lesson.exercises.reduce((n, e) => n + e.items.length, 0) || 1;
+  const seenItems = exercises.reduce((n, e) => n + e.seen, 0);
+  const settledItems = exercises.reduce((n, e) => n + e.settled, 0);
+  const percent = Math.round(100 * settledItems / totalItems);
 
   return {
-    percent,
+    percent, totalItems, seenItems, settledItems,
     secureExercises: exercises.filter(e => e.secure).length,
     totalExercises: lesson.exercises.length,
     due: exercises.reduce((n, e) => n + e.due, 0),

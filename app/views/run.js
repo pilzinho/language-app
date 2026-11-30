@@ -96,7 +96,7 @@ function rightIndex(exercise, item) {
   return optionsOf(exercise, item).findIndex(o => o === solution);
 }
 
-function builder({ item, response, result, onRespond }) {
+function builder({ item, cards, response, result, onRespond }) {
   const picked = response ?? [];
   // The lesson file leaves the sentence unpunctuated and says which mark it
   // takes, so the learner can see whether they are building a question.
@@ -105,7 +105,7 @@ function builder({ item, response, result, onRespond }) {
   const indexOfCard = [];
   // Cards may repeat; match each picked word to one unused card.
   for (const word of picked) {
-    const i = item.cards.findIndex((c, n) => c === word && !used.has(n));
+    const i = cards.findIndex((c, n) => c === word && !used.has(n));
     used.add(i);
     indexOfCard.push(i);
   }
@@ -121,7 +121,7 @@ function builder({ item, response, result, onRespond }) {
   if (result) line.classList.add(result.correct ? "is-right" : "is-wrong");
 
   const pool = el("div", { class: "card-pool" });
-  item.cards.forEach((word, i) => {
+  cards.forEach((word, i) => {
     if (used.has(i)) return;
     pool.append(el("button", { class: "card-word", type: "button",
                                onclick: result ? null : () => onRespond([...picked, word]) },
@@ -134,7 +134,7 @@ function builder({ item, response, result, onRespond }) {
 export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded }) {
   const { items, queue, at, response, result } = run;
   const index = queue[at];
-  const { exercise, item } = items[index];
+  const { exercise, item, cards } = items[index];
   // A missed question is still to come, so this is not the last one yet.
   const comesBack = result && !result.correct && run.attempts.get(index) === 1;
   // The bar has one segment per question, not per answer: a question that
@@ -153,16 +153,19 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       // for getting it wrong, so it is there from the start.
       item.hint ? el("p", { class: "ask-hint" }, item.hint) : null),
     mode === "build"
-      ? builder({ item, response, result, onRespond })
+      ? builder({ item, cards, response, result, onRespond })
       : chips({ exercise, item, response, result, onRespond }));
 
-  // The verdict appears where the three round buttons were, so the question
-  // and the answers keep their place when the answer is checked.
+  // The verdict has a slot of its own that is there whether or not it holds
+  // anything, so checking an answer does not move the question. The three
+  // tools stay below it: they are wanted most right after a mistake, which is
+  // exactly when they used to disappear.
   const after = el("div", { class: "run-after" });
   middle.append(after);
 
+  const verdictSlot = el("div", { class: "verdict-slot" });
   if (result) {
-    after.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
+    verdictSlot.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
       el("p", { class: "verdict-head" },
         icon(result.correct ? "check" : "close", 17),
         result.correct ? t.right : t.wrong),
@@ -171,15 +174,16 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
         : el("p", { class: "verdict-solution" },
             solutionOf(exercise, item) + (mode === "build" ? (item.question ? "?" : ".") : "")),
       item.why ? el("p", { class: "verdict-why" }, item.why) : null));
-  } else {
-    after.append(el("div", { class: "run-tools" },
+  }
+
+  after.append(verdictSlot,
+    el("div", { class: "run-tools" },
       el("button", { class: "tool-round", type: "button", "aria-label": t.basics,
                      onclick: onBook }, icon("book", 19)),
       el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
                      "aria-label": t.remind, onclick: onRemind }, icon("bookmark", 19)),
       el("button", { class: "tool-round", type: "button", "aria-label": t.askAboutThis,
                      onclick: onAsk }, icon("question", 19))));
-  }
 
   const action = result
     ? el("button", { class: "button button--wide button--primary", type: "button", onclick: onNext },
@@ -210,7 +214,11 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       steps(items.length, done),
       el("span", { class: "run-count" }, `${done}/${items.length}`)),
 
-    el("p", { class: "run-instruction" }, exercise.instruction),
+    // Which exercise this is. In a mixed day's round it changes from question
+    // to question, and that is the point: it says what kind of thing is asked.
+    el("div", { class: "run-head" },
+      el("p", { class: "run-title" }, exercise.shortTitle || exercise.title),
+      el("p", { class: "run-instruction" }, exercise.instruction)),
 
     middle,
 

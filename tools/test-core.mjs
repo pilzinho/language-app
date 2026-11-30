@@ -131,7 +131,13 @@ is(lessonStatus(p, lesson, TODAY).nextChapter.id, "g2", "the next chapter is the
 p.questions["u1-0"] = { level: 6, seen: 1, wrong: 0, dueAt: "2027-01-01", lastAt: TODAY };
 is(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).share, 0.1,
    "the round size is the floor under the denominator");
-is(lessonStatus(p, lesson, TODAY).percent, 5, "which keeps the lesson percentage honest");
+// The lesson percentage counts questions, not exercises: one settled question
+// out of forty-five is two percent, whatever the round size is. The round size
+// is still the floor under a single exercise's share, just above.
+is(lessonStatus(p, lesson, TODAY).percent, 2, "the lesson percentage counts questions");
+is(lessonStatus(p, lesson, TODAY).totalItems, 45, "over every question in the lesson");
+is(lessonStatus(p, lesson, TODAY).seenItems, 1, "one question has been met");
+is(lessonStatus(p, lesson, TODAY).settledItems, 1, "and it has settled");
 
 for (let i = 0; i < 10; i += 1)
   p.questions[`u1-${i}`] = { level: 5, seen: 1, wrong: 0, dueAt: "2027-01-01", lastAt: TODAY };

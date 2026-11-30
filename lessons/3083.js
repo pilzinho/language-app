@@ -71,7 +71,7 @@ export default {
       "needs": [
         "g3"
       ],
-      "instruction": "Wähle die richtige Präposition. Alle Verben hier haben Akkusativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
+      "instruction": "Wähle die richtige Präposition. Diese Verben stehen mit Akkusativ.",
       "shortTitle": "Akkusativ-Verben + Präposition",
       "bank": [
         "auf",
@@ -241,7 +241,7 @@ export default {
       "needs": [
         "g4"
       ],
-      "instruction": "Wähle die richtige Präposition. Alle Verben hier haben Dativ. In Klammern steht das Verb. Einige Verben sind neu für dich.",
+      "instruction": "Wähle die richtige Präposition. Diese Verben stehen mit Dativ.",
       "shortTitle": "Dativ-Verben + Präposition",
       "bank": [
         "von",
@@ -407,7 +407,7 @@ export default {
         "g3",
         "g4"
       ],
-      "instruction": "Welchen Kasus hat das Verb mit Präposition? Tippe auf die Antwort.",
+      "instruction": "Welchen Kasus verlangt das Verb mit seiner Präposition?",
       "options": [
         "Akkusativ",
         "Dativ"
@@ -634,7 +634,7 @@ export default {
       "needs": [
         "g1"
       ],
-      "instruction": "Schreib den richtigen Artikel (oder das Wort wie mein, ein, unser). In Klammern steht das Nomen im Nominativ.",
+      "instruction": "Schreib den passenden Artikel. Auch mein, ein oder unser sind möglich.",
       "items": [
         {
           "key": "u4-adfk",
@@ -809,7 +809,7 @@ export default {
       "needs": [
         "g5"
       ],
-      "instruction": "Schreib das passende Fragewort. Bei Sachen: wo(r) + Präposition (ein Wort). Bei Personen: Präposition + wen oder wem (zwei Wörter).",
+      "instruction": "Schreib das passende Fragewort.",
       "shortTitle": "Fragen: Sache oder Person?",
       "items": [
         {
@@ -967,7 +967,7 @@ export default {
       "needs": [
         "g6"
       ],
-      "instruction": "Wähle die richtige Antwort. Achte darauf: Geht es um eine Sache oder um eine Person?",
+      "instruction": "Geht es um eine Sache oder um eine Person? Wähle die richtige Antwort.",
       "shortTitle": "Pronominaladverb oder Pronomen",
       "items": [
         {
@@ -1246,7 +1246,7 @@ export default {
         "g6",
         "g7"
       ],
-      "instruction": "Ersetze den Satzteil durch ein Pronominaladverb (bei Sachen) oder durch Präposition + Pronomen (bei Personen). Den Originalsatz siehst du in Klammern.",
+      "instruction": "Ersetze den Satzteil: Pronominaladverb bei Sachen, Präposition + Pronomen bei Personen.",
       "items": [
         {
           "key": "u7-de12",
@@ -1403,7 +1403,7 @@ export default {
       "needs": [
         "g8"
       ],
-      "instruction": "Tippe die Wörter in der richtigen Reihenfolge an. Tippe ein Wort im Satz noch einmal an, um es zurückzulegen.",
+      "instruction": "Tippe die Wörter in der richtigen Reihenfolge an.",
       "items": [
         {
           "key": "u8-hiyj",
