@@ -46,13 +46,17 @@ export function chapterList({ lesson, state }) {
  * Nothing new is asked of the lesson file — the structure already says which
  * chapters have groups.
  */
+const GROUP_END = "h1, h2, h3, h4, h5, h6, .tip, .rule";
+
 function foldGroups(body, open) {
   for (const head of [...body.querySelectorAll("h3.grp")]) {
-    // A group runs to the next group heading, not merely to the next element:
-    // some groups open with a sentence before their rows.
+    // A group runs to the next heading, not merely to the next element: some
+    // groups open with a sentence before their rows. A tip or a rule box ends
+    // it too — those speak about the chapter, and folded into the last group
+    // they would be hidden whenever the groups start shut.
     const inside = [];
     for (let node = head.nextElementSibling; node; node = node.nextElementSibling) {
-      if (node.matches("h3.grp")) break;
+      if (node.matches(GROUP_END)) break;
       inside.push(node);
     }
     if (inside.length === 0) continue;
