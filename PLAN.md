@@ -449,6 +449,25 @@ Was dazu im Repo liegt, ist durchweg Ausfuhr und keine zweite Quelle:
 
 Original bleiben das Dokument und die Entwurfsfläche. An den Ausfuhren im Repo wird nicht von Hand geändert, sonst gibt es zwei Wahrheiten — `CLAUDE.md` sagt das und verlinkt beide Originale.
 
+## Vokabellisten
+
+Sofia lernt nebenher Vokabeln und möchte ihre Wörter in den Grammatikaufgaben wiederfinden, damit beides in einem Durchgang geübt wird. Das trifft nicht die App zur Laufzeit, sondern das **Schreiben** einer Lektion: Das Skill bekommt die Liste dazu und wählt die Beispielsätze bevorzugt mit ihren Wörtern.
+
+Zwei Dinge müssen dafür gespeichert sein, nicht nur die Liste selbst:
+
+1. **Die Liste**, als eigene Datei neben den Lektionen. Dieselbe Regel wie dort: ein Schlüssel je Wort, und der ändert sich nie.
+2. **Welches Wort schon wo vorkam.** Ohne das greift die nächste Lektion wieder zu denselben zehn Wörtern, und der Rest der Liste wird nie geübt.
+
+Das Zweite lässt sich ableiten statt pflegen: Beim Bauen des Lektionsindex kann der Aufgabentext gegen die Liste geprüft und die Abdeckung mitgeschrieben werden. Dann gibt es keine zweite Wahrheit, die auseinanderlaufen kann.
+
+Offen, bevor das gebaut wird:
+
+- Was eine Zeile der Liste enthält. Nur das Wort, oder Artikel und Übersetzung dazu?
+- Ob Vokabeln auch **eigene** Übungen bekommen oder ausschließlich als Material in den Grammatikaufgaben auftauchen. Sofias Wunsch ist das Zweite; das Erste wäre eine andere Art von Übung und ein eigener Aufgabentyp.
+- Was passiert, wenn ein Wort grammatisch nicht in die Lektion passt. Ein Verb ohne feste Präposition hat in einer Präpositionenlektion keinen Platz, und erzwungene Beispielsätze sind schlechter als gute ohne das Wort.
+
+Die Liste selbst steht noch aus.
+
 ## Schritte
 
 Du richtest einmalig zwei Dienste ein, danach baue ich in sechs Schritten. Jeder Schritt endet mit etwas, das du anfassen kannst — kein Schritt braucht den nächsten, um brauchbar zu sein.
