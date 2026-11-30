@@ -573,15 +573,20 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
 - [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
-- [ ] **Avatare**: Zeichnen, Kennungen festlegen, Auswahl im Konto, Feld in den
-      Einstellungen und in `merge.js`. Dazu die Abzeichen-Grafiken.
+- [ ] **Avatare** — vorerst zurückgestellt. Die zugekauften Bilder sind wieder
+      aus dem Repo geflogen: Magnifics freie Lizenz verlangt eine sichtbare
+      Nennung und verbietet, die Dateien anderen zum Herunterladen anzubieten,
+      wobei SVG ausdrücklich genannt ist. Ein öffentliches Repo ist genau das.
+      Wenn Avatare kommen, dann selbst gezeichnet. Dann auch: Kennungen
+      festlegen (für immer), Auswahl im Konto, Feld in den Einstellungen und in
+      `merge.js`. Dazu die Abzeichen-Grafiken.
 
 Zwei Dinge sind nach dem Einbau offen geblieben:
 
-- **Der Urheberhinweis für die Avatare fehlt in der App.** Die Bilder stammen
-  von Freepik/Magnific und stehen unter einer freien Lizenz, die eine sichtbare
-  Nennung verlangt (`assets/avatars/CREDITS.md`). Solange die nicht in der App
-  steht, darf nichts veröffentlicht werden, was die Avatare zeigt.
+- **Die Avatar-Blobs stecken noch in der unveröffentlichten Historie** zweier
+  Commits. Die Dateien sind aus dem Arbeitsstand entfernt, aber ein Push würde
+  die alten Objekte mitnehmen. Vor dem Veröffentlichen müssen sie aus den
+  Commits zwischen `origin/scaffold` und `HEAD` herausgefiltert werden.
 - **Die Mitteilung über eine neue Fassung erscheint nicht auf dem Kontoschirm**,
   wenn die Fassung ankommt, während man gerade dort ist: Nur die Startseite
   zeichnet dann neu. Nachgeprüft — Punkt und Karte fehlen bis zum nächsten
