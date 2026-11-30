@@ -5,3 +5,8 @@ Thumbs.db
 
 # Downloaded avatar sheets and licence PDFs: the licence forbids redistributing the originals
 /avatars/
+
+# Claude Code: the launch config (a local server under the Pages subpath) is
+# shared; personal settings are not.
+.claude/*
+!.claude/launch.json
