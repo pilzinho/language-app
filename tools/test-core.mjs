@@ -28,23 +28,41 @@ let r = blank();
 r = answer(r, true, TODAY);
 is(r.level, 1, "first correct answer reaches level 1");
 is(r.dueAt, addDays(TODAY, 1), "a first right answer waits until tomorrow, never the same day");
-r = answer(r, true, TODAY);
-is(r.level, 2, "second correct answer reaches level 2");
-is(r.dueAt, addDays(TODAY, INTERVALS[2]), "the second step waits two days");
+const DAY2 = addDays(TODAY, 1);
+r = answer(r, true, DAY2);
+is(r.level, 2, "second correct answer, a day later, reaches level 2");
+is(r.dueAt, addDays(DAY2, INTERVALS[2]), "the second step waits two days");
 
-r = answer(r, false, TODAY);
+r = answer(r, false, DAY2);
 is(r.level, 1, "a mistake drops to level 1, not one step down");
 is(r.wrong, 1, "the mistake is counted");
 ok(hasOpenMistake(r), "a mistake below the settled level stays open");
 
-for (let i = 0; i < 4; i += 1) r = answer(r, true, TODAY);
+for (let i = 1; i <= 4; i += 1) r = answer(r, true, addDays(DAY2, i));
 ok(isSettled(r), `level ${r.level} counts as settled`);
 ok(!hasOpenMistake(r), "once settled the mistake is no longer open");
 is(r.wrong, 1, "the mistake is remembered even so");
 
 let top = blank();
-for (let i = 0; i < 20; i += 1) top = answer(top, true, TODAY);
+for (let i = 0; i < 20; i += 1) top = answer(top, true, addDays(TODAY, i * 40));
 is(top.level, INTERVALS.length - 1, "the level stops at the top");
+
+// --- a second answer on the same day moves nothing up ------------------------
+// Twelve rounds of one exercise in one evening used to carry its questions to
+// level 6, thirty days out. The same day can only hold a question back.
+{
+  let same = answer(blank(), true, TODAY);
+  const first = { ...same };
+  for (let i = 0; i < 11; i += 1) same = answer(same, true, TODAY);
+  is(same.level, first.level, "right again on the same day: the level stays");
+  is(same.dueAt, first.dueAt, "and so does the day it comes back");
+  is(same.seen, 12, "but every answer is counted as seen");
+  const slip = answer(same, false, TODAY);
+  is(slip.level, 1, "a mistake on the same day still counts");
+  is(slip.wrong, 1, "and is counted as one");
+  is(answer(slip, true, TODAY).level, 1, "and right again that day does not undo it");
+  is(answer(first, true, DAY2).level, 2, "the next day moves it up as usual");
+}
 
 // --- due --------------------------------------------------------------------
 ok(!isDue(blank(), TODAY), "an unseen question is not due, it is new");

@@ -57,10 +57,20 @@ export const spreadOf = days => (days < 4 ? 0 : Math.max(1, Math.round(days * 0.
  * Answering a question. Returns a new record; the old one is left alone.
  * Rising takes one correct answer at a time; a mistake drops straight to 1,
  * because a wrong answer says the interval was too long, not slightly too long.
+ *
+ * Only the first answer of a day can move a question up. A second round of
+ * the same exercise on the same day draws questions answered an hour ago, and
+ * getting them right again says the answer is still in short-term memory, not
+ * that it will hold for a week. Counted as steps, twelve rounds in one evening
+ * would carry a question to the top of the schedule. A mistake still counts
+ * whenever it happens: it says something the first answer did not.
  */
 export function answer(record, correct, today, rand = Math.random) {
   const r = { ...blank(), ...record };
   const next = { ...r, seen: r.seen + 1, lastAt: today };
+  if (correct && r.seen > 0 && r.lastAt === today) {
+    return next;
+  }
   if (correct) {
     next.level = Math.min(r.level + 1, TOP_LEVEL);
   } else {

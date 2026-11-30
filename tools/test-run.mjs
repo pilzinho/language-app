@@ -3,7 +3,7 @@
 // tapping left to right answers the question, and a round so full of due
 // questions that nothing new ever gets in.
 
-import { shuffleCards } from "../app/run.js";
+import { shuffleCards, dueRound } from "../app/run.js";
 import { same } from "../app/answers.js";
 import { drawRound, answer, isDue, addDays } from "../app/scheduler.js";
 import lesson from "../lessons/3083.js";
@@ -48,13 +48,15 @@ for (const exercise of builds) {
 // none of them shows up in a unit test of one call: new questions dried up as
 // soon as an exercise had a round's worth of them due, a day's practice came
 // back as a block on the same day each time, and the backlog grew faster than
-// it could be worked off. This plays a learner through sixty days.
+// it could be worked off. This plays a learner through sixty days, with the
+// day's round drawn the way the app draws it and a few days missed.
 
-function simulate({ days = 60, perDay = 2, rightShare = 0.85, seed = 7 }) {
+function simulate({ days = 60, perDay = 2, rightShare = 0.85, seed = 7, missEvery = 6 }) {
   const rand = seeded(seed);
   const records = {};
   let day = "2026-01-01";
   const log = [];
+  let climbs = 0;   // questions that rose more than one level in a single day
 
   for (let d = 0; d < days; d += 1) {
     let newToday = 0, dueToday = 0, answered = 0;
@@ -63,22 +65,43 @@ function simulate({ days = 60, perDay = 2, rightShare = 0.85, seed = 7 }) {
       if (isDue(records[item.key], day)) dueToday += 1;
     }
 
-    for (let r = 0; r < perDay; r += 1) {
-      for (const exercise of lesson.exercises) {
-        const round = drawRound({
-          items: exercise.items, pick: exercise.pick, records, today: day
-        });
-        for (const item of round) {
-          if (!records[item.key]) newToday += 1;
-          records[item.key] = answer(records[item.key], rand() < rightShare, day, rand);
-          answered += 1;
+    // A real learner misses days: every sixth, and now and then another.
+    // What was due keeps waiting, so the days after carry more.
+    const missed = d % missEvery === missEvery - 1 || rand() < 0.08;
+    const levelAtStart = {};
+    const ask = item => {
+      if (!(item.key in levelAtStart)) levelAtStart[item.key] = records[item.key]?.level ?? 0;
+      if (!records[item.key]) newToday += 1;
+      records[item.key] = answer(records[item.key], rand() < rightShare, day, rand);
+      answered += 1;
+    };
+
+    if (!missed) {
+      // The day's round first, as the home screen offers it: everything due,
+      // twenty at a time, until nothing is left.
+      for (let helping = 0; helping < 10; helping += 1) {
+        const round = dueRound({ questions: records }, [lesson], day);
+        if (!round.length) break;
+        for (const { item } of round) ask(item);
+      }
+      // Then every exercise, more than once: the second pass draws questions
+      // already answered today, which is exactly where levels used to climb.
+      for (let r = 0; r < perDay; r += 1) {
+        for (const exercise of lesson.exercises) {
+          const round = drawRound({
+            items: exercise.items, pick: exercise.pick, records, today: day
+          });
+          for (const item of round) ask(item);
         }
       }
     }
-    log.push({ day, dueToday, newToday, answered });
+    for (const [key, start] of Object.entries(levelAtStart)) {
+      if (records[key].level > Math.max(start, 0) + 1) climbs += 1;
+    }
+    log.push({ day, dueToday, newToday, answered, missed });
     day = addDays(day, 1);
   }
-  return { log, records };
+  return { log, records, climbs };
 }
 
 const sim = simulate({});
@@ -90,8 +113,10 @@ const unseenAtEnd = lesson.exercises.flatMap(e => e.items)
 const totalItems = lesson.exercises.reduce((n, e) => n + e.items.length, 0);
 const dryDays = sim.log.filter((d, i) => {
   const seenSoFar = sim.log.slice(0, i).reduce((n, x) => n + x.newToday, 0);
-  return seenSoFar < totalItems && d.newToday === 0;
+  return !d.missed && seenSoFar < totalItems && d.newToday === 0;
 }).length;
+ok(sim.climbs === 0, `no question rises more than one level in a day (${sim.climbs} did)`);
+ok(sim.log.some(d => d.missed), "the simulation includes days without practice");
 ok(dryDays === 0, `no practising day runs out of new material (${dryDays} did)`);
 ok(unseenAtEnd === 0, `the whole lesson is reached within sixty days (${unseenAtEnd} left over)`);
 
