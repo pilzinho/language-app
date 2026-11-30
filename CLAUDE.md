@@ -97,6 +97,39 @@ date, questions answered, how many were right, points, lessons touched and new
 badges, one document per month. The history screen comes much later, but a
 calendar cannot be filled in retrospect.
 
+## The Firebase MCP server
+
+Not needed for most work. Reach for it when a task touches Firestore rules, the
+live data or the auth users — reading the deployed rules before changing them
+is what caught a deploy that would have switched four collections off.
+
+It is configured per tool, so the Claude desktop app having it says nothing
+about Claude Code. For Claude Code:
+
+```
+npm install -g firebase-tools
+firebase login
+claude mcp add --scope local --transport stdio firebase -- cmd /c firebase mcp
+```
+
+Two things cost an evening the first time, both on Windows:
+
+- **`npx` does not work as the command.** It is a `.cmd` shim, and the server is
+  spawned without a shell, so it is never found. Hence `cmd /c`.
+- **`npx -y firebase-tools@latest` corrupts the connection.** The install prints
+  its progress to stdout, which is the channel the protocol speaks over. The
+  server appears to start and then dies right after `initialize`. Installing
+  globally once and calling the installed binary avoids it entirely.
+
+`--scope local` keeps it in `~/.claude.json` for this project. `--scope project`
+would write `.mcp.json`, which is shared through git — that file decides what
+executes on whoever's machine, so it is deliberately not writable by an agent
+working remotely. Add `--dir <path>` after `firebase mcp` to pin the server to
+one Firebase project directory.
+
+Firebase is not reachable from a sandboxed environment — only from this machine
+and its browser. A sync error seen there says nothing about the app.
+
 ## Design
 
 The canvas is the original: https://claude.ai/artifact/N6eNNsYsNiUxCyWjF556cp
