@@ -140,16 +140,25 @@ export function dayRound(state, lessons, today = dayOf()) {
   return { due, dueByLesson, lessons: dueByLesson.length, next };
 }
 
-/** Bronze from 70 per cent of answers right, silver 85, gold 95 — over the lesson. */
+/**
+ * Bronze from 70 per cent of answers right, silver 85, gold 95 — over the
+ * lesson. A badge is for the lesson, so the lesson has to have been practised:
+ * every exercise at least one round's worth of its questions (or all of them,
+ * where it has fewer). Before that, a perfect start on the first exercise
+ * would have been gold for a lesson seven-eighths untouched.
+ */
 export function badgeFor(state, lesson) {
   let seen = 0, wrong = 0;
   for (const exercise of lesson.exercises) {
+    let met = 0;
     for (const item of exercise.items) {
       const r = state.questions[item.key];
       if (!r || r.seen === 0) continue;
+      met += 1;
       seen += r.seen;
       wrong += r.wrong;
     }
+    if (met < Math.min(exercise.pick, exercise.items.length)) return null;
   }
   if (seen < 20) return null;
   const right = (seen - wrong) / seen;

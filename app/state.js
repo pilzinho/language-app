@@ -241,13 +241,17 @@ export function startDay(state, today = dayOf()) {
   return settle(state);
 }
 
+/** Points for a right answer: the first try pays in full, a second try half. */
+export const POINTS_FIRST_TRY = 10;
+export const POINTS_RETRY = 5;
+
 /**
  * Records one answer and the points it earned. A question pays once a day, so
  * repeating the same round does not inflate anything, and the day stops paying
  * at DAILY_MAX. The answer is counted on this device's own line of the day,
  * which is what lets another device's answers on the same day add to it.
  */
-export function scoreAnswer(state, key, correct, today = dayOf()) {
+export function scoreAnswer(state, key, correct, today = dayOf(), { firstTry = true } = {}) {
   startDay(state, today);
   const mine = (dayEntry(state, today).by[state.device] ??= { answered: 0, right: 0, points: 0 });
   mine.answered += 1;
@@ -255,7 +259,7 @@ export function scoreAnswer(state, key, correct, today = dayOf()) {
 
   let earned = 0;
   if (correct && state.scored[key] !== today && state.day.points < DAILY_MAX) {
-    earned = Math.min(10, DAILY_MAX - state.day.points);
+    earned = Math.min(firstTry ? POINTS_FIRST_TRY : POINTS_RETRY, DAILY_MAX - state.day.points);
     state.scored[key] = today;
     mine.points += earned;
   }

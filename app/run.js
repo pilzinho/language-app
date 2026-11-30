@@ -89,7 +89,8 @@ export function dueRound(state, lessons, today = dayOf(), limit = 20) {
  * `schedule` is false for a second attempt within the same round. The schedule
  * should say whether the question was known when it was asked; a repeat two
  * questions later would otherwise push it further out than a question that was
- * right the first time, which is backwards.
+ * right the first time, which is backwards. For the same reason a second
+ * attempt pays half.
  */
 export function record(state, { lesson, exercise, item }, response, today = dayOf(),
                        { schedule = true } = {}) {
@@ -99,7 +100,7 @@ export function record(state, { lesson, exercise, item }, response, today = dayO
     const before = state.questions[item.key] ?? blank();
     state.questions[item.key] = reschedule(before, correct, today);
   }
-  const earned = scoreAnswer(state, item.key, correct, today);
+  const earned = scoreAnswer(state, item.key, correct, today, { firstTry: schedule });
   logDay(state, { lessonId: lesson.id }, today);
 
   return { correct, earned };
@@ -134,7 +135,7 @@ export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
 
   for (const lesson of lessons) {
     const badge = badgeFor(state, lesson);
-    if (badge && state.badges[lesson.id] !== badge) {
+    if (badge && BADGES.indexOf(badge) > BADGES.indexOf(state.badges[lesson.id])) {
       state.badges[lesson.id] = badge;
       earnedBadges.push({ lesson, badge });
       logDay(state, { lessonId: lesson.id, badge }, today);
@@ -143,3 +144,5 @@ export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
 
   return { streak: currentStreak(state.log, today), badges: earnedBadges, reached, reachedNow };
 }
+
+const BADGES = ["bronze", "silver", "gold"];

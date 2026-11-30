@@ -5,7 +5,7 @@
 import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
 import { empty, clean, startDay, scoreAnswer, logDay, VERSION } from "../app/state.js";
-import { exerciseStatus, lessonStatus, dayRound } from "../app/progress.js";
+import { exerciseStatus, lessonStatus, dayRound, badgeFor } from "../app/progress.js";
 import { reinsert, finish } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
 
@@ -138,6 +138,14 @@ is(longestStreak(st.log), 3, "and the longest run is still known");
   for (let i = 0; i < 10; i += 1) scoreAnswer(g, `r3-${i}`, false, TODAY);
   end = finish(g, lessonless, TODAY, { earned: 0 });
   ok(end.reached && !end.reachedNow, "a later round, nought out of ten, does not reach it again");
+}
+
+// --- a second try pays half -------------------------------------------------
+{
+  let retry = empty();
+  is(scoreAnswer(retry, "x", true, TODAY, { firstTry: false }), 5, "right on the second try: five points");
+  is(scoreAnswer(retry, "x", true, TODAY), 0, "and the question has paid for the day");
+  is(scoreAnswer(retry, "y", true, TODAY), 10, "right the first time: ten");
 }
 
 // --- the daily log ----------------------------------------------------------
@@ -275,6 +283,27 @@ is(JSON.stringify(twice), JSON.stringify(back), "cleaning an already clean state
 scoreAnswer(back, "u1-1", true, TODAY);
 is(back.points, 1250, "a new answer adds to the old total");
 is(back.day.points, 50, "and to the day");
+
+// --- a badge is for the lesson, not for its first exercise -------------------
+{
+  const two = {
+    id: "b", chapters: [],
+    exercises: [
+      { id: "e1", pick: 10, items: Array.from({ length: 30 }, (_, i) => ({ key: `e1-${i}` })) },
+      { id: "e2", pick: 10, items: Array.from({ length: 4 }, (_, i) => ({ key: `e2-${i}` })) }
+    ]
+  };
+  let b = empty();
+  for (let i = 0; i < 30; i += 1) b.questions[`e1-${i}`] = { level: 2, seen: 1, wrong: 0, dueAt: null, lastAt: TODAY };
+  is(badgeFor(b, two), null, "thirty right in one exercise of two: no badge yet");
+  for (let i = 0; i < 4; i += 1) b.questions[`e2-${i}`] = { level: 2, seen: 1, wrong: 0, dueAt: null, lastAt: TODAY };
+  is(badgeFor(b, two), "gold", "with every exercise practised, the share decides");
+  b.badges.b = "gold";
+  b.questions["e1-0"].wrong = 1; b.questions["e1-1"].wrong = 1;
+  is(badgeFor(b, two), "silver", "a worse share would be silver");
+  is(finish(b, [two], TODAY).badges.length, 0, "but a badge once won is not taken back");
+  is(b.badges.b, "gold", "it stays gold");
+}
 
 // ----------------------------------------------------------------------------
 if (failed) {

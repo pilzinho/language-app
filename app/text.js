@@ -195,10 +195,10 @@ export const t = {
   dueWord: "zu wiederholen",
   explainDue: "Fragen, deren Abstand abgelaufen ist. Der Abstand wächst mit jeder richtigen Antwort: 1, 2, 4, 7, 14, 30 Tage.",
   explainStreak: "Tage hintereinander, an denen du das Tagesziel erreicht hast. Ein Tag ohne reicht, und sie beginnt von vorn.",
-  explainPoints: "Zehn Punkte je Frage, die du richtig hast — einmal pro Frage und Tag, höchstens 600 am Tag.",
+  explainPoints: "Zehn Punkte je Frage, die du beim ersten Versuch richtig hast, fünf beim zweiten — einmal pro Frage und Tag, höchstens 600 am Tag.",
   dailyGoalWord: "Tagesziel",
   explainDailyGoal: "150 Punkte, also fünfzehn richtige Antworten. Erst dann zählt der Tag für die Serie.",
-  explainBronze: "Ab 20 beantworteten Fragen einer Lektion und 70 % richtig.",
+  explainBronze: "Wenn du jede Übung einer Lektion mindestens eine Runde lang geübt hast und 70 % deiner Antworten richtig sind.",
   explainSilver: "Dieselbe Lektion mit 85 % richtig.",
   explainGold: "Dieselbe Lektion mit 95 % richtig.",
 
