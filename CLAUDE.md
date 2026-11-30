@@ -68,7 +68,14 @@ node tools/test-core.mjs       # dates, scheduling, points, streak, progress
 node tools/test-answers.mjs    # the answer rules, against the real lesson
 node tools/test-history.mjs    # the calendar, including leap years
 node tools/test-merge.mjs      # putting two devices' progress back together
+node tools/test-run.mjs        # what a round is made of, over sixty days
+node tools/check-cache.mjs     # the service worker's precache list vs. what the app loads
 ```
+
+**Any change to a file the app loads needs `VERSION` bumped in `sw.js`**, or
+installed copies keep the old one. A new or renamed module also goes into
+`PRECACHE`; `check-cache.mjs` fails until it does. If a release goes wrong
+after it is live, the kill switch is described at the top of `sw.js`.
 
 `test-answers.mjs` checks that every item in the lesson has a reachable right
 answer. That is the one a learner would otherwise find by being stuck forever.

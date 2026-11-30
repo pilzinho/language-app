@@ -1,0 +1,110 @@
+// The service worker's precache list against what the app actually loads.
+//
+// A module renamed or added without touching sw.js keeps working online and
+// silently stops working offline. Nobody notices that by hand, so this does:
+// every entry must exist, and every file the app loads must be an entry.
+//
+// "What the app loads" is followed from the real entry points: the local
+// links and scripts in index.html, the static imports from there on, the
+// manifest and its icons, and the lessons listed in lessons/index.json (which
+// app/lessons.js loads by name at runtime).
+
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { dirname, join, normalize, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = path => readFileSync(join(root, path), "utf8");
+const rel = path => relative(root, path).split("\\").join("/");
+
+let failed = 0;
+const fail = message => { failed += 1; console.error(`  ✗ ${message}`); };
+
+// --- the list, out of sw.js ------------------------------------------------
+
+const sw = read("sw.js");
+const block = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
+if (!block) {
+  console.error("sw.js: no `const PRECACHE = [ … ];` found");
+  process.exit(1);
+}
+const listed = [...block[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+const listedSet = new Set(listed);
+
+for (const entry of listed) {
+  if (/^[a-z]+:|^\/\//i.test(entry)) fail(`sw.js lists a remote URL: ${entry}`);
+  else if (entry.startsWith("/")) fail(`sw.js lists an absolute path, which breaks under a subpath: ${entry}`);
+  else if (!existsSync(join(root, entry))) fail(`sw.js lists a file that does not exist: ${entry}`);
+}
+if (listedSet.size !== listed.length) fail("sw.js lists a file twice");
+if (!/const VERSION = "[^"]+";/.test(sw)) fail("sw.js has no `const VERSION = \"…\";`");
+
+// --- what the app loads ------------------------------------------------------
+
+const needed = new Set(["index.html"]);
+const isLocal = url => !/^[a-z]+:|^\/\/|^#/i.test(url);
+
+const html = read("index.html");
+for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+  if (isLocal(url)) needed.add(normalize(url).split("\\").join("/"));
+}
+
+// Static imports, followed from every script the page starts with.
+const scripts = [...needed].filter(p => p.endsWith(".js"));
+const seen = new Set();
+while (scripts.length) {
+  const file = scripts.pop();
+  if (seen.has(file)) continue;
+  seen.add(file);
+  needed.add(file);
+  if (!existsSync(join(root, file))) { fail(`loaded but missing on disk: ${file}`); continue; }
+  const source = read(file);
+  for (const [, spec] of source.matchAll(/(?:^|[\s;])(?:import|export)\s[^"'`;]*?from\s*["']([^"']+)["']|(?:^|[\s;])import\s*["']([^"']+)["']/gm)) {
+    if (!spec.startsWith(".")) continue;
+    scripts.push(rel(resolve(root, dirname(file), spec)));
+  }
+}
+
+// The manifest and its icons.
+if (needed.has("manifest.webmanifest")) {
+  const manifest = JSON.parse(read("manifest.webmanifest"));
+  for (const key of ["start_url", "scope", "id"]) {
+    if (manifest[key] && !isLocal(manifest[key])) fail(`manifest ${key} is not relative: ${manifest[key]}`);
+    if (manifest[key]?.startsWith("/")) fail(`manifest ${key} is absolute, which breaks under a subpath: ${manifest[key]}`);
+  }
+  for (const icon of manifest.icons ?? []) {
+    if (icon.src.startsWith("/")) fail(`manifest icon is absolute: ${icon.src}`);
+    if (!existsSync(join(root, icon.src))) fail(`manifest icon missing on disk: ${icon.src}`);
+    needed.add(icon.src);
+  }
+} else {
+  fail("index.html does not link manifest.webmanifest");
+}
+
+// The lessons, loaded by name from the index.
+needed.add("lessons/index.json");
+const index = JSON.parse(read("lessons/index.json"));
+for (const lesson of index.lessons ?? []) needed.add(`lessons/${lesson.file}`);
+
+// pwa.js registers the worker by a path built at runtime; check it is there.
+if (!/new URL\("\.\.\/sw\.js", import\.meta\.url\)/.test(read("app/pwa.js"))) {
+  fail("app/pwa.js no longer registers ../sw.js relative to itself");
+}
+
+for (const file of [...needed].sort()) {
+  if (!listedSet.has(file)) fail(`loaded by the app but not in the precache list: ${file}`);
+}
+
+// Every module under app/ is in the shell, even one nothing imports yet:
+// an import added later must not be the first time anyone thinks of the cache.
+const walk = dir => readdirSync(join(root, dir), { withFileTypes: true })
+  .flatMap(d => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
+for (const file of walk("app").filter(f => f.endsWith(".js"))) {
+  if (!listedSet.has(file)) fail(`module under app/ not in the precache list: ${file}`);
+}
+
+if (failed) {
+  console.error(`check-cache: ${failed} problem${failed === 1 ? "" : "s"}`);
+  process.exit(1);
+}
+console.log(`ok  (${listed.length} files precached, ${needed.size} loaded)`);

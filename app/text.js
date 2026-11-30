@@ -16,6 +16,10 @@ export const t = {
   repeat: "Wiederholen",
   repeatFrom: n => (n === 1 ? "aus 1 Lektion" : `aus ${n} Lektionen`),
   nothingDue: "Nichts zu wiederholen",
+
+  // a new version of the app is waiting
+  updateReady: "Neue Version ist da",
+  updateApply: "Neu laden",
   begunOf: (seen, total) => `${seen} von ${total} Fragen beantwortet`,
   readNew: "Neu",
   readOn: "Weiterlesen",

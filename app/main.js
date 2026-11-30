@@ -16,6 +16,7 @@ import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { account, glossary } from "./views/account.js";
 import * as cloud from "./firebase.js";
+import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
 import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
 
@@ -64,7 +65,8 @@ function render() {
       state: app.state,
       lessons: app.lessons,
       filter: app.filter,
-      onFilter: id => { app.filter = id; render(); }
+      onFilter: id => { app.filter = id; render(); },
+      onUpdate: pwa.updateReady() ? pwa.applyUpdate : null
     }));
     return;
   }
@@ -439,6 +441,10 @@ function connect() {
 
 function boot() {
   applyAccent();
+  // Before the lessons, not after: if a bad deploy breaks loading them, the
+  // worker still has to be able to find the fixed version (or the kill file).
+  // Only the home screen shows the update line; a round is never interrupted.
+  pwa.start({ onReady: () => { if (route().name === "" && app.lessons.length) render(); } });
   root.append(el("div", { class: "empty empty--page" }, t.loading));
   loadAll()
     .then(lessons => { app.lessons = lessons; render(); connect(); })

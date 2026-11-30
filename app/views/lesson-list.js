@@ -11,7 +11,7 @@ const FILTERS = [
   { id: "mistakes", label: t.withMistakes, keep: s => s.withMistakes > 0 }
 ];
 
-export function lessonList({ state, lessons, filter = "all", onFilter }) {
+export function lessonList({ state, lessons, filter = "all", onFilter, onUpdate = null }) {
   const round = dayRound(state, lessons);
   const statuses = new Map(lessons.map(l => [l.id, lessonStatus(state, l)]));
   const active = FILTERS.find(f => f.id === filter) ?? FILTERS[0];
@@ -34,8 +34,19 @@ export function lessonList({ state, lessons, filter = "all", onFilter }) {
     el("ul", { class: "lessons" },
       shown.length
         ? shown.map(l => el("li", {}, lessonCard(l, statuses.get(l.id))))
-        : el("li", { class: "empty" }, lessons.length ? t.noneMatch : t.noLessons))
+        : el("li", { class: "empty" }, lessons.length ? t.noneMatch : t.noLessons)),
+    onUpdate ? updateLine(onUpdate) : null
   );
+}
+
+/**
+ * A new version is waiting. Last on the screen, so that when it appears with
+ * the screen open nothing above it moves under the learner's thumb. Written
+ * like "Nichts zu wiederholen": a line, not a card and not a floating bar.
+ */
+function updateLine(onUpdate) {
+  return el("button", { class: "daily-quiet update-line", type: "button", onclick: onUpdate },
+    icon("repeat", 18), el("span", {}, t.updateReady, " · ", el("b", { class: "accent" }, t.updateApply)));
 }
 
 function statusBar(state) {
