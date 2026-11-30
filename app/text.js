@@ -20,6 +20,7 @@ export const t = {
   nothingDueHint: "Schön. Du kannst trotzdem üben.",
   readNew: "Neu",
   readOn: "Weiterlesen",
+  lookUp: "Nachlesen",
   chapterOf: (i, n) => `Kapitel ${i} von ${n}`,
 
   // filters
@@ -60,6 +61,7 @@ export const t = {
   nothingDueHere: "nichts zu wiederholen",
   notRead: "noch nicht gelesen",
   chapterNo: i => `Kapitel ${i}`,
+  chapterOfShort: (i, n) => `${i} / ${n}`,
   close: "Schließen",
   theRule: "Die Regel",
   understood: "Verstanden",

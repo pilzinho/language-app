@@ -9,13 +9,13 @@ import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
 import { lessonPage } from "./views/lesson.js";
-import { chapterList, chapterSheet, behindQuestion } from "./views/chapters.js";
+import { chapterList, chapterPage, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { monthOf } from "./history.js";
-import { exerciseRound, dueRound, record, finish } from "./run.js";
+import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
 
 const root = document.getElementById("app");
 
@@ -43,9 +43,13 @@ function route() {
   return { name: name ?? "", rest };
 }
 
+let shownRoute = null;
+
 function render() {
   const { name, rest } = route();
   clear(root);
+  // The scroll is settled once, after whatever this route appends.
+  queueMicrotask(keepOrResetScroll);
 
   if (name === "") {
     rememberDue(app.state, dayRound(app.state, app.lessons).due);
@@ -142,10 +146,9 @@ function lessonRoute(lesson, rest) {
       });
     }
 
-    return chapterSheet({
+    return chapterPage({
       lesson, chapter,
-      behind: chapterList({ lesson, state: app.state }),
-      closeHref: `#/lesson/${lesson.id}/chapters`,
+      backHref: `#/lesson/${lesson.id}/chapters`,
       action: {
         label: after ? `${t.understood} · ${t.nextChapter(index + 1)}` : t.understood,
         // Always the next chapter in order, never the next unread one: the
@@ -174,10 +177,18 @@ function nextExerciseAfter(lesson, exercise) {
 function startRun(draw, back) {
   // A round in progress survives a detour to a chapter and back, but opening
   // a different exercise has to start a different round.
-  if (app.run && app.run.href === location.hash && app.run.at < app.run.items.length) return;
+  if (app.run && app.run.href === location.hash && app.run.at < app.run.queue.length) return;
   const items = draw();
   app.run = items.length
-    ? { items, at: 0, response: null, result: null, earned: 0, href: location.hash, back }
+    ? {
+        items,                                   // the questions, fixed
+        queue: items.map((_, i) => i),           // the order to ask them in
+        at: 0,
+        attempts: new Map(),                     // index -> how often asked
+        finished: new Set(),                     // index -> done with for today
+        response: null, result: null, earned: 0, right: 0,
+        href: location.hash, back
+      }
     : null;
 }
 
@@ -204,7 +215,8 @@ function runView() {
     el("div", { class: "empty empty--page" }, el("p", {}, t.noRound)));
 
   const run = app.run;
-  const { lesson, exercise, item } = run.items[run.at];
+  const index = run.queue[run.at];
+  const { lesson, exercise, item } = run.items[index];
   const reminderKey = `${lesson.id}:${exercise.id}`;
 
   return runScreen({
@@ -214,18 +226,31 @@ function runView() {
     // Typed answers do not redraw: the caret would jump to the end.
     onType: value => { run.response = value; },
     onCheck: () => {
-      update(state => { run.result = record(state, run.items[run.at], run.response); });
+      const attempt = (run.attempts.get(index) ?? 0) + 1;
+      run.attempts.set(index, attempt);
+      update(state => {
+        run.result = record(state, run.items[index], run.response, undefined,
+                            { schedule: attempt === 1 });
+      });
       run.earned += run.result.earned;
-      if (run.result.correct) run.right = (run.right ?? 0) + 1;
+      if (run.result.correct && attempt === 1) run.right += 1;
     },
     onNext: () => {
-      if (run.at + 1 < run.items.length) {
+      // A miss comes back once, a few questions later. After that the question
+      // is done for today whatever happened, so nobody gets stuck on one.
+      if (!run.result.correct && run.attempts.get(index) === 1) {
+        run.queue = reinsert(run.queue, run.at, index);
+      } else {
+        run.finished.add(index);
+      }
+
+      if (run.at + 1 < run.queue.length) {
         run.at += 1; run.response = null; run.result = null;
         render();
         return;
       }
       const lessons = [...new Set(run.items.map(e => e.lesson))];
-      const right = run.right ?? 0;
+      const right = run.right;
       const total = run.items.length;
       const share = total ? right / total : 0;
       // One exercise can have a best round; a mixed round is not comparable
@@ -283,6 +308,22 @@ function boot() {
         el("p", {}, t.loadFailed),
         el("button", { class: "button", type: "button", onclick: () => location.reload() }, t.retry)));
     });
+}
+
+/**
+ * A new screen starts at the top. Without this the browser keeps the old
+ * scroll position and the next chapter opens halfway down.
+ *
+ * A redraw of the same screen — switching a filter, answering a question —
+ * keeps where the learner was.
+ */
+function keepOrResetScroll() {
+  const here = location.hash;
+  if (here !== shownRoute) {
+    shownRoute = here;
+    window.scrollTo(0, 0);
+    for (const box of root.querySelectorAll(".sheet-body")) box.scrollTop = 0;
+  }
 }
 
 window.addEventListener("hashchange", render);

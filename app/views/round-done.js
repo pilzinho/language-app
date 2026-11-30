@@ -18,8 +18,12 @@ function scoreRing(right, total, celebrate) {
                               "aria-label": t.rightOf(right, total) },
     svgEl("defs", {},
       svgEl("linearGradient", { id: "score-gradient", x1: "0", y1: "0", x2: "1", y2: "1" },
-        svgEl("stop", { offset: "0%", "stop-color": celebrate ? "#FFC98A" : "#A79BFF" }),
-        svgEl("stop", { offset: "100%", "stop-color": celebrate ? "#E8873C" : "#6655E8" }))),
+        // The one place a gradient is built in script: it follows whichever
+        // accent is set, and turns to the rare colour when something was won.
+        svgEl("stop", { offset: "0%",
+                        "stop-color": celebrate ? "var(--celebrate-light)" : "var(--accent-ink)" }),
+        svgEl("stop", { offset: "100%",
+                        "stop-color": celebrate ? "var(--celebrate-deep)" : "var(--accent)" }))),
     svgEl("circle", { cx: 94, cy: 94, r: radius, fill: "none",
                       stroke: "#1E232D", "stroke-width": width }),
     share > 0

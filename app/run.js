@@ -57,17 +57,35 @@ export function dueRound(state, lessons, today = dayOf(), limit = 20) {
 
 /**
  * Records one answer: the schedule, the points, the day's tally.
- * Returns what the view needs to show, not what it needs to do next.
+ *
+ * `schedule` is false for a second attempt within the same round. The schedule
+ * should say whether the question was known when it was asked; a repeat two
+ * questions later would otherwise push it further out than a question that was
+ * right the first time, which is backwards.
  */
-export function record(state, { lesson, exercise, item }, response, today = dayOf()) {
+export function record(state, { lesson, exercise, item }, response, today = dayOf(),
+                       { schedule = true } = {}) {
   const correct = check(exercise, item, response);
-  const before = state.questions[item.key] ?? blank();
 
-  state.questions[item.key] = reschedule(before, correct, today);
+  if (schedule) {
+    const before = state.questions[item.key] ?? blank();
+    state.questions[item.key] = reschedule(before, correct, today);
+  }
   const earned = scoreAnswer(state, item.key, correct, today);
   logDay(state, { lessonId: lesson.id }, today);
 
   return { correct, earned };
+}
+
+/**
+ * Where a missed question goes back into the round: a few questions later,
+ * never straight away. Asked again immediately it only tests whether the
+ * answer is still on the screen.
+ */
+export function reinsert(queue, at, index, gap = 3) {
+  const next = [...queue];
+  next.splice(Math.min(at + gap, next.length), 0, index);
+  return next;
 }
 
 /**

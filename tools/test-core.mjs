@@ -6,6 +6,7 @@ import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
 import { empty, clean, startDay, scoreAnswer, touchStreak, logDay } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound } from "../app/progress.js";
+import { reinsert } from "../app/run.js";
 
 let failed = 0, ran = 0;
 const is = (got, want, what) => {
@@ -26,10 +27,10 @@ is(daysBetween("2026-11-29", "2026-12-02"), 3, "daysBetween");
 let r = blank();
 r = answer(r, true, TODAY);
 is(r.level, 1, "first correct answer reaches level 1");
-is(r.dueAt, TODAY, "level 1 comes back the same day");
+is(r.dueAt, addDays(TODAY, 1), "a first right answer waits until tomorrow, never the same day");
 r = answer(r, true, TODAY);
 is(r.level, 2, "second correct answer reaches level 2");
-is(r.dueAt, addDays(TODAY, INTERVALS[2]), "level 2 waits one day");
+is(r.dueAt, addDays(TODAY, INTERVALS[2]), "the second step waits two days");
 
 r = answer(r, false, TODAY);
 is(r.level, 1, "a mistake drops to level 1, not one step down");
@@ -140,6 +141,22 @@ ok(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).secure, "and the exerci
 p.questions["u1-3"] = { level: 2, seen: 4, wrong: 2, dueAt: "2026-11-01", lastAt: "2026-11-01" };
 ok(!exerciseStatus(p, lesson, lesson.exercises[0], TODAY).secure, "one open mistake takes that away");
 is(exerciseStatus(p, lesson, lesson.exercises[0], TODAY).due, 1, "and the question is due again");
+
+// --- nothing answered today is due again today ------------------------------
+// The rule the counts on the home screen depend on: answering can only ever
+// shrink the pile of what is waiting, never grow it.
+for (const level of [0, 1, 2, 3, 4, 5, 6]) {
+  for (const correct of [true, false]) {
+    const before = { ...blank(), level, seen: level ? 2 : 0 };
+    const after = answer(before, correct, TODAY);
+    ok(!isDue(after, TODAY), `level ${level}, ${correct ? "right" : "wrong"}: not due again today`);
+  }
+}
+
+// --- a missed question comes back inside the round --------------------------
+is(reinsert([0, 1, 2, 3, 4], 0, 0), [0, 1, 2, 0, 3, 4], "three questions later, not straight away");
+is(reinsert([0, 1, 2], 2, 2), [0, 1, 2, 2], "near the end it simply goes last");
+is(reinsert([0], 0, 0), [0, 0], "a round of one still repeats once");
 
 // --- the day's round --------------------------------------------------------
 const round = dayRound(p, [lesson], TODAY);

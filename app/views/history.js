@@ -65,9 +65,11 @@ export function history({ state, tab, at, today, onTab, onMonth }) {
 
     el("div", { class: "tabs" },
       el("button", { class: `tab${tab === "calendar" ? " is-on" : ""}`, type: "button",
-                     onclick: () => onTab("calendar") }, t.calendar),
+                     "data-label": t.calendar, onclick: () => onTab("calendar") },
+        el("span", {}, t.calendar)),
       el("button", { class: `tab${tab === "list" ? " is-on" : ""}`, type: "button",
-                     onclick: () => onTab("list") }, t.asList)),
+                     "data-label": t.asList, onclick: () => onTab("list") },
+        el("span", {}, t.asList))),
 
     tab === "calendar" ? calendar({ state, at, today, onMonth }) : null,
 

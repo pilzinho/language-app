@@ -36,16 +36,9 @@ export function chapterList({ lesson, state }) {
     el("div", { class: "list" }, ...rows));
 }
 
-/**
- * One chapter, as a sheet over whatever the learner came from.
- *
- * `action` is the button at the bottom: it is the only way the chapter counts
- * as read, so it has to be reached, which means the chapter has been scrolled.
- */
-export function chapterSheet({ lesson, chapter, behind, action, closeHref }) {
-  const index = lesson.chapters.indexOf(chapter) + 1;
-
-  const body = el("div", { class: "sheet-body" });
+/** The chapter's own text. The same body whether it is a page or a sheet. */
+function chapterBody(chapter, className) {
+  const body = el("div", { class: className });
   // The chapter is authored HTML from the lesson file, not learner input.
   body.innerHTML = chapter.html;
   // The lesson file marks the rule; naming it is the app's job, so the word
@@ -53,6 +46,42 @@ export function chapterSheet({ lesson, chapter, behind, action, closeHref }) {
   for (const box of body.querySelectorAll(".rule")) {
     box.prepend(el("p", { class: "rule-head" }, icon("idea", 18), t.theRule));
   }
+  return body;
+}
+
+/**
+ * Reading a chapter. A page, not a sheet: reading is the task here, there is
+ * nothing behind to go back to, and a page scrolls and shares like a page.
+ *
+ * The button at the bottom is the only thing that marks the chapter read, so
+ * it has to be reached, which means the chapter has been scrolled.
+ */
+export function chapterPage({ lesson, chapter, action, backHref }) {
+  const index = lesson.chapters.indexOf(chapter) + 1;
+
+  return el("div", { class: "screen screen--chapter" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: backHref }, icon("back", 16), t.basics),
+      el("span", { class: "pill" }, t.chapterOfShort(index, lesson.chapters.length))),
+
+    el("div", { class: "chapter-head" },
+      el("p", { class: "eyebrow" }, t.chapterNo(index)),
+      el("h1", {}, chapter.title)),
+
+    chapterBody(chapter, "chapter-body"),
+
+    el("div", { class: "chapter-foot" },
+      el("button", { class: "button button--wide button--primary", type: "button",
+                     onclick: action.run }, action.label)));
+}
+
+/**
+ * The same chapter as a sheet over a question: this is the looking-something-up
+ * case, where there really is a place to go back to.
+ */
+export function chapterSheet({ lesson, chapter, behind, action, closeHref }) {
+  const index = lesson.chapters.indexOf(chapter) + 1;
+  const body = chapterBody(chapter, "sheet-body");
 
   return el("div", { class: "sheet-screen" },
     el("div", { class: "sheet-behind", "aria-hidden": "true" }, behind ?? null),

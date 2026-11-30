@@ -115,9 +115,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* --- filters -------------------------------------------------------------- */
 
 .chips { display: flex; gap: var(--gap-2); flex-wrap: wrap; }
+/* A selected pill is bold. Both forms are laid on top of each other so the
+   pill is always as wide as its bold version and nothing moves when the
+   selection changes. */
+.chip, .tab { display: inline-grid; place-items: center; }
+.chip > span, .tab > span,
+.chip::after, .tab::after { grid-area: 1 / 1; }
+.chip::after, .tab::after {
+  content: attr(data-label);
+  font-weight: 700;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .chip {
   min-height: 32px;
-  display: inline-flex; align-items: center;
   padding: 0 14px;
   border-radius: var(--r-round);
   background: var(--surface);
@@ -281,7 +293,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   max-width: 440px; width: 100%; margin-inline: auto;
 }
 .sheet-grip { display: flex; justify-content: center; padding: 10px 0 2px; }
-.sheet-grip span { width: 38px; height: 4px; border-radius: var(--r-round); background: #39404E; }
+.sheet-grip span { width: 38px; height: 4px; border-radius: var(--r-round); background: var(--faint); }
 
 .sheet-head { display: flex; align-items: flex-start; gap: var(--gap-3); padding-top: var(--gap-2); }
 .sheet-head-text { flex-grow: 1; min-width: 0; }
@@ -310,96 +322,105 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* --- chapter content ------------------------------------------------------
    Written by the lesson file, not by a view. The classes come from the
-   lesson format and are styled only here, scoped to the sheet, so a lesson
-   can never reach into the rest of the app. */
+   lesson format and are styled only here, scoped to the chapter's own body,
+   so a lesson can never reach into the rest of the app. */
 
-.sheet-body > :first-child { margin-top: 0; }
-.sheet-body p { margin-top: 12px; }
-.sheet-body b { font-weight: 700; }
+.sheet-body > :first-child, .chapter-body > :first-child { margin-top: 0; }
+.sheet-body p, .chapter-body p { margin-top: 12px; }
+.sheet-body b, .chapter-body b { font-weight: 700; }
 /* Example sentences. Italic sets them apart; dimming them would bury the
    very thing the chapter is trying to show. */
-.sheet-body em { font-style: italic; }
+.sheet-body em, .chapter-body em { font-style: italic; }
 
-.sheet-body h3.grp {
+.sheet-body h3.grp, .chapter-body h3.grp
   margin-top: var(--gap-5);
   font-family: var(--font-display); font-weight: 700; font-size: 17px;
 }
-.sheet-body .prep, .sheet-body .gtitle {
+.sheet-body .prep, .chapter-body .prep, .sheet-body .gtitle, .chapter-body .gtitle
   display: inline-flex; align-items: center;
   padding: 3px 11px; border-radius: var(--r-round);
   background: var(--accent-soft); color: var(--accent);
   font-size: var(--t-small);
 }
-.sheet-body .gtitle { background: var(--surface-2); color: var(--ink); }
-.sheet-body .gnote { color: var(--muted); font-size: 13.5px; }
+.sheet-body .gtitle, .chapter-body .gtitle { background: var(--surface-2); color: var(--ink); }
+.sheet-body .gnote, .chapter-body .gnote { color: var(--muted); font-size: 13.5px; }
 
 /* The rule of the chapter: the one box a learner should remember. */
-.sheet-body .rule {
+.sheet-body .rule, .chapter-body .rule
   margin-top: var(--gap-4);
-  background: rgba(124, 108, 245, 0.12);
+  background: var(--accent-faint);
   border-radius: 18px; padding: var(--gap-4);
 }
-.sheet-body .rule > :first-child { margin-top: 0; }
+.sheet-body .rule > :first-child, .chapter-body .rule > :first-child { margin-top: 0; }
 .rule-head {
   display: flex; align-items: center; gap: 9px;
   margin-bottom: 10px;
   color: var(--accent); font-size: 15px; font-weight: 700;
 }
-.sheet-body .tip, .sheet-body .hint {
+.sheet-body .tip, .chapter-body .tip, .sheet-body p.hint, .chapter-body p.hint,
+.sheet-body div.hint, .chapter-body div.hint
   margin-top: var(--gap-4);
   background: var(--surface-2); border-radius: 18px; padding: var(--gap-4);
 }
-.sheet-body .hint { font-size: 13.5px; color: var(--muted); }
+/* A hint written as a block is a box; written inline in a table cell it is a
+   small note under the word, and a box there would cover the row below. */
+.sheet-body p.hint, .chapter-body p.hint,
+.sheet-body div.hint, .chapter-body div.hint { font-size: 13.5px; color: var(--muted); }
+.sheet-body span.hint, .chapter-body span.hint {
+  display: block; margin-top: 2px;
+  color: var(--muted); font-size: var(--t-tiny); font-weight: 400;
+  white-space: normal;
+}
 
-.sheet-body ul.bul { margin-top: 12px; padding-left: 20px; }
-.sheet-body ul.bul li { margin-top: 7px; }
+.sheet-body ul.bul, .chapter-body ul.bul { margin-top: 12px; padding-left: 20px; }
+.sheet-body ul.bul li, .chapter-body ul.bul li { margin-top: 7px; }
 
 /* Case markers, so a learner can tell Akkusativ from Dativ at a glance. */
-.sheet-body .k {
+.sheet-body .k, .chapter-body .k
   display: inline-block; margin-left: 5px;
   padding: 1px 7px; border-radius: var(--r-round);
   font-size: var(--t-label); font-weight: 700; letter-spacing: 0.04em;
 }
-.sheet-body .k.akk { background: rgba(124, 108, 245, 0.18); color: #A79BFF; }
-.sheet-body .k.dat { background: rgba(242, 166, 90, 0.16); color: var(--celebrate); }
-.sheet-body .k.gen { background: var(--surface-2); color: var(--muted); }
+.sheet-body .k.akk, .chapter-body .k.akk { background: var(--accent-soft); color: var(--accent-ink); }
+.sheet-body .k.dat, .chapter-body .k.dat { background: var(--celebrate-soft); color: var(--celebrate); }
+.sheet-body .k.gen, .chapter-body .k.gen { background: var(--surface-2); color: var(--muted); }
 
 /* Wide tables keep their shape and scroll sideways; everything else becomes
    rows, because a phone has no room for columns. */
-.sheet-body .scroll { margin-top: var(--gap-4); overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.sheet-body table.art { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-.sheet-body table.art th, .sheet-body table.art td {
+.sheet-body .scroll, .chapter-body .scroll { margin-top: var(--gap-4); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sheet-body table.art, .chapter-body table.art { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+.sheet-body table.art th, .chapter-body table.art th, .sheet-body table.art td, .chapter-body table.art td
   text-align: left; padding: 9px 12px 9px 0; vertical-align: top;
   border-bottom: 1px solid var(--surface-2); white-space: nowrap;
 }
-.sheet-body table.art th { color: var(--muted); font-weight: 700; font-size: var(--t-tiny); }
+.sheet-body table.art th, .chapter-body table.art th { color: var(--muted); font-weight: 700; font-size: var(--t-tiny); }
 
-.sheet-body .rows { margin-top: 12px; }
-.sheet-body .prow {
+.sheet-body .rows, .chapter-body .rows { margin-top: 12px; }
+.sheet-body .prow, .chapter-body .prow
   display: flex; align-items: flex-start; gap: 12px;
   padding: 11px 0; border-bottom: 1px solid var(--surface-2);
 }
-.sheet-body .prow:last-child { border-bottom: 0; }
-.sheet-body .prow .w { flex: none; width: 42%; font-weight: 700; }
-.sheet-body .prow p { margin-top: 0; }
-.sheet-body .prow p + p { margin-top: 5px; }
-.sheet-body .prow .m { color: var(--muted); font-size: 13px; }
+.sheet-body .prow:last-child, .chapter-body .prow:last-child { border-bottom: 0; }
+.sheet-body .prow .w, .chapter-body .prow .w { flex: none; width: 42%; font-weight: 700; }
+.sheet-body .prow p, .chapter-body .prow p { margin-top: 0; }
+.sheet-body .prow p + p, .chapter-body .prow p + p { margin-top: 5px; }
+.sheet-body .prow .m, .chapter-body .prow .m { color: var(--muted); font-size: 13px; }
 
 /* Sache next to Person: the comparison the whole lesson turns on. */
-.sheet-body .vrow {
+.sheet-body .vrow, .chapter-body .vrow
   display: flex; gap: 12px;
   padding: 11px 0; border-bottom: 1px solid var(--surface-2);
 }
-.sheet-body .vrow > div { flex: 1 1 0; min-width: 0; }
-.sheet-body .vrow.head { color: var(--muted); font-size: var(--t-tiny); font-weight: 700; }
-.sheet-body .vrow:last-child { border-bottom: 0; }
-.sheet-body .lab {
+.sheet-body .vrow > div, .chapter-body .vrow > div { flex: 1 1 0; min-width: 0; }
+.sheet-body .vrow.head, .chapter-body .vrow.head { color: var(--muted); font-size: var(--t-tiny); font-weight: 700; }
+.sheet-body .vrow:last-child, .chapter-body .vrow:last-child { border-bottom: 0; }
+.sheet-body .lab, .chapter-body .lab
   display: none;
   margin-right: 6px; padding: 1px 7px; border-radius: var(--r-round);
   background: var(--surface-2); color: var(--muted);
   font-size: var(--t-label); font-weight: 700;
 }
-.sheet-body .lab.show { display: inline-block; }
+.sheet-body .lab.show, .chapter-body .lab.show { display: inline-block; }
 
 @media (max-width: 420px) {
   /* Two columns do not fit: stack them and let each row say which side it is. */
@@ -445,6 +466,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   align-items: center; justify-content: center; gap: var(--gap-6);
   padding: var(--gap-5) 6px;
 }
+/* The slot under the answers. It holds the three round buttons before the
+   answer is checked and the verdict afterwards, and reserves enough height
+   for either, so nothing above it moves. */
+.run-after {
+  width: 100%; min-height: 140px;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+.run-after > * { width: 100%; }
+.run-after .run-tools { width: auto; }
 
 .ask {
   font-family: var(--font-display); font-weight: 700;
@@ -454,11 +484,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (max-height: 720px) { .ask { font-size: 24px; } }
 
 .gap-slot {
-  display: inline-block; min-width: 3ch;
+  display: inline-block;
   border-bottom: 2px solid var(--accent); color: var(--accent);
 }
 .gap-field {
-  display: inline-block; width: 7ch; field-sizing: content; min-width: 4ch;
+  /* The width comes from the view: the longest word that could land here.
+     A field that grows as you type would move the rest of the sentence. */
+  display: inline-block;
   padding: 0 4px;
   border: 0; border-bottom: 2px solid var(--accent); border-radius: 0;
   background: transparent; color: var(--accent);
@@ -478,9 +510,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--surface); color: var(--ink);
   font-size: 17px;
 }
-.answer.is-chosen { background: rgba(124, 108, 245, 0.18); border-color: var(--accent); }
-.answer.is-right { background: rgba(94, 224, 192, 0.16); border-color: var(--right); color: var(--right); }
-.answer.is-wrong { background: rgba(255, 133, 133, 0.14); border-color: var(--wrong); color: var(--wrong); }
+.answer.is-chosen { background: var(--accent-soft); border-color: var(--accent); }
+.answer.is-right { background: var(--right-soft); border-color: var(--right); color: var(--right); }
+.answer.is-wrong { background: var(--wrong-soft); border-color: var(--wrong); color: var(--wrong); }
 
 .build { display: flex; flex-direction: column; gap: var(--gap-5); align-items: center; width: 100%; }
 .built {
@@ -505,8 +537,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .run-tools .tool-round { width: 46px; height: 46px; }
 
 .verdict { width: 100%; border-radius: 18px; padding: var(--gap-4); background: var(--surface); }
-.verdict--right { background: rgba(94, 224, 192, 0.10); }
-.verdict--wrong { background: rgba(255, 133, 133, 0.10); }
+.verdict--right { background: var(--right-faint); }
+.verdict--wrong { background: var(--wrong-faint); }
 .verdict-head { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; }
 .verdict--right .verdict-head { color: var(--right); }
 .verdict--wrong .verdict-head { color: var(--wrong); }
@@ -594,7 +626,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tabs { display: flex; gap: 6px; }
 .tab {
   flex: 1 1 0; min-height: 36px;
-  display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--r-small);
   background: var(--surface); color: var(--muted);
   font-size: 13.5px;
@@ -620,7 +651,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* A day that was practised. The log is written as it happens, so a filled
    day means a day someone actually sat down. */
 .cal-day.is-practised {
-  background: rgba(124, 108, 245, 0.26); color: var(--accent-ink); font-weight: 700;
+  background: var(--accent-strong); color: var(--accent-ink); font-weight: 700;
 }
 .cal-day.is-today { box-shadow: 0 0 0 2px var(--accent); }
 .cal-day.is-ahead { color: var(--faint); }
@@ -632,3 +663,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .day-row { gap: 12px; }
 .day-row .row-title { font-size: 14.5px; }
 .day-points { flex: none; color: var(--accent-ink); font-size: 14.5px; font-weight: 700; }
+
+/* --- a chapter as its own page -------------------------------------------- */
+
+.screen--chapter { gap: 0; }
+.chapter-head { margin-top: var(--gap-3); }
+.chapter-head h1 {
+  margin-top: var(--gap-1);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-title); line-height: 1.15;
+}
+.chapter-body {
+  flex-grow: 1;
+  padding: var(--gap-5) 0 var(--gap-5);
+  font-size: 15px; line-height: 1.5;
+}
+.chapter-foot { position: sticky; bottom: 0; padding-bottom: var(--gap-2); background: var(--ground); }
+.chapter-foot::before {
+  content: ""; display: block; height: 18px; margin-top: -18px;
+  background: linear-gradient(to top, var(--ground), transparent);
+}
+
+/* The chapter's own markup is styled the same wherever it is shown. */
+.chapter-body > :first-child { margin-top: 0; }

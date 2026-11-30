@@ -25,8 +25,12 @@ export function lessonList({ state, lessons, filter = "all", onFilter }) {
         class: `chip${f.id === filter ? " chip--on" : ""}`,
         type: "button",
         "aria-pressed": f.id === filter,
+        // The label is repeated in a data attribute so the CSS can reserve the
+        // width of its bold form: selecting a filter must not widen the pill
+        // and push the next one sideways.
+        "data-label": f.label,
         onclick: () => onFilter(f.id)
-      }, f.label))),
+      }, el("span", {}, f.label)))),
     el("ul", { class: "lessons" },
       shown.length
         ? shown.map(l => el("li", {}, lessonCard(l, statuses.get(l.id))))
@@ -50,8 +54,11 @@ function statusBar(state) {
 
 function dailyRound(round, state) {
   const cards = [];
+  // The accent means "this is next". On a day with nothing due it belongs on
+  // the card that actually is next, not on an empty repeat button.
+  const repeatIsNext = round.due > 0;
 
-  if (round.due > 0) {
+  if (repeatIsNext) {
     // The pile is measured at the start of the day, not now: answering a
     // question takes it out of the count, so "done" cannot be read off later.
     const started = state.day.dueAtStart ?? round.due;
@@ -63,7 +70,9 @@ function dailyRound(round, state) {
           el("h2", {}, t.repeat),
           el("p", {}, t.repeatFrom(round.lessons))),
         ring(done, Math.max(started, round.due), { size: 56, label: t.repeat }))));
-  } else {
+  } else if (Object.keys(state.questions).length > 0) {
+    // Before the first answer there is nothing to repeat and never was. A card
+    // saying so would be the first thing a new learner reads.
     cards.push(el("div", { class: "card daily daily--quiet" },
       el("span", { class: "daily-mark" }, icon("repeat", 28)),
       el("span", { class: "daily-inner" },
@@ -72,19 +81,37 @@ function dailyRound(round, state) {
           el("p", {}, t.nothingDueHint)))));
   }
 
-  if (round.next) {
-    const { lesson, chapter, index, total } = round.next;
-    cards.push(el("a", { class: "card daily", href: `#/lesson/${lesson.id}/chapter/${chapter.id}` },
-      el("span", { class: "daily-mark" }, icon("book", 28)),
-      el("span", { class: "daily-inner" },
-        el("span", { class: "daily-body" },
-          el("h2", {}, index === 1 ? t.readNew : t.readOn),
-          // The chapter number is in the ring; repeating it here makes the line wrap.
-          el("p", {}, displayTitle(lesson))),
-        ring(index - 1, total, { size: 56, label: t.chapterOf(index, total) }))));
-  }
-
+  if (round.next) cards.push(nextCard(round.next, !repeatIsNext));
   return el("section", { class: "daily-round", "aria-label": t.repeat }, cards);
+}
+
+/**
+ * The second card. It always says something: a chapter still to read, then a
+ * question never seen, then the chapters to look up again. A card that
+ * disappears leaves the screen with no way back into the material.
+ */
+function nextCard(next, accent) {
+  const { kind, lesson, index, total } = next;
+  const where = {
+    read: `#/lesson/${lesson.id}/chapter/${next.chapter?.id}`,
+    practise: `#/lesson/${lesson.id}/run/${next.exercise?.id}`,
+    reread: `#/lesson/${lesson.id}/chapters`
+  }[kind];
+  const heading = { read: index === 1 ? t.readNew : t.readOn,
+                    practise: t.practise, reread: t.lookUp }[kind];
+  const under = { read: displayTitle(lesson),
+                  practise: next.exercise?.shortTitle || next.exercise?.title,
+                  reread: t.allReadHint }[kind];
+  const label = { read: t.chapterOf(index, total),
+                  practise: t.secureOf(index, total), reread: t.basics }[kind];
+
+  return el("a", { class: `card daily${accent ? " card--accent" : ""}`, href: where },
+    el("span", { class: "daily-mark" }, icon(kind === "practise" ? "practise" : "book", 28)),
+    el("span", { class: "daily-inner" },
+      el("span", { class: "daily-body" },
+        el("h2", {}, heading),
+        el("p", {}, under)),
+      kind === "reread" ? null : ring(kind === "read" ? index - 1 : index, total, { size: 56, label })));
 }
 
 function lessonCard(lesson, status) {

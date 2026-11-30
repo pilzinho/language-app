@@ -18,29 +18,45 @@
   --faint:  #4E5563;
   --dim:    #6E7585;   /* between muted and faint: a line on a locked row */
 
-  /* The working colour: progress, selection, primary buttons, "now". */
+  /* The working colour: progress, selection, primary buttons, "now".
+     These five lines are the whole accent. Swapping them swaps the app's
+     colour, which is what the account screen will do later; the alternatives
+     are at the bottom of this file. Nothing else may name an accent colour. */
   --accent:        #7C6CF5;
   --accent-soft:   rgba(124, 108, 245, 0.16);
-  --accent-fill:   linear-gradient(160deg, #8E7FFF 0%, #6655E8 100%);
+  --accent-fill:   linear-gradient(160deg, #7A68FF 0%, #6150E0 100%);
   --accent-ink:    #B9AEFF;   /* accent as text on the dark ground */
+  --accent-faint:  rgba(124, 108, 245, 0.12);   /* the rule box */
+  --accent-strong: rgba(124, 108, 245, 0.26);   /* a practised day in the calendar */
+
+  /* White on the accent. The lighter end of the gradient sets the limit, so
+     the dim variant is only as dim as it can afford to be: at 78% the small
+     line under a heading fell below every contrast threshold there is. */
   --on-accent:     #FFFFFF;
-  --on-accent-dim: rgba(255, 255, 255, 0.78);
+  --on-accent-dim: rgba(255, 255, 255, 0.90);
   --on-accent-sep: rgba(255, 255, 255, 0.24);
   --on-accent-box: rgba(255, 255, 255, 0.18);
 
   /* The rare colour. Rewards only — best round, new badge, streak.
      Roughly once a session. That is why it lands. */
-  --celebrate:      #F2A65A;
-  --celebrate-soft: rgba(242, 166, 90, 0.16);
+  --celebrate:       #F2A65A;
+  --celebrate-soft:  rgba(242, 166, 90, 0.16);
+  --celebrate-light: #FFC98A;   /* the two ends of the reward ring */
+  --celebrate-deep:  #E8873C;
 
   /* Badges */
   --gold:   #E8C97A;
   --silver: #C7D0DA;
-  --bronze: #C99A6E;
+  --bronze: #B5835F;   /* duller and darker than celebrate, or the two read alike */
 
-  /* Right and wrong. Both differ in lightness, not only in hue. */
+  /* Right and wrong. Both differ in lightness, not only in hue — and wrong is
+     kept cool so it is never mistaken for the celebration orange. */
   --right: #5EE0C0;
-  --wrong: #FF8585;
+  --wrong: #FF7A9E;
+  --right-soft:  rgba(94, 224, 192, 0.16);
+  --right-faint: rgba(94, 224, 192, 0.10);
+  --wrong-soft:  rgba(255, 122, 158, 0.16);
+  --wrong-faint: rgba(255, 122, 158, 0.10);
 
   /* Shape */
   --r-small:  12px;
@@ -73,4 +89,36 @@
 
   /* Touch targets never go below this. */
   --tap: 44px;
+}
+
+/* The accent, in the other colours the account screen will offer. Each sets
+   the same five values; none is derived by formula, because the right
+   lightness depends on the hue: a turquoise at the violet's lightness leaves
+   white text unreadable on it. */
+
+[data-accent="blau"] {
+  --accent:      #4A90F0;
+  --accent-soft: rgba(74, 144, 240, 0.16);
+  --accent-fill: linear-gradient(160deg, #3D86F5 0%, #2A6FD8 100%);
+  --accent-ink:  #9AC6FF;
+  --accent-faint:  rgba(74, 144, 240, 0.14);
+  --accent-strong: rgba(74, 144, 240, 0.30);
+}
+
+[data-accent="purpur"] {
+  --accent:      #B45CE8;
+  --accent-soft: rgba(180, 92, 232, 0.16);
+  --accent-fill: linear-gradient(160deg, #AE52EC 0%, #8E3ACB 100%);
+  --accent-ink:  #DCA8FA;
+  --accent-faint:  rgba(180, 92, 232, 0.14);
+  --accent-strong: rgba(180, 92, 232, 0.30);
+}
+
+[data-accent="teal"] {
+  --accent:      #0D79A0;
+  --accent-soft: rgba(13, 121, 160, 0.22);
+  --accent-fill: linear-gradient(160deg, #0295CA 0%, #125D78 100%);
+  --accent-ink:  #86D4F2;
+  --accent-faint:  rgba(13, 121, 160, 0.14);
+  --accent-strong: rgba(13, 121, 160, 0.30);
 }

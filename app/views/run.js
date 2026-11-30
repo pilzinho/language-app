@@ -6,7 +6,7 @@
 
 import { el, icon } from "../ui.js";
 import { t } from "../text.js";
-import { modeOf, gapParts, optionsOf, solutionOf } from "../answers.js";
+import { modeOf, gapParts, gapAnswers, optionsOf, solutionOf } from "../answers.js";
 
 /** The segmented bar: one segment per question, so progress is countable. */
 function steps(total, done) {
@@ -18,10 +18,25 @@ function steps(total, done) {
   return bar;
 }
 
-function gapSlot({ mode, response, result, exercise, item }) {
+/**
+ * How wide the gap has to be so no word can push the sentence around. It is
+ * the longest answer that could ever land there: for a bank, the longest word
+ * in the bank; for a typed gap, the right answer itself.
+ */
+function gapWidth(mode, exercise, item) {
+  const candidates = mode === "pick" || mode === "choice"
+    ? optionsOf(exercise, item)
+    : gapAnswers(item);
+  const longest = candidates.reduce((n, word) => Math.max(n, String(word).length), 0);
+  // A little air: the font is proportional, so characters are not all one wide.
+  return `${Math.max(3, longest + 1)}ch`;
+}
+
+function gapSlot({ mode, response, result, exercise, item, width }) {
   if (mode === "type") {
     const field = el("input", {
       class: "gap-field", type: "text", value: response ?? "",
+      style: { width },
       autocomplete: "off", autocapitalize: "off", autocorrect: "off",
       spellcheck: "false", "aria-label": t.yourAnswer,
       disabled: result ? "" : null
@@ -30,7 +45,8 @@ function gapSlot({ mode, response, result, exercise, item }) {
     return field;
   }
   const chosen = response == null ? null : optionsOf(exercise, item)[response];
-  const slot = el("span", { class: "gap-slot" }, chosen ?? "      ");
+  const slot = el("span", { class: "gap-slot", style: { minWidth: width } },
+    chosen ?? "\u00A0");
   if (result) slot.classList.add(result.correct ? "is-right" : "is-wrong");
   return slot;
 }
@@ -38,16 +54,17 @@ function gapSlot({ mode, response, result, exercise, item }) {
 /** Build items carry no sentence to show — the cards are the question. */
 function question({ exercise, item, mode, response, result }) {
   if (mode === "build") return null;
+  const width = gapWidth(mode, exercise, item);
   if (mode === "choice") {
     const text = item.text ?? "";
     if (!text.includes("___")) return el("p", { class: "ask" }, text);
     const [before, after] = text.split("___");
     return el("p", { class: "ask" },
-      before, gapSlot({ mode, response, result, exercise, item }), after);
+      before, gapSlot({ mode, response, result, exercise, item, width }), after);
   }
   const [before, after] = gapParts(item);
   return el("p", { class: "ask" },
-    before, gapSlot({ mode, response, result, exercise, item }), after);
+    before, gapSlot({ mode, response, result, exercise, item, width }), after);
 }
 
 function chips({ exercise, item, response, result, onRespond }) {
@@ -115,8 +132,14 @@ function builder({ item, response, result, onRespond }) {
 }
 
 export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded }) {
-  const { items, at, response, result } = run;
-  const { exercise, item } = items[at];
+  const { items, queue, at, response, result } = run;
+  const index = queue[at];
+  const { exercise, item } = items[index];
+  // A missed question is still to come, so this is not the last one yet.
+  const comesBack = result && !result.correct && run.attempts.get(index) === 1;
+  // The bar has one segment per question, not per answer: a question that
+  // comes back does not make the round look longer than it is.
+  const done = run.finished.size;
   const mode = modeOf(exercise, item);
   const ready = mode === "build" ? (response ?? []).length > 0
     : mode === "type" ? String(response ?? "").trim() !== ""
@@ -133,8 +156,13 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       ? builder({ item, response, result, onRespond })
       : chips({ exercise, item, response, result, onRespond }));
 
+  // The verdict appears where the three round buttons were, so the question
+  // and the answers keep their place when the answer is checked.
+  const after = el("div", { class: "run-after" });
+  middle.append(after);
+
   if (result) {
-    middle.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
+    after.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
       el("p", { class: "verdict-head" },
         icon(result.correct ? "check" : "close", 17),
         result.correct ? t.right : t.wrong),
@@ -144,7 +172,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
             solutionOf(exercise, item) + (mode === "build" ? (item.question ? "?" : ".") : "")),
       item.why ? el("p", { class: "verdict-why" }, item.why) : null));
   } else {
-    middle.append(el("div", { class: "run-tools" },
+    after.append(el("div", { class: "run-tools" },
       el("button", { class: "tool-round", type: "button", "aria-label": t.basics,
                      onclick: onBook }, icon("book", 19)),
       el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
@@ -155,7 +183,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
 
   const action = result
     ? el("button", { class: "button button--wide button--primary", type: "button", onclick: onNext },
-        at + 1 < items.length ? t.next : t.finishRound)
+        at + 1 < queue.length || comesBack ? t.next : t.finishRound)
     : el("button", { class: "button button--wide button--primary", type: "button",
                      disabled: ready ? null : "", onclick: () => onCheck() },
         t.checkAnswer);
@@ -179,8 +207,8 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
     el("header", { class: "run-top" },
       el("button", { class: "tool-round tool-round--solid", type: "button",
                      "aria-label": t.leaveExercise, onclick: onLeave }, icon("close", 17)),
-      steps(items.length, at + (result ? 1 : 0)),
-      el("span", { class: "run-count" }, `${at + (result ? 1 : 0)}/${items.length}`)),
+      steps(items.length, done),
+      el("span", { class: "run-count" }, `${done}/${items.length}`)),
 
     el("p", { class: "run-instruction" }, exercise.instruction),
 

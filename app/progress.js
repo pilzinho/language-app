@@ -85,17 +85,45 @@ export function dayRound(state, lessons, today = dayOf()) {
     due += status.due;
   }
 
+  // The second card always says something. In order: a chapter still to read,
+  // then questions never seen, then the chapters to look up again. A card that
+  // vanishes leaves the screen with no way back into the material.
   let next = null;
   for (const lesson of lessons) {
     const chapter = nextChapter(state, lesson);
     if (!chapter) continue;
-    const opens = lesson.exercises.filter(e => (e.needs ?? []).includes(chapter.id)).length;
     next = {
-      lesson, chapter, opens,
+      kind: "read", lesson, chapter,
+      opens: lesson.exercises.filter(e => (e.needs ?? []).includes(chapter.id)).length,
       index: lesson.chapters.indexOf(chapter) + 1,
       total: lesson.chapters.length
     };
     break;
+  }
+
+  if (!next) {
+    for (const lesson of lessons) {
+      const status = lessonStatus(state, lesson, today);
+      const fresh = status.exercises.findIndex((e, i) =>
+        e.available && e.unseen > 0 && lesson.exercises[i]);
+      if (fresh < 0) continue;
+      next = {
+        kind: "practise", lesson,
+        exercise: lesson.exercises[fresh],
+        index: status.secureExercises,
+        total: status.totalExercises
+      };
+      break;
+    }
+  }
+
+  if (!next && lessons.length) {
+    const lesson = lessons[0];
+    next = {
+      kind: "reread", lesson,
+      index: lesson.chapters.length,
+      total: lesson.chapters.length
+    };
   }
 
   return { due, dueByLesson, lessons: dueByLesson.length, next };

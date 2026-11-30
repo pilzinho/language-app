@@ -2,7 +2,12 @@
 // the day is always passed in, so tests can move time around freely.
 
 /** Days to wait after reaching each level. Level 0 and 1 come back the same day. */
-export const INTERVALS = [0, 0, 1, 3, 7, 14, 30];
+// Days until a question comes round again, by level. Level 1 is one day, not
+// zero: a question answered today is never due again today. What a learner
+// just got wrong comes back inside the same round instead (see run.js), which
+// is where repeating actually helps and where it does not distort the count
+// of what is waiting on another day.
+export const INTERVALS = [0, 1, 2, 4, 7, 14, 30];
 
 /** From this level on, a question counts as settled. */
 export const SETTLED = 4;
