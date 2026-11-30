@@ -67,18 +67,61 @@ Add `sw.js` in the repo root and register it from `index.html`.
   gone, so a reload of any route works offline. Note the app routes on the hash,
   so every route is the same document.
 - Versioning: one `const VERSION` in `sw.js`, caches named after it, old caches
-  deleted on `activate`. Think about whether to call `skipWaiting()`: taking
-  over mid-session can hand a running page a mix of old and new modules. Taking
-  effect on the next launch is the safer default. Whatever you choose, write
-  down why, in the file.
+  deleted on `activate`. Do **not** call `skipWaiting()` on install: taking
+  over mid-session can hand a running page a mix of old and new modules. It is
+  called only when the learner asks for it — see the next section.
 
-### 3. A guard against a stale precache list
+### 3. Tell the learner when a new version is waiting
+
+Ferdi wants this, so `skipWaiting()` comes back — but only on the learner's
+say-so, never on its own. The pattern:
+
+- The worker installs and waits, as it would anyway.
+- The page listens for a waiting worker (`registration.waiting`, plus
+  `updatefound` for one that arrives while the app is open).
+- When there is one, the **home screen** shows a quiet, tappable line, in the
+  register of the existing "Nichts zu wiederholen" line — not a card, not a
+  bar that floats over the app, and nothing at all during an exercise. We spent
+  a long time making sure that screen never moves under the learner's thumb.
+- Tapping it posts a message to the waiting worker, which calls
+  `skipWaiting()`; the page reloads on `controllerchange`.
+
+Two German strings are needed. Put them in `app/text.js` with the rest, nowhere
+else. Propose the wording rather than inventing it — something in the register
+of the app's other lines, e.g. a heading and a verb, not a sentence.
+
+Guard against the reload loop: reload once, not every time `controllerchange`
+fires.
+
+Also call `registration.update()` on load and when the page becomes visible, so
+a new worker is actually noticed. An installed app can go a long time without
+being closed.
+
+### 4. A kill switch
+
+This is the first service worker to go live, and a service worker is the one
+thing in a static site that can make a bad deploy stick: a browser that has
+cached a broken shell keeps serving it. Make it recoverable without the
+learner having to clear data:
+
+- If the precache step fails during `install`, do not activate a half-filled
+  cache — let the install fail, so the old worker stays in charge.
+- Honour a kill file: fetch a small file (say `sw-kill.json`) on `activate`,
+  and if it says so, delete every cache and `self.registration.unregister()`.
+  It costs ten lines and it is the difference between pushing a fix and talking
+  someone through Chrome's settings over the phone.
+
+### 5. A guard against a stale precache list
 
 Add `tools/check-cache.mjs`: it reads the precache list out of `sw.js` and
 fails if any entry is missing on disk, or if any file the app actually loads is
 missing from the list. A renamed module that silently stops being cached is the
 failure this project cannot notice by hand, and the repo's habit is that every
 such invariant gets a checker.
+
+Add an empty `.nojekyll` in the repo root while you are here: Pages runs
+Jekyll by default, which skips files and folders whose names begin with an
+underscore. It costs nothing and removes a class of confusing failures.
 
 ## Do not
 
