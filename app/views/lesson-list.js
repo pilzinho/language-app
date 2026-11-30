@@ -24,7 +24,9 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
       FILTERS.map(f => el("button", {
         class: `chip${f.id === filter ? " chip--on" : ""}`,
         type: "button",
-        "aria-pressed": f.id === filter,
+        // A string: el() drops a plain `false`, which would leave the other
+        // filters without any pressed state for a screen reader to announce.
+        "aria-pressed": String(f.id === filter),
         // The label is repeated in a data attribute so the CSS can reserve the
         // width of its bold form: selecting a filter must not widen the pill
         // and push the next one sideways.
