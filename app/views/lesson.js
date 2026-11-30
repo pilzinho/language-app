@@ -55,7 +55,11 @@ export function lessonPage({ lesson, status, myQuestions }) {
 
     el("div", { class: "big-buttons" },
       bigButton({
-        href: `#/lesson/${lesson.id}/chapters`,
+        // The button names a chapter, so it opens that chapter. The list is
+        // one tap further on, from the sheet or from the exercises.
+        href: status.nextChapter
+          ? `#/lesson/${lesson.id}/chapter/${status.nextChapter.id}`
+          : `#/lesson/${lesson.id}/chapters`,
         name: t.basics,
         iconName: "book",
         done: status.chaptersRead,

@@ -4,6 +4,7 @@
 import { el, clear, icon } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, rememberDue, markRead } from "./state.js";
+import { dayOf } from "./scheduler.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
@@ -12,6 +13,8 @@ import { chapterList, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
+import { history } from "./views/history.js";
+import { monthOf } from "./history.js";
 import { exerciseRound, dueRound, record, finish } from "./run.js";
 
 const root = document.getElementById("app");
@@ -20,7 +23,9 @@ const app = {
   state: load(),
   lessons: [],
   filter: "all",
-  run: null        // the round in progress, or null
+  run: null,       // the round in progress, or null
+  tab: "calendar",
+  month: null      // which month the calendar shows; set on first open
 };
 
 /** Everything that changes the state goes through here, so saving is not forgotten. */
@@ -50,6 +55,17 @@ function render() {
       lessons: app.lessons,
       filter: app.filter,
       onFilter: id => { app.filter = id; render(); }
+    }));
+    return;
+  }
+
+  if (name === "history") {
+    const today = dayOf();
+    app.month ??= monthOf(today);
+    root.append(history({
+      state: app.state, tab: app.tab, at: app.month, today,
+      onTab: id => { app.tab = id; render(); },
+      onMonth: at => { app.month = at; render(); }
     }));
     return;
   }

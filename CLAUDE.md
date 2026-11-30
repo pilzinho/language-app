@@ -30,7 +30,11 @@ The views never schedule anything.**
 - `app/state.js` — load, save, migrate. No DOM.
 - `app/scheduler.js` — levels, intervals, what is due, what a round draws. No DOM.
 - `app/progress.js` — derived numbers for the screens. No DOM.
-- `app/views/*` — build screens from what those three return. No scheduling.
+- `app/answers.js` — whether an answer is right. No DOM, no state.
+- `app/history.js` — reading the day log into grids and totals. No DOM.
+- `app/run.js` — puts a round together and records what comes back. No DOM.
+- `app/views/*` — build screens from what those return. No scheduling.
+- `app/main.js` — the router, and the only place that holds mutable app state.
 
 Keep that line and moving to React later is a rewrite of the views over a day,
 with the heart of the app untouched. Blur it and the choice becomes permanent.
@@ -54,6 +58,23 @@ node tools/build-index.mjs
 ```
 
 The checker is the contract. If it passes, the app can read the file.
+
+## Tests
+
+No framework, no dependencies: three scripts that either print `ok` or exit 1.
+
+```
+node tools/test-core.mjs       # dates, scheduling, points, streak, progress
+node tools/test-answers.mjs    # the answer rules, against the real lesson
+node tools/test-history.mjs    # the calendar, including leap years
+```
+
+`test-answers.mjs` checks that every item in the lesson has a reachable right
+answer. That is the one a learner would otherwise find by being stuck forever.
+
+Screens are checked in a browser at 390x844 against `design/`, which carries
+the agreed measurements. Read values out of the artboard markup rather than
+guessing them.
 
 ## Firebase
 

@@ -588,3 +588,47 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .done-foot .button { min-height: 56px; border-radius: 18px; font-size: var(--t-body); }
 .done-again { flex-grow: 1; }
 .done-on { flex-grow: 1.4; }
+
+/* --- history -------------------------------------------------------------- */
+
+.tabs { display: flex; gap: 6px; }
+.tab {
+  flex: 1 1 0; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-small);
+  background: var(--surface); color: var(--muted);
+  font-size: 13.5px;
+}
+.tab.is-on { background: var(--ink); color: var(--ground); font-weight: 700; }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head .icon-button { width: 36px; height: 36px; }
+.cal-head .icon-button[disabled] { color: var(--faint); }
+.cal-month { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  margin-top: 12px;
+}
+.cal-weekday { text-align: center; color: var(--dim); font-size: var(--t-label); font-weight: 700; }
+.cal-day {
+  height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-round);
+  color: var(--muted); font-size: 13.5px;
+}
+/* A day that was practised. The log is written as it happens, so a filled
+   day means a day someone actually sat down. */
+.cal-day.is-practised {
+  background: rgba(124, 108, 245, 0.26); color: var(--accent-ink); font-weight: 700;
+}
+.cal-day.is-today { box-shadow: 0 0 0 2px var(--accent); }
+.cal-day.is-ahead { color: var(--faint); }
+
+.tiles--three .tile { padding: 13px 10px; border-radius: var(--r-medium); }
+.tiles--three .tile-value { font-size: 19px; }
+.tiles--three .tile-label { font-size: 11.5px; }
+
+.day-row { gap: 12px; }
+.day-row .row-title { font-size: 14.5px; }
+.day-points { flex: none; color: var(--accent-ink); font-size: 14.5px; font-weight: 700; }

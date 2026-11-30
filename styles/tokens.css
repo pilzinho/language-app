@@ -22,6 +22,7 @@
   --accent:        #7C6CF5;
   --accent-soft:   rgba(124, 108, 245, 0.16);
   --accent-fill:   linear-gradient(160deg, #8E7FFF 0%, #6655E8 100%);
+  --accent-ink:    #B9AEFF;   /* accent as text on the dark ground */
   --on-accent:     #FFFFFF;
   --on-accent-dim: rgba(255, 255, 255, 0.78);
   --on-accent-sep: rgba(255, 255, 255, 0.24);

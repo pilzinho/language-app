@@ -102,6 +102,31 @@ export const t = {
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",
 
+  // history
+  back: "Zurück",
+  calendar: "Kalender",
+  asList: "Liste",
+  weekdayLetters: ["M", "D", "M", "D", "F", "S", "S"],
+  previousMonth: "Vorheriger Monat",
+  nextMonth: "Nächster Monat",
+  monthName: (year, month) =>
+    new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" })
+      .format(new Date(Date.UTC(year, month - 1, 1))),
+  dayName: day => {
+    const date = new Date(`${day}T12:00:00Z`);
+    const weekday = new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(date);
+    const rest = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short", timeZone: "UTC" }).format(date);
+    return `${weekday} ${rest}`;
+  },
+  questionCount: n => (n === 1 ? "1 Frage" : `${n} Fragen`),
+  fromLessons: n => (n === 1 ? "aus 1 Lektion" : `aus ${n} Lektionen`),
+  rightShare: p => `${p} % richtig`,
+  daysPractised: "Tage geübt",
+  longestStreak: "längste Serie",
+  pointsNumber: n => nf.format(n),
+  pointsLabel: "Punkte",
+  noDays: "Hier steht, sobald du geübt hast.",
+
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
