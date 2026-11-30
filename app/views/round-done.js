@@ -46,8 +46,8 @@ function scoreRing(right, total, celebrate) {
  * value above label, which read as "erreicht Tagesziel" and looked like a pair
  * of buttons that could not be pressed. A fact is a line, not a control.
  */
-function fact(mark, text, note) {
-  return el("div", { class: "fact" },
+function fact(mark, text, note, won) {
+  return el("div", { class: `fact${won ? " fact--won" : ""}` },
     el("span", { class: "fact-mark" }, mark),
     el("span", { class: "fact-body" },
       el("p", { class: "fact-text" }, text),
@@ -59,10 +59,12 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
   return el("div", { class: "facts" },
     fact(icon(reachedGoal ? "check" : "target", 18),
          reachedGoal ? t.goalDone : t.goalLeft(left),
-         reachedGoal ? t.pointsToday(dayPoints) : null),
+         reachedGoal ? t.pointsToday(dayPoints) : null,
+         reachedGoal),
     fact(icon("flame", 18),
          streak.days > 0 ? t.streakLine(streak.days) : t.streakNone,
-         streak.days > 0 ? null : t.streakStarts));
+         streak.days > 0 ? null : t.streakStarts,
+         streak.days > 0));
 }
 
 export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
@@ -83,13 +85,16 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
     el("div", { class: "done-middle" },
       headline.celebrate ? el("div", { class: "done-glow", "aria-hidden": "true" }) : null,
 
-      el("div", { class: "done-head" },
-        headline.mark,
-        el("h1", {}, headline.text)),
+      // The score is one block so that the two facts below it can take the
+      // whole of the space that is left and sit in the middle of it.
+      el("div", { class: "done-score" },
+        el("div", { class: "done-head" },
+          headline.mark,
+          el("h1", {}, headline.text)),
 
-      scoreRing(right, total, headline.celebrate),
+        scoreRing(right, total, headline.celebrate),
 
-      el("p", { class: "done-points" }, `+${earned}`),
+        el("p", { class: "done-points" }, `+${earned}`)),
 
       dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
 

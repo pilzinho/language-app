@@ -173,6 +173,9 @@ export function glossary() {
 
     section(t.words,
       entry(el("span", { class: "entry-word" }, "%"), t.secureWord, t.explainSecure),
+      entry(el("span", { class: "entry-bar" },
+              el("span", { class: "entry-bar-met" }), el("span", { class: "entry-bar-fill" })),
+            t.barWord, t.explainBar),
       entry(el("span", { class: "entry-word" }, "⟳"), t.dueWord, t.explainDue),
       entry(el("span", { class: "entry-word" }, "150"), t.dailyGoalWord, t.explainDailyGoal),
       entry(icon("flame", 22), t.streak, t.explainStreak),

@@ -156,16 +156,13 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       ? builder({ item, cards, response, result, onRespond })
       : chips({ exercise, item, response, result, onRespond }));
 
-  // The verdict has a slot of its own that is there whether or not it holds
-  // anything, so checking an answer does not move the question. The three
-  // tools stay below it: they are wanted most right after a mistake, which is
-  // exactly when they used to disappear.
+  // The verdict opens under the answers. Nothing above it moves, because the
+  // screen is anchored at the top rather than centred.
   const after = el("div", { class: "run-after" });
   middle.append(after);
 
-  const verdictSlot = el("div", { class: "verdict-slot" });
   if (result) {
-    verdictSlot.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
+    after.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
       el("p", { class: "verdict-head" },
         icon(result.correct ? "check" : "close", 17),
         result.correct ? t.right : t.wrong),
@@ -176,14 +173,17 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       item.why ? el("p", { class: "verdict-why" }, item.why) : null));
   }
 
-  after.append(verdictSlot,
-    el("div", { class: "run-tools" },
-      el("button", { class: "tool-round", type: "button", "aria-label": t.basics,
-                     onclick: onBook }, icon("book", 19)),
-      el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
-                     "aria-label": t.remind, onclick: onRemind }, icon("bookmark", 19)),
-      el("button", { class: "tool-round", type: "button", "aria-label": t.askAboutThis,
-                     onclick: onAsk }, icon("question", 19))));
+  // The three tools live in the foot, which is stuck to the bottom of the
+  // screen. Anywhere in the flow of the question they were pushed about by
+  // whatever appeared above them; here they cannot move at all, and they sit
+  // apart from the question instead of among the answers.
+  const tools = el("div", { class: "run-tools" },
+    el("button", { class: "tool-round", type: "button", "aria-label": t.basics,
+                   onclick: onBook }, icon("book", 19)),
+    el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
+                   "aria-label": t.remind, onclick: onRemind }, icon("bookmark", 19)),
+    el("button", { class: "tool-round", type: "button", "aria-label": t.askAboutThis,
+                   onclick: onAsk }, icon("question", 19)));
 
   const action = result
     ? el("button", { class: "button button--wide button--primary", type: "button", onclick: onNext },
@@ -222,7 +222,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
 
     middle,
 
-    el("div", { class: "run-foot" }, action));
+    el("div", { class: "run-foot" }, tools, action));
 }
 
 /**

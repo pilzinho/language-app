@@ -482,8 +482,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* --- the run -------------------------------------------------------------- */
 
+/* A fixed frame: header, a middle that scrolls on its own, and a foot. The
+   page itself never scrolls, so the three tools and the check button are in
+   the same place from the first question to the last, whatever opens above
+   them and however short the screen is. */
 .run {
-  min-height: 100dvh; max-width: 440px; margin-inline: auto;
+  height: 100dvh; overflow: hidden;
+  max-width: 440px; margin-inline: auto;
   display: flex; flex-direction: column;
   padding:
     max(var(--gap-4), env(safe-area-inset-top))
@@ -518,22 +523,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    below the answers pushed the question upwards; now the question sits where
    it sat, and the verdict simply opens underneath. */
 .run-middle {
-  flex-grow: 1;
+  flex-grow: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column;
   align-items: center; justify-content: flex-start; gap: var(--gap-6);
   padding: var(--gap-6) 6px var(--gap-5);
 }
-/* Under the answers: a slot that holds the verdict once there is one, and
-   below it the three round buttons, which stay put the whole time. The slot
-   keeps its height while it is empty, so checking an answer moves nothing. */
-.run-after {
-  width: 100%;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
-}
-/* No reserved height: with the screen anchored at the top, the verdict can
-   open to whatever size it needs without moving anything above it. */
-.verdict-slot { width: 100%; }
-.verdict-slot:empty { display: none; }
+/* Where the verdict opens. No reserved height: with the screen anchored at
+   the top it can be any size without moving anything above it. */
+.run-after { width: 100%; }
+.run-after:empty { display: none; }
 
 .ask {
   font-family: var(--font-display); font-weight: 700;
@@ -612,8 +611,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: var(--t-body);
 }
 
-.run-tools { display: flex; gap: 11px; }
-.run-tools .tool-round { width: 46px; height: 46px; }
+/* In the foot, above the button that ends the question: a fixed place that
+   nothing can push around, and far enough from the answers to read as a
+   different kind of thing. */
+.run-tools { display: flex; justify-content: center; gap: 11px; padding-bottom: 12px; }
+.run-tools .tool-round { width: 44px; height: 44px; }
 
 .verdict { width: 100%; border-radius: 18px; padding: var(--gap-4); background: var(--surface); }
 .verdict--right { background: var(--right-faint); }
@@ -624,14 +626,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .verdict-solution { margin-top: 8px; font-size: 17px; font-weight: 700; }
 .verdict-why { margin-top: 6px; color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
 
-/* On a tall phone nothing scrolls and this changes nothing. On a short one the
-   question can run past the fold, and the button that ends the question has to
-   stay where the thumb is. */
-.run-foot {
-  position: sticky; bottom: 0;
-  padding-top: var(--gap-4); padding-bottom: 2px;
-  background: var(--ground);
-}
+.run-foot { flex: none; padding-top: var(--gap-4); background: var(--ground); }
 .run-foot .button--wide { min-height: 58px; border-radius: 18px; font-size: 17px; }
 .button[disabled] { opacity: .45; }
 
@@ -657,11 +652,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     max(var(--gap-4), env(safe-area-inset-top)) max(var(--page-x), env(safe-area-inset-right))
     max(var(--gap-5), env(safe-area-inset-bottom)) max(var(--page-x), env(safe-area-inset-left));
 }
+/* The score sits at the top of the middle, and the two facts take the space
+   that is left, centred in it — so they land halfway between the points and
+   the buttons instead of hanging under the score. */
 .done-middle {
   flex-grow: 1; position: relative;
   display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: var(--gap-6);
-  padding: 0 var(--gap-4);
+  align-items: center; justify-content: flex-start;
+  padding: var(--gap-5) var(--gap-4) 0;
+}
+.done-score {
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-6);
 }
 .done-middle > * { position: relative; }
 .done-glow {
@@ -699,17 +701,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .done--celebrate .done-points { color: var(--celebrate); }
 
-/* Two facts about the day, read as sentences. No fill and no rounded box:
-   they are not buttons and must not look like a pair that can be pressed. */
-.facts { width: 100%; display: flex; flex-direction: column; }
-.fact {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 13px 2px;
-  border-top: 1px solid var(--surface-2);
-  text-align: left;
+/* Two facts about the day, read as sentences. No fill, no box and no rules
+   between them: they are not buttons, and the screen is quiet enough that
+   lines are not needed to tell two sentences apart. The block floats in the
+   space between the score and the buttons. */
+.facts {
+  width: 100%; margin-block: auto;
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap-4);
 }
-.fact:last-child { border-bottom: 1px solid var(--surface-2); }
-.fact-mark { flex: none; margin-top: 1px; color: var(--muted); }
+.fact {
+  display: flex; align-items: baseline; gap: 10px;
+  text-align: center;
+}
+.fact-mark { flex: none; color: var(--muted); }
+/* The rare colour, and only where something was actually reached: a goal met
+   and a streak that is running. Not on a goal still ahead. */
+.fact--won .fact-mark { color: var(--celebrate); }
 .fact-body { min-width: 0; }
 .fact-text { font-size: 15px; font-weight: 700; }
 .fact-note { margin-top: 3px; color: var(--muted); font-size: 13px; }
@@ -720,9 +727,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tile-label { margin-top: 5px; color: var(--muted); font-size: 12px; }
 
 .done-foot { display: flex; gap: 10px; padding-top: var(--gap-4); }
-.done-foot .button { min-height: 56px; border-radius: 18px; font-size: var(--t-body); }
-.done-again { flex-grow: 1; }
-.done-on { flex-grow: 1.4; }
+/* Neither label may break across two lines, so the secondary button takes
+   only the width its words need and the primary one keeps the rest. */
+.done-foot .button {
+  min-height: 56px; padding-inline: 16px;
+  border-radius: 18px; font-size: var(--t-body);
+  white-space: nowrap;
+}
+.done-again { flex: 0 1 auto; }
+.done-on { flex: 1 1 auto; }
 
 /* --- history -------------------------------------------------------------- */
 
@@ -823,6 +836,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row--question .tool-round { width: 36px; height: 36px; }
 .question-text { font-size: 15px; line-height: 1.4; }
 .row--question .row-note { margin-top: 5px; }
+
+/* The progress bar, shown small in the glossary beside its explanation. */
+.entry-bar {
+  position: relative; display: block; width: 26px; height: 4px; margin-top: 9px;
+  border-radius: var(--r-round); background: var(--surface-2);
+}
+.entry-bar-met, .entry-bar-fill {
+  position: absolute; left: 0; top: 0; height: 4px; border-radius: var(--r-round);
+  background: var(--accent);
+}
+.entry-bar-met { width: 70%; opacity: 0.34; }
+.entry-bar-fill { width: 30%; }
 
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 /* The selection is an outline, not a border: a border is part of the box, and
