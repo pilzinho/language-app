@@ -122,3 +122,32 @@
   --accent-faint:  rgba(13, 121, 160, 0.14);
   --accent-strong: rgba(13, 121, 160, 0.30);
 }
+
+/* The four above sit within a few steps of each other in hue, because right,
+   wrong and the reward colour take up most of the wheel. These two differ in
+   lightness instead, which the eye separates just as readily. */
+
+[data-accent="indigo"] {
+  --accent:      #5B5BD6;
+  --accent-soft: rgba(91, 91, 214, 0.20);
+  --accent-fill: linear-gradient(160deg, #5A57DE 0%, #3F3BAE 100%);
+  --accent-ink:  #A7A6F5;
+  --accent-faint:  rgba(91, 91, 214, 0.14);
+  --accent-strong: rgba(91, 91, 214, 0.30);
+}
+
+/* The one light accent. White on it is unreadable, so the text that sits on
+   the accent turns dark here — the only accent that moves those tokens. */
+[data-accent="himmel"] {
+  --accent:      #7FC8F8;
+  --accent-soft: rgba(127, 200, 248, 0.18);
+  --accent-fill: linear-gradient(160deg, #96D4FA 0%, #63B6EE 100%);
+  --accent-ink:  #BFE4FC;
+  --accent-faint:  rgba(127, 200, 248, 0.12);
+  --accent-strong: rgba(127, 200, 248, 0.34);
+
+  --on-accent:     #0B1A24;
+  --on-accent-dim: rgba(11, 26, 36, 0.78);
+  --on-accent-sep: rgba(11, 26, 36, 0.20);
+  --on-accent-box: rgba(11, 26, 36, 0.12);
+}

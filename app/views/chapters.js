@@ -36,8 +36,40 @@ export function chapterList({ lesson, state }) {
     el("div", { class: "list" }, ...rows));
 }
 
+/**
+ * Chapters that list verbs by preposition are written as a heading followed by
+ * its rows. Two of them run to sixteen screens, which is fine to read through
+ * once and miserable to look something up in, so each group becomes a section
+ * that folds. Whether it starts open is the caller's business: reading wants
+ * it open, looking up wants the list of headings first.
+ *
+ * Nothing new is asked of the lesson file — the structure already says which
+ * chapters have groups.
+ */
+function foldGroups(body, open) {
+  for (const head of [...body.querySelectorAll("h3.grp")]) {
+    // A group runs to the next group heading, not merely to the next element:
+    // some groups open with a sentence before their rows.
+    const inside = [];
+    for (let node = head.nextElementSibling; node; node = node.nextElementSibling) {
+      if (node.matches("h3.grp")) break;
+      inside.push(node);
+    }
+    if (inside.length === 0) continue;
+
+    const box = el("details", { class: "grp-box" });
+    if (open) box.setAttribute("open", "");
+    const summary = el("summary", { class: "grp-head" });
+    while (head.firstChild) summary.append(head.firstChild);
+    summary.append(el("span", { class: "grp-chevron" }, icon("forward", 16)));
+
+    head.replaceWith(box);
+    box.append(summary, ...inside);
+  }
+}
+
 /** The chapter's own text. The same body whether it is a page or a sheet. */
-function chapterBody(chapter, className) {
+function chapterBody(chapter, className, { foldedShut = false } = {}) {
   const body = el("div", { class: className });
   // The chapter is authored HTML from the lesson file, not learner input.
   body.innerHTML = chapter.html;
@@ -46,6 +78,7 @@ function chapterBody(chapter, className) {
   for (const box of body.querySelectorAll(".rule")) {
     box.prepend(el("p", { class: "rule-head" }, icon("idea", 18), t.theRule));
   }
+  foldGroups(body, !foldedShut);
   return body;
 }
 
@@ -81,7 +114,9 @@ export function chapterPage({ lesson, chapter, action, backHref }) {
  */
 export function chapterSheet({ lesson, chapter, behind, action, closeHref }) {
   const index = lesson.chapters.indexOf(chapter) + 1;
-  const body = chapterBody(chapter, "sheet-body");
+  // Looking something up: the groups start shut, so the headings are the
+  // first thing on the screen instead of the sixteenth.
+  const body = chapterBody(chapter, "sheet-body", { foldedShut: true });
 
   return el("div", { class: "sheet-screen" },
     el("div", { class: "sheet-behind", "aria-hidden": "true" }, behind ?? null),

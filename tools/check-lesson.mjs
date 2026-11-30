@@ -39,6 +39,14 @@ for (const [i, c] of (lesson.chapters ?? []).entries()) {
   for (const tag of c.html.match(/<a\b|<button\b|onclick=/g) ?? []) {
     fail(at, `html carries "${tag}" — chapters hold no links, buttons or handlers`);
   }
+  // A group heading folds everything up to the next one. So in a chapter that
+  // has group headings, nothing may come between the first heading and the
+  // start of the chapter except its opening text — rows above the first
+  // heading would belong to no group and stay open while the rest folds.
+  const firstHead = c.html.indexOf('<h3 class="grp">');
+  if (firstHead >= 0 && c.html.slice(0, firstHead).includes('class="rows"')) {
+    fail(at, "rows appear before the first group heading, so they sit in no group");
+  }
 }
 if (chapterIds.size === 0) fail("lesson", "no chapters");
 

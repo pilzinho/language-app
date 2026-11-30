@@ -334,9 +334,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .sheet-body {
   flex-grow: 1; min-height: 0;
+  /* Scrolling in one direction makes the browser clip in both, which cut the
+     focus ring off the sides of the question field. The few pixels of inner
+     padding give the ring room; the negative margin keeps the text where it
+     was. */
   overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: var(--gap-4) 0 var(--gap-4);
+  padding: var(--gap-4) 4px; margin-inline: -4px;
   font-size: 15px; line-height: 1.5;
 }
 .sheet-foot {
@@ -361,6 +365,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin-top: var(--gap-5);
   font-family: var(--font-display); font-weight: 700; font-size: 17px;
 }
+
+/* A group of the chapter, folded. The heading has to be findable while
+   scrolling past it, so it gets a rule above and sticks to the top of the
+   screen while its own rows go by. */
+.grp-box { margin-top: var(--gap-5); border-top: 1px solid var(--surface-2); }
+.grp-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 0;
+  background: var(--surface);
+  font-family: var(--font-display); font-weight: 700; font-size: 17px;
+  cursor: pointer; list-style: none;
+}
+.grp-head::-webkit-details-marker { display: none; }
+.grp-chevron {
+  margin-left: auto; color: var(--muted);
+  transform: rotate(90deg); transition: transform .15s;
+}
+.grp-box[open] .grp-chevron { transform: rotate(-90deg); }
+.chapter-body .grp-head { background: var(--ground); }
 .sheet-body .prep, .chapter-body .prep, .sheet-body .gtitle, .chapter-body .gtitle {
   display: inline-flex; align-items: center;
   padding: 3px 11px; border-radius: var(--r-round);
@@ -793,21 +817,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .text-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-.swatches { display: flex; gap: 10px; }
+/* A written-down question: the text itself carries the row, so it is set at
+   reading size rather than as a title. */
+.row--question { align-items: flex-start; gap: 10px; }
+.row--question .tool-round { width: 36px; height: 36px; }
+.question-text { font-size: 15px; line-height: 1.4; }
+.row--question .row-note { margin-top: 5px; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The selection is an outline, not a border: a border is part of the box, and
+   a 2px transparent one against a 99px radius left the circles flattened at
+   the top and bottom. An outline is drawn outside the box and changes nothing
+   about its shape. */
 .swatch {
-  width: 48px; height: 48px;
+  width: 48px; height: 48px; flex: none;
   display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-round);
-  border: 2px solid transparent;
+  border: 0; border-radius: var(--r-round);
   color: var(--on-accent);
 }
-.swatch.is-on { border-color: var(--ink); }
+.swatch.is-on { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* Each swatch shows its own colour, not the one currently in force, so the
    choice can be seen before it is made. */
-.swatch--violett { background: linear-gradient(160deg, #7A68FF 0%, #6150E0 100%); }
-.swatch--blau    { background: linear-gradient(160deg, #3D86F5 0%, #2A6FD8 100%); }
-.swatch--purpur  { background: linear-gradient(160deg, #AE52EC 0%, #8E3ACB 100%); }
 .swatch--teal    { background: linear-gradient(160deg, #0295CA 0%, #125D78 100%); }
+.swatch--himmel  { background: linear-gradient(160deg, #96D4FA 0%, #63B6EE 100%); color: #0B1A24; }
+.swatch--blau    { background: linear-gradient(160deg, #3D86F5 0%, #2A6FD8 100%); }
+.swatch--indigo  { background: linear-gradient(160deg, #5A57DE 0%, #3F3BAE 100%); }
+.swatch--violett { background: linear-gradient(160deg, #7A68FF 0%, #6150E0 100%); }
+.swatch--purpur  { background: linear-gradient(160deg, #AE52EC 0%, #8E3ACB 100%); }
 
 .tool-mark {
   width: 36px; height: 36px; flex: none;

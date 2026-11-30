@@ -8,7 +8,7 @@ export const VERSION = 1;
 
 /** The accents the account screen offers. "violett" is the default and is
     defined in tokens.css itself; the rest are blocks further down that file. */
-export const ACCENTS = ["violett", "blau", "purpur", "teal"];
+export const ACCENTS = ["teal", "himmel", "blau", "indigo", "violett", "purpur"];
 const KEY = "language-app";
 
 export const empty = () => ({

@@ -8,7 +8,7 @@ import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
-import { lessonPage } from "./views/lesson.js";
+import { lessonPage, questionList } from "./views/lesson.js";
 import { chapterList, chapterPage, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
@@ -144,6 +144,21 @@ function lessonRoute(lesson, rest) {
       lesson,
       status: status(),
       myQuestions: app.state.myQuestions.filter(q => String(q.lessonId) === String(lesson.id)).length
+    });
+  }
+
+  if (part === "questions") {
+    return questionList({
+      lesson,
+      questions: app.state.myQuestions
+        .filter(q => String(q.lessonId) === String(lesson.id))
+        .sort((a, b) => b.at - a.at),
+      onDelete: id => {
+        update(state => {
+          state.myQuestions = state.myQuestions.filter(q => q.id !== id);
+        });
+        render();
+      }
     });
   }
 

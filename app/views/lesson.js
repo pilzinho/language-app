@@ -43,6 +43,47 @@ function bigButton({ href, name, iconName, done, total, lines, accent }) {
         el("p", { class: "big-note" }, lines.note))));
 }
 
+/**
+ * The questions written down during a round. They go nowhere yet: there is no
+ * one to answer them until the teacher's account exists. Until then this is
+ * the place they can be found again, next to the exercise they came from.
+ */
+export function questionList({ lesson, questions, onDelete }) {
+  // Short month: the exercise name and the date share one line, and
+  // "29. November" pushed it onto two.
+  const when = at => new Intl.DateTimeFormat("de-DE",
+    { day: "numeric", month: "short" }).format(new Date(at));
+
+  return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: `#/lesson/${lesson.id}` },
+        icon("back", 16), displayTitle(lesson))),
+    el("h1", { class: "page-title" }, t.myQuestions),
+
+    questions.length
+      ? el("div", { class: "list" },
+          ...questions.map(q => {
+            const exercise = lesson.exercises.find(e => e.id === q.where);
+            return el("div", { class: "row row--question" },
+              el("span", { class: "row-body" },
+                el("p", { class: "question-text" }, q.text),
+                el("p", { class: "row-note" },
+                  exercise
+                    ? `${exercise.shortTitle || exercise.title} · ${when(q.at)}`
+                    : when(q.at))),
+              exercise
+                ? el("a", { class: "tool-round", "aria-label": t.toTheExercise,
+                            href: `#/lesson/${lesson.id}/run/${exercise.id}` },
+                    icon("practise", 18))
+                : null,
+              el("button", { class: "tool-round", type: "button",
+                             "aria-label": t.deleteQuestion,
+                             onclick: () => onDelete(q.id) },
+                icon("close", 16)));
+          }))
+      : el("p", { class: "block-note" }, t.noQuestionsYet));
+}
+
 export function lessonPage({ lesson, status, myQuestions }) {
   return el("div", { class: "screen screen--lesson" },
     el("header", { class: "topbar" },
@@ -78,13 +119,15 @@ export function lessonPage({ lesson, status, myQuestions }) {
 
     el("div", { class: "spacer" }),
 
+    // There was a second tool here, "Statistik". It would have been a page of
+    // numbers one tap away from the numbers already on this screen, and the
+    // one useful thing on it — the questions that still wobble — is what the
+    // repeat round already serves first. So it is gone rather than built.
     el("div", { class: "lesson-tools" },
       el("a", { class: "tool", href: `#/lesson/${lesson.id}/questions` },
         icon("question", 15),
         // At zero the number would only say that there is nothing to see.
-        myQuestions > 0 ? `${t.myQuestions} ${myQuestions}` : t.myQuestions),
-      el("a", { class: "tool", href: `#/lesson/${lesson.id}/stats` },
-        icon("chart", 15), t.statistics)),
+        myQuestions > 0 ? `${t.myQuestions} ${myQuestions}` : t.myQuestions)),
 
     el("p", { class: "lesson-code" }, lesson.code));
 }

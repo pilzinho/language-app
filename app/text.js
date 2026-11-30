@@ -5,7 +5,6 @@
 const nf = new Intl.NumberFormat("de-DE");
 
 export const t = {
-  appName: "Sofia lernt Deutsch",
 
   // status
   streakDays: n => (n === 1 ? "1 Tag" : `${n} Tage`),
@@ -32,11 +31,9 @@ export const t = {
   lessons: "Lektionen",
   secure: p => `${p} % sicher`,
   dueCount: n => `${n} wiederholen`,
-  nothingToRepeat: "heute nichts zu wiederholen",
   notStarted: (chapters, exercises) => `${chapters} Kapitel · ${exercises} Übungen`,
   noLessons: "Noch keine Lektionen",
   noneMatch: "Hier steht gerade nichts.",
-  noLessonsHint: "Sobald eine Lektion dazukommt, steht sie hier.",
 
   // lesson page
   basics: "Grundlagen",
@@ -52,7 +49,9 @@ export const t = {
   startPractising: "Übungen starten",
   exerciseCount: n => (n === 1 ? "1 Übung" : `${n} Übungen`),
   myQuestions: "Meine Fragen",
-  statistics: "Statistik",
+  noQuestionsYet: "Mit dem Fragezeichen im Durchgang schreibst du hier eine Frage auf.",
+  toTheExercise: "Zur Übung",
+  deleteQuestion: "Frage löschen",
 
   // chapters and exercises
   exercises: "Übungen",
@@ -96,9 +95,6 @@ export const t = {
   bestRound: "Beste Runde bisher",
   goalReached: "Tagesziel erreicht",
   roundDone: "Runde geschafft",
-  reached: "erreicht",
-  notYet: "noch nicht",
-  dailyGoal: "Tagesziel",
   streak: "Serie",
   // The end of a round reads as two sentences, not as two labelled boxes.
   goalDone: "Tagesziel erreicht",
@@ -139,8 +135,7 @@ export const t = {
   // account
   account: "Konto",
   signIn: "Anmeldung",
-  notSignedIn: "Noch nicht angemeldet. Dein Fortschritt liegt nur auf diesem Gerät.",
-  whySignIn: "Mit einem Konto liegt dein Fortschritt nicht nur auf diesem Gerät. Üben geht auch ohne.",
+  whySignIn: "Damit dein Fortschritt nicht nur auf diesem Gerät liegt. Üben geht auch ohne Konto.",
   email: "E-Mail",
   password: "Passwort",
   passwordPlaceholder: "mindestens 6 Zeichen",
@@ -159,15 +154,13 @@ export const t = {
   signUpFailed: "Anlegen fehlgeschlagen",
   signInFailed: "Anmelden fehlgeschlagen",
   needEmailAndPassword: "Bitte E-Mail und Passwort eingeben.",
-  noName: "Ohne Namen",
   yourName: "Dein Name",
   namePlaceholder: "Sofia",
-  nameHint: "Nur für die Begrüßung und später für die Bestenliste unter Freunden.",
   colour: "Farbe",
-  colourHint: "Gilt überall in der App. Ändert nichts an deinem Fortschritt.",
-  accentName: { violett: "Violett", blau: "Blau", purpur: "Purpur", teal: "Teal" },
+  accentName: { teal: "Teal", himmel: "Himmel", blau: "Blau",
+                indigo: "Indigo", violett: "Violett", purpur: "Purpur" },
   markedSection: "Vorgemerkt",
-  nothingMarked: "Noch nichts vorgemerkt. Das Lesezeichen im Durchgang legt eine Übung hierher.",
+  nothingMarked: "Mit dem Lesezeichen-Symbol legst du eine Übung hier ab.",
   more: "Mehr",
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
@@ -176,13 +169,10 @@ export const t = {
   friends: "Freunde",
   friendsNote: "Über einen Code verbinden, Bestenliste, Wochenwette",
   deleteAccount: "Konto löschen",
-  deleteAccountNote: "Entfernt alles, auch auf anderen Geräten",
   notYetBuilt: "kommt noch",
   lessonsLoaded: n => (n === 1 ? "1 Lektion geladen" : `${n} Lektionen geladen`),
-  backupSaved: "Sicherung gespeichert.",
 
   // glossary
-  glossaryLead: "Was die Symbole und Zahlen in der App bedeuten.",
   symbols: "Symbole",
   words: "Zahlen und Wörter",
   badges: "Abzeichen",
@@ -190,10 +180,10 @@ export const t = {
   explainBasics: "Die Kapitel zum Lesen. Sie schalten die Übungen frei, die darauf aufbauen.",
   explainPractise: "Die Übungen der Lektion.",
   explainRemind: "Legt eine Übung auf die Liste im Konto, damit du sie wiederfindest.",
-  explainAsk: "Schreibt eine Frage auf, die du später stellen willst. Sie geht nirgendwohin, bis du es willst.",
+  explainAsk: "Schreibt eine Frage auf, die du später stellen willst.",
   explainHistory: "Der Kalender: an welchen Tagen du geübt hast.",
   secureWord: "sicher",
-  explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher, wenn du sie viermal hintereinander richtig hattest.",
+  explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher nach vier richtigen Antworten — frühestens nach einer Woche, weil der Abstand dazwischen wächst.",
   dueWord: "zu wiederholen",
   explainDue: "Fragen, deren Abstand abgelaufen ist. Der Abstand wächst mit jeder richtigen Antwort: 1, 2, 4, 7, 14, 30 Tage.",
   explainStreak: "Tage hintereinander, an denen du das Tagesziel erreicht hast. Ein Tag ohne reicht, und sie beginnt von vorn.",

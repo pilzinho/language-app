@@ -123,12 +123,10 @@ export function account({ state, lessons, marked, cloud, form,
           class: "text-field", type: "text", value: name, maxlength: "40",
           placeholder: t.namePlaceholder, autocomplete: "given-name",
           onchange: event => onName(event.target.value.trim())
-        })),
-      el("p", { class: "block-note" }, t.nameHint)),
+        }))),
 
     section(t.colour,
-      accentPicker(state.settings.accent, onAccent),
-      el("p", { class: "block-note" }, t.colourHint)),
+      accentPicker(state.settings.accent, onAccent)),
 
     section(t.markedSection,
       marked.length
@@ -164,7 +162,6 @@ export function glossary() {
     el("header", { class: "topbar" },
       el("a", { class: "back", href: "#/account" }, icon("back", 16), t.account)),
     el("h1", { class: "page-title" }, t.glossary),
-    el("p", { class: "lead" }, t.glossaryLead),
 
     section(t.symbols,
       entry(icon("repeat", 22), t.repeat, t.explainRepeat),
