@@ -849,20 +849,22 @@ export default {
     },
     {
       "id": "u5",
-      "title": "Zweiteilige Präpositionen vervollständigen",
+      "title": "Zweiteilige Präpositionen einsetzen",
       "type": "gap",
       "difficulty": "hard",
       "pick": 10,
       "needs": [
         "g5"
       ],
-      "instruction": "Welcher Teil fehlt? Tippe den zweiten Teil der zweiteiligen Präposition an. Achtung: zu + dem = zum, zu + der = zur.",
-      "shortTitle": "Zweiteilige ergänzen",
+      "instruction": "Schreib die beiden Teile in die Lücken. Stehen sie zusammen oder getrennt? Achtung: zu + dem = zum, zu + der = zur.",
+      "shortTitle": "Zweiteilige einsetzen",
       "bank": [
         "an",
         "auf",
         "aus",
+        "bis",
         "hin",
+        "innerhalb",
         "von",
         "zum",
         "zur"
@@ -870,122 +872,122 @@ export default {
       "items": [
         {
           "key": "u5-8w27",
-          "text": "Von nächster Woche {an} arbeite ich im Homeoffice.",
+          "text": "{Von} nächster Woche {an} arbeite ich im Homeoffice.",
           "why": "von … an = ab (Startpunkt in der Zeit)"
         },
         {
           "key": "u5-49z9",
-          "text": "Innerhalb {von} drei Stunden war alles fertig.",
+          "text": "{Innerhalb} {von} drei Stunden war alles fertig.",
           "why": "innerhalb von = nicht länger als"
         },
         {
           "key": "u5-29hq",
-          "text": "Auf ihre Bitte {hin} habe ich das Fenster geschlossen.",
+          "text": "{Auf} ihre Bitte {hin} habe ich das Fenster geschlossen.",
           "why": "auf … hin = als Reaktion auf"
         },
         {
           "key": "u5-asj4",
-          "text": "Bis {auf} den Nachtisch hat mir alles geschmeckt.",
+          "text": "{Bis} {auf} den Nachtisch hat mir alles geschmeckt.",
           "why": "bis auf = außer"
         },
         {
           "key": "u5-jzfr",
-          "text": "Von meinem Balkon {aus} sieht man die Berge.",
+          "text": "{Von} meinem Balkon {aus} sieht man die Berge.",
           "why": "von … aus = Ausgangspunkt"
         },
         {
           "key": "u5-c8ko",
-          "text": "Bis {zum} Bahnhof sind es nur fünf Minuten.",
+          "text": "{Bis} {zum} Bahnhof sind es nur fünf Minuten.",
           "why": "bis zu + dem = bis zum (Endpunkt)"
         },
         {
           "key": "u5-pad6",
-          "text": "Von mir {aus} kann das Meeting jetzt stattfinden.",
+          "text": "{Von} mir {aus} kann das Meeting jetzt stattfinden.",
           "why": "von mir aus = ich bin einverstanden"
         },
         {
           "key": "u5-9tj6",
-          "text": "Von Montag {an} arbeite ich in eurem Team.",
+          "text": "{Von} Montag {an} arbeite ich in eurem Team.",
           "why": "von … an = ab Montag"
         },
         {
           "key": "u5-w0r5",
-          "text": "Bis {auf} Jens sind heute alle anwesend.",
+          "text": "{Bis} {auf} Jens sind heute alle anwesend.",
           "why": "bis auf Jens = alle außer Jens"
         },
         {
           "key": "u5-2ntn",
-          "text": "Bitte sag mir innerhalb {von} zwei Tagen Bescheid.",
+          "text": "Bitte sag mir {innerhalb} {von} zwei Tagen Bescheid.",
           "why": "innerhalb von = in maximal zwei Tagen"
         },
         {
           "key": "u5-mb8e",
-          "text": "Auf deinen Rat {hin} verschieben wir die Deadline.",
+          "text": "{Auf} deinen Rat {hin} verschieben wir die Deadline.",
           "why": "auf … hin = weil du es geraten hast"
         },
         {
           "key": "u5-zl7f",
-          "text": "Bis {zur} nächsten Haltestelle gehe ich zu Fuß.",
+          "text": "{Bis} {zur} nächsten Haltestelle gehe ich zu Fuß.",
           "why": "bis zu + der = bis zur"
         },
         {
           "key": "u5-x464",
-          "text": "Von hier {aus} sind es nur zwei Kilometer.",
+          "text": "{Von} hier {aus} sind es nur zwei Kilometer.",
           "why": "von … aus = Ausgangspunkt"
         },
         {
           "key": "u5-e4u4",
-          "text": "Bis {auf} einen kleinen Fehler war alles richtig.",
+          "text": "{Bis} {auf} einen kleinen Fehler war alles richtig.",
           "why": "bis auf = außer"
         },
         {
           "key": "u5-xxay",
-          "text": "Auf seine Frage {hin} habe ich ihm alles erklärt.",
+          "text": "{Auf} seine Frage {hin} habe ich ihm alles erklärt.",
           "why": "auf … hin = als Reaktion auf die Frage"
         },
         {
           "key": "u5-u1xx",
-          "text": "Von Anfang {an} hat mir die Arbeit Spaß gemacht.",
+          "text": "{Von} Anfang {an} hat mir die Arbeit Spaß gemacht.",
           "why": "von … an = seit dem Start"
         },
         {
           "key": "u5-rhhr",
-          "text": "Der Techniker kommt innerhalb {von} 24 Stunden.",
+          "text": "Der Techniker kommt {innerhalb} {von} 24 Stunden.",
           "why": "innerhalb von = nicht später als"
         },
         {
           "key": "u5-0cn2",
-          "text": "Bis {zum} Wochenende muss der Bericht fertig sein.",
+          "text": "{Bis} {zum} Wochenende muss der Bericht fertig sein.",
           "why": "bis zu + dem = bis zum"
         },
         {
           "key": "u5-p26p",
-          "text": "Von jetzt {an} trinke ich keinen Kaffee mehr.",
+          "text": "{Von} jetzt {an} trinke ich keinen Kaffee mehr.",
           "why": "von … an = ab jetzt"
         },
         {
           "key": "u5-xw53",
-          "text": "Bis {auf} meine Mutter mögen alle Fisch.",
+          "text": "{Bis} {auf} meine Mutter mögen alle Fisch.",
           "why": "bis auf = alle außer meiner Mutter"
         },
         {
           "key": "u5-xxju",
-          "text": "Von unserem Hotel {aus} kann man zum Strand laufen.",
+          "text": "{Von} unserem Hotel {aus} kann man zum Strand laufen.",
           "why": "von … aus = Ausgangspunkt"
         },
         {
           "key": "u5-dzi2",
-          "text": "Auf Wunsch der Kunden {hin} öffnet der Laden jetzt früher.",
+          "text": "{Auf} Wunsch der Kunden {hin} öffnet der Laden jetzt früher.",
           "why": "auf … hin = als Reaktion auf den Wunsch"
         },
         {
           "key": "u5-mfxr",
-          "text": "Wir müssen innerhalb {von} einer Woche umziehen.",
+          "text": "Wir müssen {innerhalb} {von} einer Woche umziehen.",
           "why": "innerhalb von = in maximal einer Woche"
         },
         {
           "key": "u5-reos",
-          "text": "Ich laufe bis {zur} Ecke und warte dort.",
+          "text": "Ich laufe {bis} {zur} Ecke und warte dort.",
           "why": "bis zu + der = bis zur"
         }
       ]

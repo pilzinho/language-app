@@ -2,12 +2,14 @@
 // tested by itself, and so the rules live in one place instead of being
 // scattered through the view that happens to collect the answer.
 
-const GAP = /\{([^}]*)\}/;
+// Global, so a sentence can carry any number of blanks. Always used through
+// matchAll or replace, never exec, so the regex's lastIndex never leaks.
+const GAP = /\{([^}]*)\}/g;
 
 /**
  * How a question is answered:
- *   "pick"   one word out of a bank      (gap with a bank)
- *   "type"   write into the gap          (gap without a bank)
+ *   "pick"   words out of a bank, one per blank   (gap with a bank)
+ *   "type"   write into each blank                (gap without a bank)
  *   "choice" one option out of a list
  *   "build"  tap word cards into order
  */
@@ -17,18 +19,21 @@ export function modeOf(exercise, _item) {
   return exercise.bank ? "pick" : "type";
 }
 
-/** The spellings a gap accepts: "{darauf|drauf}" → ["darauf", "drauf"]. */
+/**
+ * The spellings each blank accepts, one list per blank:
+ * "{Von} nächster Woche {an|ab} …" → [["Von"], ["an", "ab"]].
+ */
 export function gapAnswers(item) {
-  const found = GAP.exec(item.text ?? "");
-  return found ? found[1].split("|").map(s => s.trim()).filter(Boolean) : [];
+  return [...(item.text ?? "").matchAll(GAP)]
+    .map(found => found[1].split("|").map(s => s.trim()).filter(Boolean));
 }
 
-/** The sentence around the gap: ["Er ärgert sich ", " den Stau."]. */
+/**
+ * The sentence around the blanks, always one piece more than there are
+ * blanks: ["Er ärgert sich ", " den Stau."].
+ */
 export function gapParts(item) {
-  const text = item.text ?? "";
-  const found = GAP.exec(text);
-  if (!found) return [text, ""];
-  return [text.slice(0, found.index), text.slice(found.index + found[0].length)];
+  return (item.text ?? "").split(GAP).filter((_, i) => i % 2 === 0);
 }
 
 /** The options to show, wherever this exercise keeps them. */
@@ -57,8 +62,29 @@ function normalise(value) {
     .trim();
 }
 
-export const checkGap = (item, value) =>
-  gapAnswers(item).some(answer => same(answer, value));
+/**
+ * A gap's response is one value per blank: a typed string, or for a bank the
+ * index of the chosen word (null while the blank is empty). A single value
+ * stands for a one-blank gap.
+ */
+const perBlank = response => Array.isArray(response) ? response : [response];
+
+/** Which blanks the learner got right, one boolean per blank. */
+export function gapMarks(exercise, item, response) {
+  const values = perBlank(response);
+  const bank = modeOf(exercise, item) === "pick" ? optionsOf(exercise, item) : null;
+  return gapAnswers(item).map((accepted, n) => {
+    const value = bank ? (values[n] == null ? null : bank[values[n]]) : values[n];
+    return value != null && String(value).trim() !== ""
+      && accepted.some(answer => same(answer, value));
+  });
+}
+
+/** Every blank has to be right for the item to count. */
+const allRight = marks => marks.length > 0 && marks.every(Boolean);
+
+/** A gap answered without a bank: one typed value per blank. */
+export const checkGap = (item, values) => allRight(gapMarks({ type: "gap" }, item, values));
 
 export const checkChoice = (item, index) =>
   Number.isInteger(index) && index === item.answer;
@@ -71,8 +97,7 @@ export function check(exercise, item, response) {
   switch (modeOf(exercise, item)) {
     case "build": return checkBuild(item, response ?? []);
     case "choice": return checkChoice(item, response);
-    case "pick": return checkGap(item, optionsOf(exercise, item)[response] ?? "");
-    default: return checkGap(item, response ?? "");
+    default: return allRight(gapMarks(exercise, item, response));
   }
 }
 
@@ -81,6 +106,34 @@ export function solutionOf(exercise, item) {
   switch (modeOf(exercise, item)) {
     case "build": return (item.accepted ?? [])[0] ?? "";
     case "choice": return optionsOf(exercise, item)[item.answer] ?? "";
-    default: return gapAnswers(item)[0] ?? "";
+    default: return gapSolution(item);
   }
+}
+
+/**
+ * The blanks' words in order, which is what was asked; the whole sentence
+ * would only repeat what is on screen. Blanks that sit side by side read as
+ * one phrase ("Bis auf"), blanks apart are joined the way the explanations
+ * write them ("Von … an").
+ */
+function gapSolution(item) {
+  const parts = gapParts(item);
+  return gapAnswers(item).map((spellings, n) =>
+    (n === 0 ? "" : parts[n].trim() === "" ? " " : " … ") + (spellings[0] ?? "")).join("");
+}
+
+/**
+ * Tapping a word in the bank: a word already placed frees its blank, any
+ * other word goes into the first free blank. With every blank full a tap does
+ * nothing, so a word the learner may already have right is never pushed out.
+ * The same rule as tapping cards in a build item.
+ */
+export function tapBank(response, blanks, index) {
+  const placed = Array.from({ length: blanks }, (_, n) =>
+    Array.isArray(response) ? response[n] ?? null : n === 0 ? response ?? null : null);
+  const at = placed.indexOf(index);
+  if (at !== -1) { placed[at] = null; return placed; }
+  const free = placed.indexOf(null);
+  if (free !== -1) placed[free] = index;
+  return placed;
 }

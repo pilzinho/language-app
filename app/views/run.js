@@ -6,7 +6,7 @@
 
 import { el, icon } from "../ui.js";
 import { t } from "../text.js";
-import { modeOf, gapParts, gapAnswers, optionsOf, solutionOf } from "../answers.js";
+import { modeOf, gapParts, gapAnswers, gapMarks, tapBank, optionsOf, same, solutionOf } from "../answers.js";
 
 /** The segmented bar: one segment per question, so progress is countable. */
 function steps(total, done) {
@@ -19,82 +19,102 @@ function steps(total, done) {
 }
 
 /**
- * How wide the gap has to be so no word can push the sentence around. It is
+ * How wide each blank has to be so no word can push the sentence around. It is
  * the longest answer that could ever land there: for a bank, the longest word
- * in the bank; for a typed gap, the right answer itself.
+ * in the bank; for a typed blank, that blank's right answer itself.
  */
-function gapWidth(mode, exercise, item) {
-  const candidates = mode === "pick" || mode === "choice"
-    ? optionsOf(exercise, item)
-    : gapAnswers(item);
-  const longest = candidates.reduce((n, word) => Math.max(n, String(word).length), 0);
+function widthOf(words) {
+  const longest = words.reduce((n, word) => Math.max(n, String(word).length), 0);
   // A little air: the font is proportional, so characters are not all one wide.
   return `${Math.max(3, longest + 1)}ch`;
 }
 
-function gapSlot({ mode, response, result, exercise, item, width }) {
+function gapWidths(mode, exercise, item) {
+  const answers = gapAnswers(item);
+  if (mode === "pick") return answers.map(() => widthOf(optionsOf(exercise, item)));
+  return answers.map(widthOf);
+}
+
+/** A gap's response, one value per blank, null where nothing is in it yet. */
+function perBlank(response, blanks) {
+  return Array.from({ length: blanks }, (_, n) => (Array.isArray(response) ? response[n] : null) ?? null);
+}
+
+function gapSlot({ mode, value, mark, exercise, item, width, n }) {
   if (mode === "type") {
     const field = el("input", {
-      class: "gap-field", type: "text", value: response ?? "",
+      class: "gap-field", type: "text", value: value ?? "",
       style: { width },
       autocomplete: "off", autocapitalize: "off", autocorrect: "off",
       spellcheck: "false", "aria-label": t.yourAnswer,
-      disabled: result ? "" : null
+      "data-blank": String(n),
+      disabled: mark == null ? null : ""
     });
-    if (result) field.classList.add(result.correct ? "is-right" : "is-wrong");
+    if (mark != null) field.classList.add(mark ? "is-right" : "is-wrong");
     return field;
   }
-  const chosen = response == null ? null : optionsOf(exercise, item)[response];
+  const chosen = value == null ? null : optionsOf(exercise, item)[value];
   const slot = el("span", { class: "gap-slot", style: { minWidth: width } },
-    chosen ?? "\u00A0");
-  if (result) slot.classList.add(result.correct ? "is-right" : "is-wrong");
+    chosen ?? " ");
+  if (mark != null) slot.classList.add(mark ? "is-right" : "is-wrong");
   return slot;
 }
 
 /** Build items carry no sentence to show — the cards are the question. */
 function question({ exercise, item, mode, response, result }) {
   if (mode === "build") return null;
-  const width = gapWidth(mode, exercise, item);
   if (mode === "choice") {
     const text = item.text ?? "";
     if (!text.includes("___")) return el("p", { class: "ask" }, text);
     const [before, after] = text.split("___");
+    const width = widthOf(optionsOf(exercise, item));
     return el("p", { class: "ask" },
-      before, gapSlot({ mode, response, result, exercise, item, width }), after);
+      before, gapSlot({ mode, value: response, mark: result ? result.correct : null,
+                        exercise, item, width, n: 0 }), after);
   }
-  const [before, after] = gapParts(item);
-  return el("p", { class: "ask" },
-    before, gapSlot({ mode, response, result, exercise, item, width }), after);
+  // n + 1 pieces of sentence around n blanks, each blank marked on its own.
+  const parts = gapParts(item);
+  const widths = gapWidths(mode, exercise, item);
+  const values = perBlank(response, widths.length);
+  const marks = result ? gapMarks(exercise, item, values) : [];
+  const line = el("p", { class: "ask" }, parts[0]);
+  widths.forEach((width, n) => line.append(
+    gapSlot({ mode, value: values[n], mark: result ? marks[n] : null, exercise, item, width, n }),
+    parts[n + 1]));
+  return line;
 }
 
-function chips({ exercise, item, response, result, onRespond }) {
+function chips({ exercise, item, mode, response, result, onRespond }) {
   const options = optionsOf(exercise, item);
   const row = el("div", { class: "chips chips--answer" });
+  const blanks = mode === "pick" ? gapAnswers(item).length : 0;
+  const placed = mode === "pick" ? perBlank(response, blanks) : [response];
+  const right = mode === "pick" ? rightIndexes(exercise, item) : new Set([item.answer]);
 
   options.forEach((label, i) => {
+    const isPlaced = placed.includes(i);
     const chip = el("button", { class: "answer", type: "button",
-                                "aria-pressed": String(response === i),
+                                "aria-pressed": String(isPlaced),
                                 "data-focus": `answer-${i}`,
-                                onclick: result ? null : () => onRespond(i) },
+                                onclick: result ? null
+                                  : () => onRespond(mode === "pick" ? tapBank(response, blanks, i) : i) },
       label);
-    if (response === i) chip.classList.add("is-chosen");
+    if (isPlaced) chip.classList.add("is-chosen");
     if (result) {
       chip.disabled = true;
-      const isRight = exercise.type === "choice"
-        ? i === item.answer
-        : rightIndex(exercise, item) === i;
-      if (isRight) chip.classList.add("is-right");
-      else if (response === i) chip.classList.add("is-wrong");
+      if (right.has(i)) chip.classList.add("is-right");
+      else if (isPlaced) chip.classList.add("is-wrong");
     }
     row.append(chip);
   });
   return row;
 }
 
-/** Which chip in a bank holds the answer, so it can be shown after a mistake. */
-function rightIndex(exercise, item) {
-  const solution = solutionOf(exercise, item);
-  return optionsOf(exercise, item).findIndex(o => o === solution);
+/** Which chips in a bank hold an answer, so they can be shown after a mistake. */
+function rightIndexes(exercise, item) {
+  const options = optionsOf(exercise, item);
+  return new Set(gapAnswers(item).map(spellings =>
+    options.findIndex(o => same(o, spellings[0] ?? ""))));
 }
 
 function builder({ item, cards, response, result, onRespond }) {
@@ -142,9 +162,12 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
   // comes back does not make the round look longer than it is.
   const done = run.finished.size;
   const mode = modeOf(exercise, item);
+  // Prüfen wakes up only once every blank has something in it.
+  const blanks = mode === "pick" || mode === "type" ? gapAnswers(item).length : 0;
+  const filled = values => values.every(v => v != null && String(v).trim() !== "");
   const ready = mode === "build" ? (response ?? []).length > 0
-    : mode === "type" ? String(response ?? "").trim() !== ""
-      : response != null;
+    : mode === "choice" ? response != null
+      : filled(perBlank(response, blanks));
 
   const middle = el("div", { class: "run-middle" },
     el("div", { class: "ask-block" },
@@ -155,7 +178,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
       item.hint ? el("p", { class: "ask-hint" }, item.hint) : null),
     mode === "build"
       ? builder({ item, cards, response, result, onRespond })
-      : chips({ exercise, item, response, result, onRespond }));
+      : chips({ exercise, item, mode, response, result, onRespond }));
 
   // The verdict opens under the answers. Nothing above it moves, because the
   // screen is anchored at the top rather than centred.
@@ -203,21 +226,28 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
 
   // Typing has to keep the caret, so it reports the value without a redraw and
   // switches the button here rather than rebuilding the screen on every letter.
-  const field = mode === "type" && !result ? middle.querySelector(".gap-field") : null;
-  if (field) {
+  const fields = mode === "type" && !result ? [...middle.querySelectorAll(".gap-field")] : [];
+  for (const field of fields) {
     field.oninput = () => {
-      onType(field.value);
-      action.disabled = field.value.trim() === "";
+      const values = fields.map(f => f.value);
+      onType(values);
+      action.disabled = !filled(values);
     };
+    // Enter checks once every blank is filled, and otherwise moves on to the
+    // next empty one.
     field.onkeydown = event => {
-      if (event.key === "Enter" && !action.disabled) { event.preventDefault(); onCheck(); }
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!action.disabled) { onCheck(); return; }
+      const empty = fields.find(f => f.value.trim() === "");
+      if (empty) empty.focus();
     };
-    // A typing question wants the keyboard without a second tap. Once the
-    // keyboard is up it covers the lower half of the screen, so the field is
-    // brought into what is left of it.
+    // Once the keyboard is up it covers the lower half of the screen, so the
+    // field is brought into what is left of it.
     field.onfocus = () => setTimeout(() => field.scrollIntoView({ block: "center" }), 300);
-    queueMicrotask(() => field.focus({ preventScroll: true }));
   }
+  // A typing question wants the keyboard without a second tap.
+  if (fields.length) queueMicrotask(() => fields[0].focus({ preventScroll: true }));
 
   return el("div", { class: "run" },
     el("header", { class: "run-top" },

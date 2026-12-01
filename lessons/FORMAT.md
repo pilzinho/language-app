@@ -59,8 +59,10 @@ an existing key. If the sentence changes so much that it is a different
 question, give it a new key instead of editing the old one.
 
 ```js
-// gap — braces mark the blank, | separates accepted alternatives
+// gap — braces mark a blank, | separates accepted alternatives
 { key: "u1-tpk2", text: "Er ärgert sich {über} den Stau.", hint: "sich ärgern", why: "sich ärgern über + Akkusativ" }
+// a gap may carry several blanks
+{ key: "u5-8w27", text: "{Von} nächster Woche {an} arbeite ich im Homeoffice.", why: "von … an = ab" }
 
 // choice — answer is the index into options (own or the exercise's)
 { key: "u3-62xd", text: "sich ärgern über", answer: 0, why: "über + Akkusativ: …" }
@@ -70,6 +72,14 @@ question, give it a new key instead of editing the old one.
 { key: "u8-hiyj", cards: ["ich", "freue", "mich", "auf den Urlaub"],
   accepted: ["Ich freue mich auf den Urlaub", "Auf den Urlaub freue ich mich"], question: true }
 ```
+
+A gap may carry any number of blanks, and **every blank must be right** for
+the item to count. Without a bank each blank gets its own field. With a bank
+the learner taps words and they fill the blanks in order: a tapped word goes
+into the first free blank, tapping a placed word frees its blank again, and
+with every blank full a tap does nothing. Write the bank lowercase with each
+word once — case is ignored when comparing, so `Von` and `von` would be two
+chips that are both right.
 
 `why` is shown as the explanation, and next to the example in the chapter sheet.
 `question: true` marks a build item whose sentence ends in a question mark.
