@@ -85,7 +85,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
   // same two fields, so they are not two screens.
   const email = el("input", {
     class: "text-field", type: "email", value: form.email, autocomplete: "email",
-    inputmode: "email", placeholder: "name@beispiel.de",
+    inputmode: "email", placeholder: t.emailPlaceholder,
     oninput: event => onForm({ email: event.target.value })
   });
   const password = el("input", {

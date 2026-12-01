@@ -7,6 +7,7 @@ const nf = new Intl.NumberFormat("de-DE");
 export const t = {
 
   // status
+  ofTotal: (done, total) => `${done} von ${total}`,
   streakDays: n => (n === 1 ? "1 Tag" : `${n} Tage`),
   points: n => `${nf.format(n)} Punkte`,
   history: "Verlauf",
@@ -143,6 +144,7 @@ export const t = {
   signIn: "Anmeldung",
   whySignIn: "Damit dein Fortschritt nicht nur auf diesem Gerät liegt. Üben geht auch ohne Konto.",
   email: "E-Mail",
+  emailPlaceholder: "name@beispiel.de",
   password: "Passwort",
   passwordPlaceholder: "mindestens 6 Zeichen",
   signUp: "Neu anlegen",
@@ -206,6 +208,7 @@ export const t = {
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
+  notBuiltYet: name => `„${name}“ ist noch nicht gebaut.`,
   loading: "Einen Moment…",
   loadFailed: "Die Lektionen ließen sich nicht laden.",
   retry: "Noch einmal versuchen"

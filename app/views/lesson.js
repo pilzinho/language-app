@@ -37,7 +37,7 @@ function bigButton({ href, name, iconName, done, total, lines, accent }) {
     el("span", { class: "big-mark" }, icon(iconName, 34)),
     el("span", { class: "big-body" },
       el("h2", {}, name),
-      ring(done, total, { size: 84, width: 8, label: `${done} von ${total}` }),
+      ring(done, total, { size: 84, width: 8, label: t.ofTotal(done, total) }),
       el("span", { class: "big-lines" },
         el("p", { class: "big-lead" }, lines.lead),
         el("p", { class: "big-note" }, lines.note))));

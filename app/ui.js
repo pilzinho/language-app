@@ -1,6 +1,8 @@
 // Small helpers so views describe what a screen holds instead of assembling
 // strings. Nothing here knows about lessons or progress.
 
+import { t } from "./text.js";
+
 const SVG = "http://www.w3.org/2000/svg";
 
 /** el("div", { class: "card", onclick }, child, "text") */
@@ -109,7 +111,7 @@ export function ring(done, total, { size = 56, width = 6, label } = {}) {
   const share = total > 0 ? Math.min(1, done / total) : 0;
   return svgEl("svg", { class: "ring", width: size, height: size,
                         viewBox: `0 0 ${size} ${size}`, role: "img",
-                        "aria-label": label ?? `${done} von ${total}` },
+                        "aria-label": label ?? t.ofTotal(done, total) },
     svgEl("circle", { class: "ring-track", cx: size / 2, cy: size / 2, r, fill: "none",
                       "stroke-width": width }),
     // At zero the rounded cap would still leave a dot, which reads as progress.
@@ -127,7 +129,8 @@ export function ring(done, total, { size = 56, width = 6, label } = {}) {
 
 export function medal(kind, size = 20) {
   return svgEl("svg", { class: `medal medal--${kind}`, width: size, height: size * 32 / 26,
-                        viewBox: "0 0 26 32", fill: "none", role: "img", "aria-label": kind },
+                        viewBox: "0 0 26 32", fill: "none", role: "img",
+                        "aria-label": t.badge[kind] ?? kind },
     svgEl("path", { d: "M7.5 2.5l3.6 8M18.5 2.5l-3.6 8", stroke: "currentColor",
                     "stroke-width": 2.4, "stroke-linecap": "round" }),
     svgEl("circle", { cx: 13, cy: 20.5, r: 9, fill: "none", stroke: "currentColor",

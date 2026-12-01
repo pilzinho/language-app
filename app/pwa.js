@@ -36,7 +36,7 @@ export async function start({ onReady }) {
   try {
     registration = await navigator.serviceWorker.register(url);
   } catch (error) {
-    console.warn("Service Worker nicht verfügbar:", error);
+    console.warn("Service worker not available:", error);
     return;
   }
 

@@ -417,7 +417,7 @@ function notBuiltYet(name) {
     el("header", { class: "topbar" },
       el("a", { class: "back", href: "#/" }, icon("back", 16), t.lessons)),
     el("div", { class: "empty empty--page" },
-      el("p", {}, `„${name}" ist noch nicht gebaut.`)));
+      el("p", {}, t.notBuiltYet(name))));
 }
 
 /** The chosen accent, on the root element, where tokens.css picks it up. */
