@@ -2,8 +2,19 @@
 // strings. Nothing here knows about lessons or progress.
 
 import { t } from "./text.js";
+import { avatarPath } from "./avatars.js";
 
 const SVG = "http://www.w3.org/2000/svg";
+
+/**
+ * An avatar picture. Decorative by default: wherever it appears, the control
+ * around it already says what it is. Never clipped — what overhangs the
+ * square, like a thumb, is part of the figure.
+ */
+export function avatar(id, size, alt = "") {
+  return el("img", { class: "avatar-img", src: avatarPath(id), alt,
+                     width: String(size), height: String(size), decoding: "async" });
+}
 
 /** el("div", { class: "card", onclick }, child, "text") */
 export function el(tag, attrs = {}, ...children) {

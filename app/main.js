@@ -4,7 +4,7 @@
 import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
-         addQuestion, removeQuestion, setName, setAccent } from "./state.js";
+         addQuestion, removeQuestion, setName, setAccent, setAvatar } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf } from "./answers.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
@@ -84,6 +84,7 @@ function render() {
       cloud: cloud.state,
       form: app.form,
       onName: value => update(state => setName(state, value)),
+      onAvatar: id => update(state => setAvatar(state, id)),
       onAccent: id => update(state => setAccent(state, id)),
       onBackup: saveBackup,
       // Typing does not redraw: the caret would jump and the password field

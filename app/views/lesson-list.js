@@ -1,6 +1,6 @@
 // The home screen: where you stand, what today asks of you, and the lessons.
 
-import { el, icon, ring, medal, bar } from "../ui.js";
+import { el, icon, ring, medal, bar, avatar } from "../ui.js";
 import { t } from "../text.js";
 import { lessonStatus, dayRound } from "../progress.js";
 import { currentStreak } from "../history.js";
@@ -63,7 +63,7 @@ function statusBar(state, updateReady) {
       el("a", {
         class: `icon-button${updateReady ? " has-dot" : ""}`, href: "#/account",
         "aria-label": updateReady ? `${t.account} · ${t.updateReady}` : t.account
-      }, icon("person", 22))));
+      }, avatar(state.settings.avatar, 34))));
 }
 
 function dailyRound(round, state) {

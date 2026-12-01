@@ -3,7 +3,7 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, removeQuestion,
-         setName, setAccent, isReminded, liveQuestions } from "../app/state.js";
+         setName, setAccent, setAvatar, isReminded, liveQuestions } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
@@ -204,6 +204,33 @@ const answerRight = (state, day, n, prefix) => {
   const named = mergeStates(old({ settings: { name: "", accent: "violett" } }),
                             old({ settings: { name: "Sofia", accent: "violett" } }), TODAY).settings;
   is(named.name, "Sofia", "between old copies, a name typed anywhere beats an empty one");
+}
+
+// --- the avatar is a choice of its own, with its own time ---------------------
+{
+  const mine = device("dA");
+  const theirs = device("dB");
+  setAvatar(mine, "fox", 700);
+  setAvatar(theirs, "owl", 800);
+  // This device saved last, but the avatar was picked later on the other.
+  mine.updatedAt = 9000;
+  const merged = mergeStates(mine, theirs, TODAY);
+  is(merged.settings.avatar, "owl", "the avatar picked last wins");
+  is(merged.settings.avatarAt, 800, "and keeps the time it was picked");
+  is(mergeStates(theirs, mine, TODAY).settings, merged.settings, "from either side");
+  is(mergeStates(merged, theirs, TODAY), merged, "merging again changes nothing");
+  is(mergeStates(merged, merged, TODAY), merged, "nor does merging with itself");
+
+  // Picking an avatar does not drag an older colour or name along with it.
+  setAccent(mine, "teal", 900);
+  const both = mergeStates(mine, theirs, TODAY).settings;
+  is([both.avatar, both.accent], ["owl", "teal"], "each setting travels on its own");
+
+  // A copy from before avatars existed has none, and gets the default.
+  is(clean(old({})).settings.avatar, "girl-long-hair", "an old copy gets the default avatar");
+  is(mergeStates(old({}), theirs, TODAY).settings.avatar, "owl", "and a real choice beats it");
+  is(clean({ version: 2, settings: { avatar: "../../evil" } }).settings.avatar, "girl-long-hair",
+     "an unknown avatar falls back to the default");
 }
 
 // --- what comes from outside is cleaned before it is used -------------------

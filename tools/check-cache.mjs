@@ -6,7 +6,8 @@
 //
 // "What the app loads" is followed from the real entry points: the local
 // links and scripts in index.html, the static imports from there on, the
-// manifest and its icons, and the lessons listed in lessons/index.json (which
+// manifest and its icons, the avatars listed in app/avatars.js (whose paths
+// are built at runtime), and the lessons listed in lessons/index.json (which
 // app/lessons.js loads by name at runtime).
 //
 // It also checks the release: that sw.js and app/version.js carry the same
@@ -17,7 +18,7 @@
 
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { fingerprint, precacheList } from "./fingerprint.mjs";
 
 const strict = process.argv.includes("--strict");
@@ -101,6 +102,21 @@ if (needed.has("manifest.webmanifest")) {
   }
 } else {
   fail("index.html does not link manifest.webmanifest");
+}
+
+// The avatars: their paths are built at runtime from the list in
+// app/avatars.js, so they are read from there. The list, the files on disk
+// and the precache list must be the same 22 (or however many) — a file the
+// list lacks can never be picked, an id without a file is a broken picture.
+const { AVATARS, DEFAULT_AVATAR, avatarPath } = await import(pathToFileURL(join(root, "app/avatars.js")).href);
+if (!AVATARS.includes(DEFAULT_AVATAR)) fail(`app/avatars.js: the default ${DEFAULT_AVATAR} is not in the list`);
+if (new Set(AVATARS).size !== AVATARS.length) fail("app/avatars.js lists an avatar twice");
+for (const id of AVATARS) {
+  if (!existsSync(join(root, avatarPath(id)))) fail(`avatar without a file: ${avatarPath(id)}`);
+  needed.add(avatarPath(id));
+}
+for (const file of readdirSync(join(root, "images/avatars")).filter(f => f.endsWith(".png"))) {
+  if (!AVATARS.includes(file.slice(0, -4))) fail(`images/avatars/${file} is not in app/avatars.js`);
 }
 
 // The lessons, loaded by name from the index.

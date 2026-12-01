@@ -3,6 +3,7 @@
 // sync layer can hand it something else later.
 
 import { dayOf, addDays, DAILY_MAX, DAILY_GOAL } from "./scheduler.js";
+import { AVATARS, DEFAULT_AVATAR } from "./avatars.js";
 
 // 2: the day's counts are kept per device, the streak is read from the log,
 //    deletions leave a mark, and settings carry the time they were changed.
@@ -36,7 +37,8 @@ export const empty = () => ({
   day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
   best: {},           // exercise id -> best share of a round, 0..1
-  settings: { name: "", accent: "violett", nameAt: 0, accentAt: 0 },
+  settings: { name: "", accent: "violett", avatar: DEFAULT_AVATAR,
+              nameAt: 0, accentAt: 0, avatarAt: 0 },
   // "2026-11" -> { "29": { answered, right, points, lessons, badges, goal,
   //                        by: { <device>: { answered, right, points } } } }
   // The totals are derived from `by`; `by` is what is stored and merged.
@@ -163,8 +165,11 @@ export function clean(raw) {
       // An unknown name here would leave the app with no accent at all, so it
       // falls back rather than being written through.
       accent: ACCENTS.includes(raw.settings.accent) ? raw.settings.accent : "violett",
+      // Likewise: the top bar always shows an avatar, so there is no "none".
+      avatar: AVATARS.includes(raw.settings.avatar) ? raw.settings.avatar : DEFAULT_AVATAR,
       nameAt: stamp(raw.settings.nameAt),
-      accentAt: stamp(raw.settings.accentAt)
+      accentAt: stamp(raw.settings.accentAt),
+      avatarAt: stamp(raw.settings.avatarAt)
     };
   }
   if (raw.day && typeof raw.day === "object") {
@@ -341,6 +346,13 @@ export function setAccent(state, accent, now = Date.now()) {
   if (!ACCENTS.includes(accent)) return state;
   state.settings.accent = accent;
   state.settings.accentAt = now;
+  return state;
+}
+
+export function setAvatar(state, avatar, now = Date.now()) {
+  if (!AVATARS.includes(avatar)) return state;
+  state.settings.avatar = avatar;
+  state.settings.avatarAt = now;
   return state;
 }
 

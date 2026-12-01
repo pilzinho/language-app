@@ -860,9 +860,38 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .avatar {
   width: 52px; height: 52px; flex: none;
   display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-round);
-  background: var(--surface-2); color: var(--muted);
 }
+
+/* An avatar is a finished picture: no circle behind it, and never clipped —
+   what overhangs the square, like a thumb, is part of the figure. */
+.avatar-img { display: block; flex: none; object-fit: contain; }
+
+/* The picker, built like the colour swatches: selection is an outline, which
+   sits outside the box and changes nothing about the picture. */
+.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
+.avatar-pick {
+  aspect-ratio: 1; min-height: var(--tap);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: var(--r-medium);
+  background: none;
+}
+.avatar-pick .avatar-img { width: 100%; height: 100%; max-width: 56px; max-height: 56px; }
+.avatar-pick.is-on { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.avatar-row { text-align: left; font: inherit; color: inherit; border: 0; width: 100%; }
+
+/* The picker's card, in the top layer above the account screen. The browser
+   centres it; tapping outside or Escape closes it. */
+.popover-card {
+  width: min(360px, calc(100vw - 2 * var(--page-x)));
+  max-height: calc(100dvh - 2 * var(--page-x));
+  overflow-y: auto;
+  padding: var(--gap-5); border: 0; border-radius: var(--r-large);
+  background: var(--surface); color: var(--ink);
+  flex-direction: column; gap: var(--gap-4);
+}
+.popover-card:popover-open { display: flex; }
+.popover-card::backdrop { background: rgba(0, 0, 0, 0.6); }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > span { color: var(--muted); font-size: var(--t-tiny); }

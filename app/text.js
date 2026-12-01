@@ -163,8 +163,19 @@ export const t = {
   signUpFailed: "Anlegen fehlgeschlagen",
   signInFailed: "Anmelden fehlgeschlagen",
   needEmailAndPassword: "Bitte E-Mail und Passwort eingeben.",
+  // Proposed wording, not yet agreed: aboutYou, avatar, avatarName.
+  aboutYou: "Über dich",
   yourName: "Dein Name",
-  namePlaceholder: "Sofia",
+  avatar: "Dein Bild",
+  avatarName: {
+    "girl-long-hair": "Mädchen mit langen Haaren", "girl-braids": "Mädchen mit Zöpfen",
+    "girl-curly-buns": "Mädchen mit Locken und Brille", "girl-glasses": "Mädchen mit Brille",
+    "boy-blond": "Junge mit blonden Haaren", "boy-glasses": "Junge mit Brille",
+    "boy-red-cap": "Junge mit roter Kappe", "boy-blue-cap": "Junge mit blauer Kappe",
+    cat: "Katze", dog: "Hund", bunny: "Hase", fox: "Fuchs", bear: "Bär", panda: "Panda",
+    lion: "Löwe", monkey: "Affe", mouse: "Maus", raccoon: "Waschbär", pig: "Schwein",
+    penguin: "Pinguin", owl: "Eule", chick: "Küken"
+  },
   colour: "Farbe",
   accentName: { teal: "Petrol", himmel: "Himmel", blau: "Blau",
                 indigo: "Indigo", violett: "Violett", purpur: "Purpur" },

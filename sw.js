@@ -33,12 +33,22 @@ const FONTS = `${PREFIX}fonts`;
 // Everything the app needs to start and run offline. Relative to this file,
 // which sits in the root next to index.html. tools/check-cache.mjs fails if
 // this list and the files the app loads drift apart.
+//
+// All 22 avatars are in it, not only the chosen one. They add about 330 KB to
+// a shell of about 600 KB, fetched once per release. Caching them at runtime
+// instead would be lighter, but the chosen avatar sits in the top bar, may
+// have been picked on another device, and must show offline; a second cache
+// with its own lifetime, its own staleness rule and its own place in the kill
+// switch is more to get wrong than 330 KB is worth. Precached, the picker
+// works offline too, and a redrawn avatar reaches phones as an ordinary
+// release because the fingerprint covers it.
 const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "styles/tokens.css",
   "styles/app.css",
   "app/answers.js",
+  "app/avatars.js",
   "app/firebase-config.js",
   "app/firebase.js",
   "app/history.js",
@@ -67,7 +77,29 @@ const PRECACHE = [
   "icons/icon-3-192.png",
   "icons/icon-3-512.png",
   "icons/icon-3-maskable-192.png",
-  "icons/icon-3-maskable-512.png"
+  "icons/icon-3-maskable-512.png",
+  "images/avatars/bear.png",
+  "images/avatars/boy-blond.png",
+  "images/avatars/boy-blue-cap.png",
+  "images/avatars/boy-glasses.png",
+  "images/avatars/boy-red-cap.png",
+  "images/avatars/bunny.png",
+  "images/avatars/cat.png",
+  "images/avatars/chick.png",
+  "images/avatars/dog.png",
+  "images/avatars/fox.png",
+  "images/avatars/girl-braids.png",
+  "images/avatars/girl-curly-buns.png",
+  "images/avatars/girl-glasses.png",
+  "images/avatars/girl-long-hair.png",
+  "images/avatars/lion.png",
+  "images/avatars/monkey.png",
+  "images/avatars/mouse.png",
+  "images/avatars/owl.png",
+  "images/avatars/panda.png",
+  "images/avatars/penguin.png",
+  "images/avatars/pig.png",
+  "images/avatars/raccoon.png"
 ];
 
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);

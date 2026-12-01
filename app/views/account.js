@@ -5,9 +5,10 @@
 // new rows between visits is harder to trust than one that says what is
 // coming.
 
-import { el, icon, medal } from "../ui.js";
+import { el, icon, medal, avatar } from "../ui.js";
 import { t } from "../text.js";
 import { ACCENTS } from "../state.js";
+import { AVATARS } from "../avatars.js";
 import { displayTitle } from "../lessons.js";
 import { VERSION } from "../version.js";
 
@@ -45,14 +46,47 @@ function accentPicker(current, onAccent) {
 }
 
 /**
+ * The current avatar as a row; tapping it opens the picker in a card above
+ * the screen. A popover rather than a grid on the page: 22 pictures would push
+ * the sign-in off the first screen for a choice made about once. Picking
+ * redraws the screen, which closes the card.
+ */
+function avatarChoice(current, onAvatar) {
+  const id = "avatar-card";
+  return el("div", { class: "field" },
+    el("span", { "aria-hidden": "true" }, t.avatar),
+    el("button", { class: "row avatar-row", type: "button", popovertarget: id,
+                   "aria-haspopup": "dialog",
+                   "aria-label": `${t.avatar}: ${t.avatarName[current]}` },
+      avatar(current, 48),
+      el("span", { class: "row-body" }, el("p", { class: "row-title" }, t.avatarName[current])),
+      el("span", { class: "row-go" }, icon("forward", 16))),
+    el("div", { id, popover: "auto", class: "popover-card", role: "dialog", "aria-label": t.avatar },
+      el("h2", { class: "block-head" }, t.avatar),
+      avatarPicker(current, onAvatar)));
+}
+
+/** The same pattern as the colours: one radio per avatar, named for screen readers. */
+function avatarPicker(current, onAvatar) {
+  return el("div", { class: "avatars", role: "radiogroup", "aria-label": t.avatar },
+    ...AVATARS.map(id => el("button", {
+      class: `avatar-pick${id === current ? " is-on" : ""}`,
+      type: "button", role: "radio",
+      "aria-checked": String(id === current),
+      "aria-label": t.avatarName[id],
+      onclick: () => onAvatar(id)
+    }, avatar(id, 52))));
+}
+
+/**
  * The sign-in block, in whichever of its states applies. It never hides a
  * failure: an app that quietly stops syncing is worse than one that says it
  * could not.
  */
-function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDelete, name }) {
+function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDelete, name, picture }) {
   if (cloud.available === false) {
     return el("div", { class: "card who" },
-      el("span", { class: "avatar" }, icon("person", 26)),
+      el("span", { class: "avatar" }, avatar(picture, 52)),
       el("span", { class: "row-body" },
         el("p", { class: "row-title" }, t.noCloud),
         el("p", { class: "row-note" }, t.noCloudNote)));
@@ -68,7 +102,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 
     return el("div", { class: "signed-in" },
       el("div", { class: "card who" },
-        el("span", { class: "avatar" }, icon("person", 26)),
+        el("span", { class: "avatar" }, avatar(picture, 52)),
         el("span", { class: "row-body" },
           el("p", { class: "row-title" }, name || cloud.user.email),
           el("p", { class: `row-note${cloud.status === "error" ? " is-wrong" : ""}` }, line))),
@@ -107,7 +141,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 }
 
 export function account({ state, lessons, marked, cloud, form,
-                          onName, onAccent, onBackup, onForm,
+                          onName, onAvatar, onAccent, onBackup, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
 
@@ -124,15 +158,23 @@ export function account({ state, lessons, marked, cloud, form,
             icon("download", 18), t.updateApply))
       : null,
 
-    section(t.signIn,
-      signInBlock({ cloud, form, name, onForm, onSignIn, onSignUp, onSignOut, onDelete }),
+    // Who you are first, then your account, then how the app looks. The name
+    // is not part of signing in: under the password it read as a third
+    // required field. No placeholder: one that looks like the right answer
+    // invites leaving the field empty.
+    section(t.aboutYou,
       el("label", { class: "field" },
         el("span", {}, t.yourName),
         el("input", {
           class: "text-field", type: "text", value: name, maxlength: "40",
-          placeholder: t.namePlaceholder, autocomplete: "given-name",
+          autocomplete: "given-name",
           onchange: event => onName(event.target.value.trim())
-        }))),
+        })),
+      avatarChoice(state.settings.avatar, onAvatar)),
+
+    section(t.signIn,
+      signInBlock({ cloud, form, name, picture: state.settings.avatar,
+                    onForm, onSignIn, onSignUp, onSignOut, onDelete })),
 
     section(t.colour,
       accentPicker(state.settings.accent, onAccent)),

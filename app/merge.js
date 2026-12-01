@@ -172,8 +172,10 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
 
   const name = pick(mine, theirs, "name", "nameAt");
   const accent = pick(mine, theirs, "accent", "accentAt");
+  const avatar = pick(mine, theirs, "avatar", "avatarAt");
   out.settings = { name: name.name, nameAt: name.nameAt,
-                   accent: accent.accent, accentAt: accent.accentAt };
+                   accent: accent.accent, accentAt: accent.accentAt,
+                   avatar: avatar.avatar, avatarAt: avatar.avatarAt };
 
   out.updatedAt = Math.max(mine.updatedAt, theirs.updatedAt);
   return settle(out);
