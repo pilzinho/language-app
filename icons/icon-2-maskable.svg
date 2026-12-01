@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<!-- Placeholder app icon: an open book, until the real icon is drawn. -->
-<rect width="512" height="512" fill="#3E7F64"/>
-<g transform="translate(256 262) scale(0.78) translate(-256 -262)" fill="#F4EBD9" stroke="#F4EBD9" stroke-width="10" stroke-linejoin="round">
-<path d="M246 178 C 206 150, 150 142, 100 152 L 100 362 C 150 352, 206 360, 246 388 Z"/>
-<path d="M266 178 C 306 150, 362 142, 412 152 L 412 362 C 362 352, 306 360, 266 388 Z"/>
-</g>
-</svg>
