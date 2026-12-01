@@ -25,7 +25,7 @@ function scoreRing(right, total, celebrate) {
         svgEl("stop", { offset: "100%",
                         "stop-color": celebrate ? "var(--celebrate-deep)" : "var(--accent)" }))),
     svgEl("circle", { cx: 94, cy: 94, r: radius, fill: "none",
-                      stroke: "#1E232D", "stroke-width": width }),
+                      stroke: "var(--ring-track)", "stroke-width": width }),
     share > 0
       ? svgEl("circle", { cx: 94, cy: 94, r: radius, fill: "none",
                           stroke: "url(#score-gradient)", "stroke-width": width,

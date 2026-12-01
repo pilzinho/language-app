@@ -103,6 +103,9 @@
   --fill-indigo:  linear-gradient(160deg, #5A57DE 0%, #3F3BAE 100%);
   --fill-himmel:  linear-gradient(160deg, #96D4FA 0%, #63B6EE 100%);
   --on-himmel:    #0B1A24;   /* the one fill that takes dark text */
+
+  /* The empty track under the score ring at the end of a round. */
+  --ring-track:   #1E232D;
 }
 
 /* The accent, in the other colours the account screen will offer. Each sets
