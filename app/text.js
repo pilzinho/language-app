@@ -20,7 +20,7 @@ export const t = {
   nothingDue: "Nichts zu wiederholen",
 
   // a new version of the app is waiting
-  updateReady: "Neue Version ist da",
+  updateReady: "Eine neue Version ist da",
   updateApply: "Neu laden",
   begunOf: (seen, total) => `${seen} von ${total} Fragen beantwortet`,
   readNew: "Neu",
@@ -55,7 +55,7 @@ export const t = {
   startPractising: "Übungen starten",
   exerciseCount: n => (n === 1 ? "1 Übung" : `${n} Übungen`),
   myQuestions: "Meine Fragen",
-  noQuestionsYet: "Mit dem Fragezeichen im Durchgang schreibst du hier eine Frage auf.",
+  noQuestionsYet: "Mit dem Fragezeichen in einer Übung schreibst du eine Frage auf. Sie erscheint dann hier.",
   toTheExercise: "Zur Übung",
   deleteQuestion: "Frage löschen",
 
@@ -73,13 +73,13 @@ export const t = {
   nextChapter: i => `Weiter zu Kapitel ${i}`,
   backToQuestion: "Zurück zur Aufgabe",
   opensWith: chapters => chapters.length === 1
-    ? `öffnet Kapitel ${chapters[0]}`
-    : `öffnet Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)}`,
+    ? `frei nach Kapitel ${chapters[0]}`
+    : `frei nach Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)}`,
 
   // the run
   answeredOf: (done, total) => `${done} von ${total} Fragen beantwortet`,
   yourAnswer: "Deine Antwort",
-  tapWords: "Tippe die Wörter an. Noch einmal tippen legt zurück.",
+  tapWords: "Tippe die Wörter an. Tippst du ein Wort noch einmal an, geht es zurück.",
   right: "Richtig",
   wrong: "Noch nicht",
   checkAnswer: "Prüfen",
@@ -108,9 +108,9 @@ export const t = {
   pointsToday: n => `${n} Punkte heute`,
   streakLine: n => (n === 1 ? "Erster Tag deiner Serie" : `${n} Tage in Folge`),
   streakNone: "Noch keine Serie",
-  streakStarts: "Das Tagesziel startet sie",
+  streakStarts: "Sie beginnt, wenn du das Tagesziel erreichst.",
   again: "Noch einmal",
-  keepRepeating: n => `Weiter: noch ${n}`,
+  keepRepeating: n => `Weiter wiederholen (noch ${n})`,
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",
 
@@ -137,7 +137,7 @@ export const t = {
   longestStreak: "längste Serie",
   pointsNumber: n => nf.format(n),
   pointsLabel: "Punkte",
-  noDays: "Hier steht, sobald du geübt hast.",
+  noDays: "Sobald du übst, stehen deine Tage hier.",
 
   // account
   account: "Konto",
@@ -147,7 +147,7 @@ export const t = {
   emailPlaceholder: "name@beispiel.de",
   password: "Passwort",
   passwordPlaceholder: "mindestens 6 Zeichen",
-  signUp: "Neu anlegen",
+  signUp: "Konto anlegen",
   signInNow: "Anmelden",
   signOut: "Abmelden",
   syncing: "Wird abgeglichen …",
@@ -157,7 +157,7 @@ export const t = {
   syncFailed: "Abgleich fehlgeschlagen. Auf diesem Gerät ist alles da.",
   errorDetail: message => `Meldung: ${message}`,
   noCloud: "Ohne Verbindung",
-  noCloudNote: "Die Anmeldung ist hier nicht erreichbar. Üben und Fortschritt laufen weiter.",
+  noCloudNote: "Die Anmeldung ist hier nicht erreichbar. Üben geht trotzdem, dein Fortschritt bleibt auf diesem Gerät.",
   confirmDelete: "Konto wirklich löschen? Der Fortschritt in deinem Konto ist danach weg. Auf diesem Gerät bleibt er erhalten.",
   signUpFailed: "Anlegen fehlgeschlagen",
   signInFailed: "Anmelden fehlgeschlagen",
@@ -165,7 +165,7 @@ export const t = {
   yourName: "Dein Name",
   namePlaceholder: "Sofia",
   colour: "Farbe",
-  accentName: { teal: "Teal", himmel: "Himmel", blau: "Blau",
+  accentName: { teal: "Petrol", himmel: "Himmel", blau: "Blau",
                 indigo: "Indigo", violett: "Violett", purpur: "Purpur" },
   markedSection: "Vorgemerkt",
   nothingMarked: "Mit dem Lesezeichen-Symbol legst du eine Übung hier ab.",
@@ -197,7 +197,7 @@ export const t = {
   explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher nach vier richtigen Antworten — frühestens nach einer Woche, weil der Abstand dazwischen wächst.",
   dueWord: "zu wiederholen",
   explainDue: "Fragen, deren Abstand abgelaufen ist. Der Abstand wächst mit jeder richtigen Antwort: 1, 2, 4, 7, 14, 30 Tage.",
-  explainStreak: "Tage hintereinander, an denen du das Tagesziel erreicht hast. Ein Tag ohne reicht, und sie beginnt von vorn.",
+  explainStreak: "Tage hintereinander, an denen du das Tagesziel erreicht hast. Fehlt ein Tag, beginnt sie von vorn.",
   explainPoints: "Zehn Punkte je Frage, die du beim ersten Versuch richtig hast, fünf beim zweiten — einmal pro Frage und Tag, höchstens 600 am Tag.",
   dailyGoalWord: "Tagesziel",
   explainDailyGoal: "150 Punkte, also fünfzehn richtige Antworten. Erst dann zählt der Tag für die Serie.",
@@ -209,7 +209,7 @@ export const t = {
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
   notBuiltYet: name => `„${name}“ ist noch nicht gebaut.`,
-  loading: "Einen Moment…",
+  loading: "Einen Moment …",
   loadFailed: "Die Lektionen ließen sich nicht laden.",
   retry: "Noch einmal versuchen"
 };

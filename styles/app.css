@@ -780,6 +780,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .done-again { flex: 0 1 auto; }
 .done-on { flex: 1 1 auto; }
+.done-foot--stacked { flex-direction: column; }
+.done-foot--stacked .button { flex: none; }
 
 /* --- history -------------------------------------------------------------- */
 

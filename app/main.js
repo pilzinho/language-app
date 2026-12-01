@@ -128,6 +128,7 @@ function render() {
       again: cameFromDaily && dueLeft > 0 ? "#/" : last.again,
       againLabel: cameFromDaily && dueLeft > 0 ? t.backToLessons : t.again,
       onwards: dueLeft > 0 ? "#/round" : next ? `#/lesson/${last.lesson.id}/run/${next.id}` : "#/",
+      stacked: dueLeft > 0,
       onwardsLabel: dueLeft > 0 ? t.keepRepeating(dueLeft)
         : next ? t.nextExercise : t.backToLessons
     }));
