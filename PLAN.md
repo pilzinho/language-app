@@ -149,7 +149,11 @@ Bei mehr als etwa dreißig Lektionen würde die eine lange Liste unübersichtlic
 
 Ein Bildschirm, erreichbar über ein Symbol oben rechts: Name, E-Mail, Freunde-Code, Abmelden, Speicherort, Datei-Sicherung, Zurücksetzen, später die Freunde. „Profil“ würde mehr versprechen, als dahinter steckt.
 
-**Angemeldet wird mit Name und E-Mail-Adresse, ohne Passwort.** Die Anmeldung läuft über einen Link, den Firebase an die Adresse schickt: nichts zu merken, keine Passwort-vergessen-Hilfe nötig. Der Preis dafür ist ein Griff ins Postfach, wenn man sich auf einem neuen Gerät zum ersten Mal anmeldet.
+**Angemeldet wird mit E-Mail-Adresse und Passwort.** Geplant war ein Link, den Firebase an die Adresse schickt — nichts zu merken, keine Vergessen-Hilfe nötig, dafür ein Griff ins Postfach auf jedem neuen Gerät. Gebaut wurde das Passwort, und beim Nachtragen im Dezember blieb es dabei, weil der Link an der installierten App scheitert: Ein Link, den man in der Mail-App antippt, öffnet im System- oder In-App-Browser und nicht in der App, die Sofia installiert hat. Die Anmeldung landet dann neben der App statt in ihr. Firebase merkt sich die angefangene Adresse zudem im Speicher der Herkunftsseite und fragt erneut, wenn der Link woanders aufgeht.
+
+Das Passwort läuft vollständig in der App, der Passwortspeicher des Geräts füllt es aus, und das zweite Gerät braucht kein Postfach. Zu merken ist dafür etwas, und eine Vergessen-Hilfe braucht es auch — die ist ihrerseits ein E-Mail-Link. Der Aufwand verschwindet also nicht, er wandert vom Normalfall in den Ausnahmefall, und das ist der bessere Tausch. Überlegen wäre der Link nur auf einem fremden Gerät, auf dem man nichts tippen und nichts hinterlassen will; dieser Fall kommt hier nicht vor.
+
+**Der Name gehört nicht zur Anmeldung.** Er ist der Anzeigename für die Begrüßung und später für die Bestenliste und steht auch ohne Konto. Im Formular zwischen Passwort und Knöpfen sah er aus wie ein drittes Pflichtfeld — ein Rest aus der Link-Anmeldung, bei der Name und E-Mail tatsächlich die Anmeldung waren. Er steht deshalb mit dem Avatar ganz oben, über der Anmeldung: erst wer du bist, dann dein Konto, dann wie die App aussieht.
 
 Dazugekommen sind seither der Verlauf, die Liste der vorgemerkten Übungen und die Seite „Was bedeutet was?“. Damit hängen an diesem Symbol vier Dinge, die mit dem Konto nichts zu tun haben — der Name wird irgendwann falsch sein, und „Mehr“ trifft es dann besser. Entschieden wird das erst beim Bauen, weil es nur eine Beschriftung ist.
 
@@ -520,15 +524,19 @@ Umkehrbar bleibt das unter einer Bedingung, und die ist bindend: **Stufenplan, D
 
 **Neue Fassungen.** Die App sagt Bescheid, wenn eine neue Fassung bereitliegt, und lädt sie **nur auf Tippen** nach. Von selbst zu wechseln hieße, einer laufenden Seite eine Mischung aus alten und neuen Modulen unterzuschieben. Die Mitteilung ist eine leise Zeile auf der Startseite, im Ton von „Nichts zu wiederholen" — keine schwebende Leiste, und während einer Übung gar nichts: Auf diesem Bildschirm darf sich unter dem Daumen nichts verschieben.
 
-**Das App-Symbol.** Zwei Dateien, nicht eine. Das normale Symbol behält seine runden Ecken. Das **maskierbare** hat keine: Dort füllt der Hintergrund das Quadrat randlos, und alles Gezeichnete bleibt in den mittleren 80 Prozent, weil jeder Launcher seine eigene Maske darüberlegt und den Rest wegschneidet. Weiter gilt: lesbar bei 48 px, eigener deckender Hintergrund (nichts Transparentes), weder fast schwarz noch weiß, keine Buchstaben, und nicht in der Akzentfarbe — die darf Sofia ändern, das Symbol ist fest.
+**Das App-Symbol.** Zwei Dateien, nicht eine. Das normale Symbol behält seine runden Ecken. Das **maskierbare** hat keine: Dort füllt der Hintergrund das Quadrat randlos, und alles Gezeichnete bleibt in den mittleren 80 Prozent, weil jeder Launcher seine eigene Maske darüberlegt und den Rest wegschneidet. Weiter gilt: lesbar bei 48 px, eigener deckender Hintergrund (nichts Transparentes), weder fast schwarz noch weiß, keine Buchstaben, und nicht in der Akzentfarbe — die darf Sofia ändern, das Symbol ist fest. Gewählt ist `girl-long-hair`, dieselbe Figur wie der Standard-Avatar; der Hintergrund wird dafür eingebacken, weil die Avatar-PNGs freigestellt sind. Für die maskierbare Fassung geht die Figur auf rund 80 Prozent zurück, sonst schneidet der Launcher Daumen und Haar ab.
 
-**Avatare.** Eine kleine Auswahl, die man im Konto für sich aussucht. Ihr eigentlicher Zweck kommt später: In der Bestenliste unter Freunden muss man Leute auseinanderhalten können. Drei Festlegungen dazu:
+**Avatare.** Eine Auswahl, die man im Konto für sich aussucht, zusammen mit dem Namen und über der Farbwahl: Name und Bild sind beide „wer ich bin“, die Akzentfarbe ist eine Vorliebe. Ihr zweiter Zweck kommt später — in der Bestenliste unter Freunden muss man Leute auseinanderhalten können.
 
-- **Die Kennungen sind für immer**, aus demselben Grund wie die Kennungen der Fragen: Die Wahl wird gespeichert und zwischen Geräten abgeglichen, eine Umbenennung verliert sie stillschweigend.
-- **Unterscheidbar im Kleinen**, bei 32 bis 40 px in einer Liste, und zwar in der Form, nicht nur in der Farbe.
-- **Keine Verwechslung mit den Abzeichen.** Bronze, Silber und Gold sind runde Medaillen; ein runder Avatar in Gold daneben wäre missverständlich. Und sie müssen neben jeder der sechs Akzentfarben bestehen, nicht nur neben Violett.
+Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `images/avatars/` (ein zugekaufter Satz wurde vorher versucht und wieder entfernt, siehe `README.md`). Sie sind freigestellt, ohne Hintergrund.
 
-Sechs bis zwölf reichen. Format wie das Symbol: SVG, eine Datei je Avatar, gleicher Aufbau, damit sie als Familie wirken. Die Auswahl steht in den Einstellungen und muss durch `merge.js`, sonst geht sie beim Gerätewechsel verloren.
+- **Der farbige Kreis liegt dahinter, in CSS**, nicht im Bild. Jeder Avatar bekommt seine eigene feste Farbe — nicht die Akzentfarbe: die bedeutet in dieser App „das ist jetzt dran“ und verlöre das als Dekoration, und alle Avatare sähen gleich aus.
+- **Kein Hintergrund.** Die Bögen hatten hinter jeder Figur einen farbigen Kreis; er ist entfernt und bleibt es. Bei 96 px wirkt er absichtsvoll, aber in den Größen, in denen ein Avatar wirklich vorkommt — 32 bis 48 px —, bleiben davon nur dünne Sicheln neben dem Kopf, und die lesen sich als Darstellungsfehler. Freigestellt stehen die Figuren klar auf dem dunklen Grund, ihre Konturen tragen sie. Zweiter Grund: 22 eigene Hintergrundfarben hätten sich durch die Hintertür in ein Farbsystem geschoben, das bewusst mit einer Arbeitsfarbe und einer seltenen Belohnungsfarbe auskommt. Damit entfällt auch jede Geometriefrage — ein Avatar ist ein fertiges Bild, das die Oberfläche nur noch platziert und niemals beschneidet.
+- **Die Kennungen sind die Dateinamen und für immer**, aus demselben Grund wie bei den Fragen: Die Wahl wird gespeichert und abgeglichen, eine Umbenennung verliert sie stillschweigend.
+- **Unterscheidbar im Kleinen**, bei 32 bis 40 px, in der Form und nicht nur in der Farbe. Geprüft: Bei 32 px bleibt ein Gesicht auf farbigem Kreis lesbar.
+- **Keine Verwechslung mit den Abzeichen**, die runde Medaillen in Bronze, Silber und Gold sind.
+
+`girl-long-hair` ist der Standard — sie sieht Sofia am ähnlichsten — und zugleich das App-Symbol. Damit braucht es keinen Zustand „noch nichts gewählt“ und kein Personensymbol als Rückfall: ein Sonderfall weniger. Die Wahl steht als `settings.avatar` mit eigenem Zeitstempel `avatarAt` in den Einstellungen, nach demselben Muster wie `nameAt` und `accentAt`, und muss durch `merge.js` — ohne eigenen Stempel geht sie beim ersten Widerspruch zweier Geräte verloren.
 
 **Grafiken.** Das **App-Symbol** wird in Schritt 6 gebraucht, sonst lässt sich die App nicht sauber installieren. Die **Abzeichen** kommen zuletzt, nach Schritt 7: Sie sind die am leichtesten austauschbare Schicht, lassen sich erst in der laufenden App beurteilen, und sind die beste Gelegenheit, eine Woche ohne Funktionsgewinn zu verbringen. Früh festgelegt wird nur ihr Format — SVG, eine Datei je Abzeichen, feste Kantenlänge — damit die Plätze dafür von Anfang an da sind.
 
@@ -573,13 +581,11 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
 - [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
-- [ ] **Avatare** — vorerst zurückgestellt. Die zugekauften Bilder sind wieder
-      aus dem Repo geflogen: Magnifics freie Lizenz verlangt eine sichtbare
-      Nennung und verbietet, die Dateien anderen zum Herunterladen anzubieten,
-      wobei SVG ausdrücklich genannt ist. Ein öffentliches Repo ist genau das.
-      Wenn Avatare kommen, dann selbst gezeichnet. Dann auch: Kennungen
-      festlegen (für immer), Auswahl im Konto, Feld in den Einstellungen und in
-      `merge.js`. Dazu die Abzeichen-Grafiken.
+- [ ] **Avatare**: Auswahl im Konto über der Farbwahl, farbiger Kreis in CSS
+      dahinter, `settings.avatar` mit eigenem Zeitstempel und durch `merge.js`.
+      Die Bilder liegen bereits in `images/avatars/`. Dazu `girl-long-hair` als
+      neues App-Symbol anstelle des Buch-Platzhalters, und die Abzeichen-Grafiken.
+      Die Festlegungen stehen oben unter „Avatare“.
 
 Zwei Dinge sind nach dem Einbau offen geblieben:
 
