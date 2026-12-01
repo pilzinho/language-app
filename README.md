@@ -17,6 +17,18 @@ devices.
 | `styles/` | design tokens and component styles |
 | `tools/` | checks that run before a commit |
 | `design/` | exported artboards, for reference |
+| `images/avatars/` | avatars the learner can pick, generated with Gemini |
+
+## Artwork
+
+The avatars in `images/avatars/` and the app icon were generated with
+Gemini from scratch for this project, and are the project's own. Nothing
+here comes from a stock library.
+
+This matters: a set of licensed avatars was tried first and taken out again,
+because the free licence required visible attribution and forbade making the
+files available for download, which a public repository does. If more artwork
+is added, it is generated or drawn for this project — not downloaded.
 
 Working on it: see `CLAUDE.md`.
 Where it is going: see `PLAN.md`.
