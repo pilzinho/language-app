@@ -53,17 +53,15 @@ function accentPicker(current, onAccent) {
  */
 function avatarChoice(current, onAvatar) {
   const id = "avatar-card";
-  return el("div", { class: "field" },
-    el("span", { "aria-hidden": "true" }, t.avatar),
-    el("button", { class: "row avatar-row", type: "button", popovertarget: id,
-                   "aria-haspopup": "dialog",
-                   "aria-label": `${t.avatar}: ${t.avatarName[current]}` },
-      avatar(current, 48),
-      el("span", { class: "row-body" }, el("p", { class: "row-title" }, t.avatarName[current])),
-      el("span", { class: "row-go" }, icon("forward", 16))),
+  return [
+    el("button", { class: "avatar-edit", type: "button", popovertarget: id,
+                   "aria-haspopup": "dialog", "aria-label": t.changeAvatar },
+      avatar(current, 64),
+      el("span", { class: "avatar-edit-mark" }, icon("pencil", 14))),
     el("div", { id, popover: "auto", class: "popover-card", role: "dialog", "aria-label": t.avatar },
       el("h2", { class: "block-head" }, t.avatar),
-      avatarPicker(current, onAvatar)));
+      avatarPicker(current, onAvatar))
+  ];
 }
 
 /** The same pattern as the colours: one radio per avatar, named for screen readers. */
@@ -129,7 +127,6 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
   });
 
   return el("div", { class: "signed-out" },
-    el("p", { class: "block-note" }, t.whySignIn),
     el("label", { class: "field" }, el("span", {}, t.email), email),
     el("label", { class: "field" }, el("span", {}, t.password), password),
     form.error ? el("p", { class: "block-note is-wrong" }, form.error) : null,
@@ -162,15 +159,15 @@ export function account({ state, lessons, marked, cloud, form,
     // is not part of signing in: under the password it read as a third
     // required field. No placeholder: one that looks like the right answer
     // invites leaving the field empty.
-    section(t.aboutYou,
-      el("label", { class: "field" },
+    el("div", { class: "me" },
+      avatarChoice(state.settings.avatar, onAvatar),
+      el("label", { class: "field me-name" },
         el("span", {}, t.yourName),
         el("input", {
           class: "text-field", type: "text", value: name, maxlength: "40",
           autocomplete: "given-name",
           onchange: event => onName(event.target.value.trim())
-        })),
-      avatarChoice(state.settings.avatar, onAvatar)),
+        }))),
 
     section(t.signIn,
       signInBlock({ cloud, form, name, picture: state.settings.avatar,

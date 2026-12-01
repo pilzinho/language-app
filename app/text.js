@@ -143,7 +143,6 @@ export const t = {
   // account
   account: "Konto",
   signIn: "Anmeldung",
-  whySignIn: "Damit dein Fortschritt nicht nur auf diesem Gerät liegt. Üben geht auch ohne Konto.",
   email: "E-Mail",
   emailPlaceholder: "name@beispiel.de",
   password: "Passwort",
@@ -163,10 +162,12 @@ export const t = {
   signUpFailed: "Anlegen fehlgeschlagen",
   signInFailed: "Anmelden fehlgeschlagen",
   needEmailAndPassword: "Bitte E-Mail und Passwort eingeben.",
-  // Proposed wording, not yet agreed: aboutYou, avatar, avatarName.
-  aboutYou: "Über dich",
+  // Proposed wording, not yet agreed: changeAvatar.
+  // avatarName is never shown: it is what a screen reader says for each
+  // avatar in the picker, which would otherwise be 22 identical buttons.
   yourName: "Dein Name",
-  avatar: "Dein Bild",
+  avatar: "Avatar",
+  changeAvatar: "Avatar ändern",
   avatarName: {
     "girl-long-hair": "Mädchen mit langen Haaren", "girl-braids": "Mädchen mit Zöpfen",
     "girl-curly-buns": "Mädchen mit Locken und Brille", "girl-glasses": "Mädchen mit Brille",
