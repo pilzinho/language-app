@@ -74,6 +74,7 @@ function chips({ exercise, item, response, result, onRespond }) {
   options.forEach((label, i) => {
     const chip = el("button", { class: "answer", type: "button",
                                 "aria-pressed": String(response === i),
+                                "data-focus": `answer-${i}`,
                                 onclick: result ? null : () => onRespond(i) },
       label);
     if (response === i) chip.classList.add("is-chosen");
@@ -162,7 +163,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
   middle.append(after);
 
   if (result) {
-    after.append(el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
+    const verdict = el("div", { class: `verdict verdict--${result.correct ? "right" : "wrong"}` },
       el("p", { class: "verdict-head" },
         icon(result.correct ? "check" : "close", 17),
         result.correct ? t.right : t.wrong),
@@ -170,7 +171,8 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
         ? null
         : el("p", { class: "verdict-solution" },
             solutionOf(exercise, item) + (mode === "build" ? (item.question ? "?" : ".") : "")),
-      item.why ? el("p", { class: "verdict-why" }, item.why) : null));
+      item.why ? el("p", { class: "verdict-why" }, item.why) : null);
+    after.append(verdict);
   }
 
   // The three tools live in the foot, which is stuck to the bottom of the
@@ -179,17 +181,21 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
   // apart from the question instead of among the answers.
   const tools = el("div", { class: "run-tools" },
     el("button", { class: "tool-round", type: "button", "aria-label": t.basics,
-                   onclick: onBook }, icon("book", 19)),
+                   "data-focus": "book", onclick: onBook }, icon("book", 19)),
     el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
-                   "aria-label": t.remind, onclick: onRemind }, icon("bookmark", 19)),
+                   "aria-label": t.remind, "aria-pressed": String(!!reminded),
+                   "data-focus": "remind", onclick: onRemind }, icon("bookmark", 19)),
     el("button", { class: "tool-round", type: "button", "aria-label": t.askAboutThis,
-                   onclick: onAsk }, icon("question", 19)));
+                   "data-focus": "ask", onclick: onAsk }, icon("question", 19)));
 
+  // One name for both states: after Prüfen the focus stays on the button,
+  // which is now Weiter.
   const action = result
-    ? el("button", { class: "button button--wide button--primary", type: "button", onclick: onNext },
+    ? el("button", { class: "button button--wide button--primary", type: "button",
+                     "data-focus": "action", onclick: onNext },
         at + 1 < queue.length || comesBack ? t.next : t.finishRound)
     : el("button", { class: "button button--wide button--primary", type: "button",
-                     disabled: ready ? null : "", onclick: () => onCheck() },
+                     "data-focus": "action", disabled: ready ? null : "", onclick: () => onCheck() },
         t.checkAnswer);
 
   // Typing has to keep the caret, so it reports the value without a redraw and
@@ -244,7 +250,8 @@ export function askSheet({ item, onSave, onClose }) {
   return el("div", { class: "sheet-screen" },
     el("div", { class: "sheet-behind", "aria-hidden": "true" },
       el("p", { class: "behind-question" }, item.text ?? "")),
-    el("section", { class: "sheet", role: "dialog", "aria-label": t.askTitle },
+    el("section", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": t.askTitle,
+                    onkeydown: event => { if (event.key === "Escape") onClose(); } },
       el("div", { class: "sheet-grip" }, el("span", {})),
       el("div", { class: "sheet-head" },
         el("div", { class: "sheet-head-text" }, el("h2", {}, t.askTitle)),

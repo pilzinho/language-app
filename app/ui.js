@@ -45,6 +45,23 @@ export function clear(node) {
   return node;
 }
 
+/**
+ * Says something to a screen reader without showing it. The screen is rebuilt
+ * on every tap, and a live region built along with it is new each time, which
+ * screen readers do not announce; this one lives outside the app's root and
+ * survives every redraw.
+ */
+let liveRegion = null;
+export function announce(text) {
+  if (!liveRegion) {
+    liveRegion = el("div", { class: "visually-hidden", role: "status", "aria-live": "polite" });
+    document.body.append(liveRegion);
+  }
+  // Emptied first, so the same words twice in a row are still read out.
+  liveRegion.textContent = "";
+  setTimeout(() => { liveRegion.textContent = text; }, 60);
+}
+
 // --- icons -------------------------------------------------------------------
 // Drawn as strokes so they take the colour of the text around them.
 

@@ -13,6 +13,7 @@ export const t = {
   account: "Konto",
 
   // the day's round
+  today: "Heute",
   repeat: "Wiederholen",
   repeatFrom: n => (n === 1 ? "aus 1 Lektion" : `aus ${n} Lektionen`),
   nothingDue: "Nichts zu wiederholen",

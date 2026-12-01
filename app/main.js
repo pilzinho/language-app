@@ -1,11 +1,12 @@
 // Boot and routing. Holds the state, picks a view, puts it on the page.
 // Views receive what they need and hand back a node; they never reach in here.
 
-import { el, clear, icon } from "./ui.js";
+import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, removeQuestion, setName, setAccent } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
+import { solutionOf } from "./answers.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
@@ -56,9 +57,10 @@ let shownRoute = null;
 
 function render() {
   const { name, rest } = route();
+  const before = whereWeWere();
   clear(root);
-  // The scroll is settled once, after whatever this route appends.
-  queueMicrotask(keepOrResetScroll);
+  // Scroll and focus are settled once, after whatever this route appends.
+  queueMicrotask(() => keepOrResetScroll(before));
 
   if (name === "") {
     rememberDue(app.state, dayRound(app.state, app.lessons).due);
@@ -348,6 +350,10 @@ function runView() {
       });
       run.earned += run.result.earned;
       if (run.result.correct && attempt === 1) run.right += 1;
+      // The verdict appears on the screen; a screen reader is told as well.
+      const { exercise: ex, item: it } = run.items[index];
+      announce(run.result.correct ? t.right
+        : `${t.wrong}. ${solutionOf(ex, it)}${ex.type === "build" ? (it.question ? "?" : ".") : ""}`);
     },
     onNext: () => {
       // A miss comes back once, a few questions later. After that the question
@@ -494,20 +500,57 @@ function boot() {
     });
 }
 
+/** The scrolling boxes inside a screen, which a redraw would put back to the top. */
+const SCROLLERS = ".run-middle, .sheet-body";
+const FOCUSABLE = "a[href], button, input, textarea, select, summary, [tabindex]";
+
+/**
+ * Notes, before a redraw, where the learner was: which screen, how far its
+ * inner boxes were scrolled, and which control had the focus — by its
+ * data-focus name where it has one, else by its place among the controls.
+ */
+function whereWeWere() {
+  const active = document.activeElement;
+  const inside = active && active !== document.body && root.contains(active);
+  return {
+    hash: location.hash,
+    scrolls: [...root.querySelectorAll(SCROLLERS)].map(box => box.scrollTop),
+    focus: inside
+      ? { name: active.dataset.focus ?? null,
+          index: [...root.querySelectorAll(FOCUSABLE)].indexOf(active) }
+      : null
+  };
+}
+
 /**
  * A new screen starts at the top. Without this the browser keeps the old
  * scroll position and the next chapter opens halfway down.
  *
  * A redraw of the same screen — switching a filter, answering a question —
- * keeps where the learner was.
+ * keeps where the learner was, scroll and focus alike: every tap rebuilds the
+ * screen, and without this a keyboard user would start again from the top
+ * after each one.
  */
-function keepOrResetScroll() {
+function keepOrResetScroll(before) {
   const here = location.hash;
   if (here !== shownRoute) {
     shownRoute = here;
     window.scrollTo(0, 0);
     for (const box of root.querySelectorAll(".sheet-body")) box.scrollTop = 0;
+    return;
   }
+  if (!before || before.hash !== here) return;
+  root.querySelectorAll(SCROLLERS).forEach((box, i) => {
+    if (before.scrolls[i] != null) box.scrollTop = before.scrolls[i];
+  });
+  // A view that moved the focus itself (a typing field) has the last word.
+  const active = document.activeElement;
+  if (!before.focus || (active && active !== document.body && root.contains(active))) return;
+  const controls = [...root.querySelectorAll(FOCUSABLE)];
+  const target = (before.focus.name &&
+                  root.querySelector(`[data-focus="${CSS.escape(before.focus.name)}"]`)) ||
+                 controls[Math.min(before.focus.index, controls.length - 1)];
+  target?.focus({ preventScroll: true });
 }
 
 window.addEventListener("hashchange", render);

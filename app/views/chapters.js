@@ -121,15 +121,20 @@ export function chapterSheet({ lesson, chapter, behind, action, closeHref }) {
   // Looking something up: the groups start shut, so the headings are the
   // first thing on the screen instead of the sixteenth.
   const body = chapterBody(chapter, "sheet-body", { foldedShut: true });
+  // The focus moves into the sheet as it opens, so a keyboard or a screen
+  // reader starts where the content is, and Escape closes it from anywhere.
+  const heading = el("h2", { tabindex: "-1" }, chapter.title);
+  queueMicrotask(() => heading.focus({ preventScroll: true }));
 
   return el("div", { class: "sheet-screen" },
     el("div", { class: "sheet-behind", "aria-hidden": "true" }, behind ?? null),
-    el("section", { class: "sheet", role: "dialog", "aria-label": chapter.title },
+    el("section", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": chapter.title,
+                    onkeydown: event => { if (event.key === "Escape") location.hash = closeHref; } },
       el("div", { class: "sheet-grip" }, el("span", {})),
       el("div", { class: "sheet-head" },
         el("div", { class: "sheet-head-text" },
           el("p", { class: "eyebrow" }, t.chapterNo(index)),
-          el("h2", {}, chapter.title)),
+          heading),
         el("a", { class: "icon-button", href: closeHref, "aria-label": t.close },
           icon("close", 17))),
       body,

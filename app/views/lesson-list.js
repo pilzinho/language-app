@@ -94,7 +94,8 @@ function dailyRound(round, state) {
   }
 
   if (round.next) cards.push(nextCard(round.next, !repeatIsNext));
-  return el("section", { class: "daily-round", "aria-label": t.repeat }, cards);
+  // Named for what it holds on any day: repetition, or only what comes next.
+  return el("section", { class: "daily-round", "aria-label": t.today }, cards);
 }
 
 /**
