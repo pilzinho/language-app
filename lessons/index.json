@@ -1,6 +1,23 @@
 {
   "lessons": [
     {
+      "id": "1032",
+      "file": "1032.js",
+      "code": "DE_B1_1032G",
+      "title": "Zweiteilige Präpositionen",
+      "shortTitle": null,
+      "level": "B1",
+      "topics": [
+        "praepositionen",
+        "kasus",
+        "zweiteilige-praepositionen"
+      ],
+      "buildsOn": [],
+      "chapters": 6,
+      "exercises": 8,
+      "items": 207
+    },
+    {
       "id": "3083",
       "file": "3083.js",
       "code": "DE_B1_3083G",

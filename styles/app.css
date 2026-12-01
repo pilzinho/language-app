@@ -491,12 +491,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sheet-body .lab.show, .chapter-body .lab.show { display: inline-block; }
 
 @media (max-width: 420px) {
-  /* Two columns do not fit: stack them and let each row say which side it is. */
-  .sheet-body .vrow { flex-direction: column; gap: 7px; }
-  .sheet-body .vrow.head { display: none; }
-  .sheet-body .vrow .lab { display: inline-block; }
-  .sheet-body .prow { flex-direction: column; gap: 3px; }
-  .sheet-body .prow .w { width: auto; }
+  /* Two columns do not fit: stack them and let each row say which side it is.
+     The chapter screen needs this as much as the sheet does. */
+  .sheet-body .vrow, .chapter-body .vrow { flex-direction: column; gap: 7px; }
+  .sheet-body .vrow.head, .chapter-body .vrow.head { display: none; }
+  .sheet-body .vrow .lab, .chapter-body .vrow .lab { display: inline-block; }
+  .sheet-body .prow, .chapter-body .prow { flex-direction: column; gap: 3px; }
+  .sheet-body .prow .w, .chapter-body .prow .w { width: auto; }
 }
 
 /* --- the run -------------------------------------------------------------- */

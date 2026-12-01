@@ -1,8 +1,16 @@
 // Checks the answer rules against the real lesson, not against invented data:
 // a rule that only works on examples written for it is not a rule.
 
+import { readFile } from "node:fs/promises";
 import { modeOf, gapAnswers, gapParts, optionsOf, same, check, solutionOf } from "../app/answers.js";
 import lesson from "../lessons/3083.js";
+
+// The unit checks below name items of 3083 on purpose. The sweep at the end
+// runs over every lesson in the index, so a new lesson cannot ship with an
+// item that has no reachable right answer.
+const index = JSON.parse(await readFile(new URL("../lessons/index.json", import.meta.url), "utf8"));
+const lessons = [];
+for (const entry of index.lessons) lessons.push((await import(`../lessons/${entry.file}`)).default);
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -58,20 +66,22 @@ is(solutionOf(ex("u8"), item("u8")), "Ich freue mich auf den Urlaub", "the sente
 // The real guard: if any item has no reachable right answer, it is broken data
 // and a learner would be stuck on it forever.
 let checked = 0;
-for (const exercise of lesson.exercises) {
-  for (const it of exercise.items) {
-    const mode = modeOf(exercise, it);
-    let response;
-    if (mode === "build") response = it.accepted[0].split(" ");
-    else if (mode === "choice") response = it.answer;
-    else if (mode === "pick") response = optionsOf(exercise, it).findIndex(o => same(o, gapAnswers(it)[0]));
-    else response = gapAnswers(it)[0];
+for (const each of lessons) {
+  for (const exercise of each.exercises) {
+    for (const it of exercise.items) {
+      const mode = modeOf(exercise, it);
+      let response;
+      if (mode === "build") response = it.accepted[0].split(" ");
+      else if (mode === "choice") response = it.answer;
+      else if (mode === "pick") response = optionsOf(exercise, it).findIndex(o => same(o, gapAnswers(it)[0]));
+      else response = gapAnswers(it)[0];
 
-    const right = mode === "build"
-      ? it.accepted.some(s => check(exercise, it, s.split(" ")))
-      : check(exercise, it, response);
-    if (!right) { failed += 1; console.error(`  ✗ ${it.key} (${mode}) has no reachable right answer`); }
-    checked += 1;
+      const right = mode === "build"
+        ? it.accepted.some(s => check(exercise, it, s.split(" ")))
+        : check(exercise, it, response);
+      if (!right) { failed += 1; console.error(`  ✗ ${each.id} ${it.key} (${mode}) has no reachable right answer`); }
+      checked += 1;
+    }
   }
 }
 ran += checked;
@@ -80,4 +90,4 @@ if (failed) {
   console.error(`\n${failed} of ${ran} checks failed`);
   process.exit(1);
 }
-console.log(`answers: ok — ${ran} checks, every one of ${checked} items answerable`);
+console.log(`answers: ok — ${ran} checks, every one of ${checked} items in ${lessons.length} lessons answerable`);

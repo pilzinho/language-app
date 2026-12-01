@@ -72,6 +72,7 @@ const PRECACHE = [
   "app/views/round-done.js",
   "app/views/run.js",
   "lessons/index.json",
+  "lessons/1032.js",
   "lessons/3083.js",
   "icons/icon-3-tab.png",
   "icons/icon-3-192.png",
