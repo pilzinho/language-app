@@ -25,7 +25,21 @@ Nicht Teil dieser Fassung: eine Veröffentlichung im Play Store, mehrere Profile
 
 Alles, was zum Üben nötig ist, liegt auf dem Gerät. GitHub Pages liefert die App einmalig aus, Firebase hält nur den Fortschritt.
 
-&#91;embedded content: Aufbau · drei Teile\]
+```mermaid
+flowchart LR
+  gh["GitHub Pages<br/>liefert die App aus<br/>Commit = neue Fassung"]
+  subgraph geraet["Handy oder Laptop"]
+    huelle["App-Hülle<br/>Übersicht, Lektion, Konto"]
+    lektionen["Lektionen als Dateien<br/>mit der App ausgeliefert"]
+    speicher["Lokaler Speicher<br/>alles auch ohne Netz da"]
+  end
+  subgraph firebase["Firebase"]
+    anmeldung["Anmeldung<br/>E-Mail und Passwort"]
+    firestore["Firestore<br/>Fortschritt je Person"]
+  end
+  gh --> geraet
+  geraet <--> firebase
+```
 
 Daraus folgt der Offline-Betrieb von selbst: Fällt das Netz weg, fehlt nur der Abgleich nach rechts — üben, prüfen und speichern laufen weiter. Kommt das Netz zurück, schickt Firestore die gesammelten Änderungen nach.
 
@@ -102,7 +116,18 @@ Ein großer Teil dieser Texte ist gar kein Seitentext, sondern **Einstellungen**
 
 Beim Öffnen erscheint die Lektionsliste, ohne Begrüßung. Die App wird für zehn Minuten Üben geöffnet, jeden Tag — ein Begrüßungsbildschirm wäre eine Mautstelle, und „Hallo“ mit Namen ist nach zwei Wochen Rauschen.
 
-&#91;embedded content: Wanderung · 8 Bildschirme\]
+```mermaid
+flowchart TD
+  konto["Konto<br/>Name, Avatar, Anmeldung, Sicherung"] <--> liste["Lektionsliste<br/>Start der App"]
+  liste --> tagesrunde["Tagesrunde<br/>fällig, dann neu"]
+  liste --> lektion["Lektion<br/>Fragen, Statistik"]
+  lektion --> grundlagen["Grundlagen"]
+  lektion --> uebungen["Übungsliste"]
+  uebungen --> durchlauf["Durchlauf<br/>eine Aufgabe"]
+  tagesrunde --> durchlauf
+  durchlauf --> ende["Runde geschafft"]
+  ende -- "noch einmal" --> durchlauf
+```
 
 Von der Liste führen zwei Wege zum Üben: der kurze über die Tagesrunde, der lange über eine einzelne Lektion. Quer dazu liegen das Konto und, von der Lektion aus, Fragen und Statistik.
 
@@ -190,7 +215,17 @@ Je Frage wird gespeichert:
 
 Anders als bisher zählt nicht mehr nur der erste Versuch. Jede falsche Antwort erhöht den Zähler, auch beim zehnten Mal.
 
-&#91;embedded content: Wiederholung · 6 Stufen\]
+```mermaid
+flowchart LR
+  s1["Stufe 1<br/>1 Tag"] -->|richtig| s2["Stufe 2<br/>2 Tage"]
+  s2 -->|richtig| s3["Stufe 3<br/>4 Tage"]
+  s3 -->|richtig| s4["Stufe 4<br/>1 Woche<br/>ab hier sicher"]
+  s4 -->|richtig| s5["Stufe 5<br/>2 Wochen"]
+  s5 -->|richtig| s6["Stufe 6<br/>1 Monat"]
+  s2 & s3 & s4 & s5 & s6 -.->|falsch| s1
+```
+
+Die Abstände sind die aus `INTERVALS` in `app/scheduler.js`; die längeren streuen um etwa ein Sechstel, damit nicht alles am selben Tag wiederkommt. Was falsch war, kommt außerdem noch in derselben Runde wieder.
 
 Eine falsche Antwort wirft die Frage auf Stufe 1 zurück, egal wie weit oben sie stand. Ein hartnäckiger Fehler taucht damit schnell wieder auf, während Sicheres in immer größeren Abständen kommt.
 
@@ -440,18 +475,14 @@ Lektionsdateien liegen im Repo, nicht in der Datenbank. Eine Formatsänderung ä
 
 Zwei Orte, getrennt nach Art der Arbeit.
 
-- **In diesem Chat:** dieser Plan, die Entwürfe und die Lektionsinhalte aus den PDFs. Plan und Entwurfsfläche liegen hier und lassen sich von anderswo nicht ändern.
-- **In Claude Code, im ausgecheckten Repo:** der Code der App ab Schritt 2 — schreiben, ausführen, prüfen, committen.
+- **Auf claude.ai:** die Entwurfsfläche und die Lektionsinhalte aus den PDFs. Bis zum 1. Dezember lag hier auch dieser Plan, als Dokument; es ist archiviert.
+- **In Claude Code, im ausgecheckten Repo:** der Code der App und dieser Plan — schreiben, ausführen, prüfen, committen.
 
-Damit eine frische Sitzung dort nicht bei null beginnt, liegen `PLAN.md` und `CLAUDE.md` im Repo: die Festlegungen aus diesem Plan, und was nicht angefasst werden darf.
+Damit eine frische Sitzung nicht bei null beginnt, liegen `PLAN.md` und `CLAUDE.md` im Repo:
 
-Was dazu im Repo liegt, ist durchweg Ausfuhr und keine zweite Quelle:
-
-- `PLAN.md` — dieser Plan, direkt aus dem Dokument als Markdown ausgegeben statt abgetippt, und bei jeder Änderung neu.
-- `entwurf/*.dc.html` — die Entwürfe von der Entwurfsfläche, als lesbares HTML. Eine Code-Sitzung kann Maße, Farben und Abstände direkt daraus nehmen.
+- `PLAN.md` — dieser Plan. Er wird direkt hier geändert, und eine Entscheidung kommt im selben Zug hinein. Der Abschnitt „Stand“ sagt der nächsten Sitzung, was schon erledigt ist.
+- `design/*.html` — die Entwürfe von der Entwurfsfläche, als lesbares HTML. Eine Code-Sitzung kann Maße, Farben und Abstände direkt daraus nehmen. Das ist eine Ausfuhr: Original bleibt die Entwurfsfläche, an der Ausfuhr wird nicht von Hand geändert.
 - `CLAUDE.md` — die Festlegungen, wo die Originale liegen, und was nie verändert wird: die Kennungen der Aufgaben.
-
-Original bleiben das Dokument und die Entwurfsfläche. An den Ausfuhren im Repo wird nicht von Hand geändert, sonst gibt es zwei Wahrheiten — `CLAUDE.md` sagt das und verlinkt beide Originale.
 
 ## Vokabellisten
 
@@ -486,7 +517,17 @@ Was zuerst zu klären ist: ob die eingebauten Stimmen auf Sofias Gerät taugen. 
 
 Du richtest einmalig zwei Dienste ein, danach baue ich in sechs Schritten. Jeder Schritt endet mit etwas, das du anfassen kannst — kein Schritt braucht den nächsten, um brauchbar zu sein.
 
-&#91;embedded content: Schritte · 7 Meilensteine\]
+```mermaid
+flowchart TD
+  s1["1 · Einrichten — Du<br/>Repo anlegen, Pages einschalten, Firebase-Projekt erstellen, Zugangsdaten schicken"]
+  s2["2 · Gerüst und Lesen — Claude<br/>Lektionsliste, Lektionsseite, Grundlagen, noch ohne Üben und ohne Konto"]
+  s3["3 · Der Durchlauf — Claude<br/>Übungsliste, Fokus-Modus für alle Aufgabenarten, Rundenende"]
+  s4["4 · Tagesrunde und Portionen — Claude<br/>Wiederholen über alle Lektionen, gelesene Schritte, Vorwärtskante"]
+  s5["5 · Konto und Abgleich — Claude<br/>Anmeldung mit E-Mail und Passwort, Fortschritt und Fragen über Geräte hinweg"]
+  s6["6 · Installierbar und offline — Claude<br/>Manifest, Service Worker und Icons"]
+  s7["7 · Gamification und Freunde — Du und Claude<br/>Punkte, Abzeichen, Freunde-Code, Bestenliste, Wochenwette"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
+```
 
 Für Schritt 1 brauche ich von dir zwei Dinge: die Adresse des Repos und die Firebase-Zugangsdaten aus der Projektkonsole. Letztere sind sechs Zeilen, die Firebase dir beim Anlegen einer Web-App anzeigt. Sie dürfen offen im Code stehen, weil die Sicherheitsregeln auf dem Server entscheiden.
 
@@ -542,19 +583,22 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 
 ## Stand
 
-**30. November 2026.** Gearbeitet wird auf dem Zweig `scaffold`. Hochschieben
+**1. Dezember 2026.** Gearbeitet wird auf dem Zweig `scaffold`. Hochschieben
 geht nur von Ferdis Rechner (`git push origin scaffold`); aus einer
 Arbeitsumgebung heraus ist es gesperrt. Wie weit der Zweig gegenüber `origin`
 vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
 falsch.
 
+Dieser Plan wird seit dem 1. Dezember nur noch hier gepflegt. Das frühere
+Dokument auf claude.ai ist archiviert; `CLAUDE.md` sagt, wie mit diesem Abschnitt
+umzugehen ist.
+
 Gebaut und benutzbar: Startseite mit Tagesrunde, Lektionsseite, Grundlagen als
 Seite zum Lesen und als klappbares Blatt zum Nachschlagen, Übungsliste,
-Durchgang mit allen Aufgabenarten der ersten Lektion, Rundenende, Verlauf mit
-Kalender, Konto mit Farbwahl, Glossar, Meine Fragen, Anmeldung über Firebase
-samt Abgleich und Zusammenführung zweier Geräte.
-
-Seit dem 30. November ist die App außerdem installierbar und startet ohne Netz.
+Durchgang mit allen Aufgabenarten, Rundenende, Verlauf mit Kalender, Konto mit
+Name, Avatar und Farbwahl, Glossar, Meine Fragen, Anmeldung über Firebase samt
+Abgleich und Zusammenführung zweier Geräte. Zwei Lektionen: 3083 und 1032. Die
+App ist installierbar, startet ohne Netz und trägt `girl-long-hair` als Symbol.
 
 Geprüft wird mit fünf Testläufen (`tools/test-core`, `-answers`, `-history`,
 `-merge`, `-run`), dem Lektionsprüfer `tools/check-lesson.mjs` und
@@ -563,50 +607,79 @@ Dateien und die tatsächlich geladenen auseinanderlaufen. Der Durchgangs-Test
 spielt sechzig Tage durch und hält fest, dass nie ein Tag ohne neues Material
 bleibt und die Wiederholungen sich nicht zu Blöcken stapeln.
 
+**Abgleich zweier Geräte, durchgespielt am 1. Dezember.** Zwei Tabs im
+eingebauten Browser, einer auf `localhost:8417`, einer auf `127.0.0.1:8417`:
+zwei Herkünfte, also getrennter Speicher, getrennte Anmeldung — für die App zwei
+Geräte. Anmelden muss Ferdi selbst, den Rest steuert die Sitzung. Alle zehn
+Prüfungen bestanden: Fortschritt von vor der Anmeldung wandert ins Konto,
+Antworten in beide Richtungen, Tagessummen beider Geräte ohne Doppelzählung,
+Vormerken und gelöschte eigene Fragen bleiben gelöscht, auch wenn das andere
+Gerät eine ältere Fassung schreibt, Name, Avatar und Farbe je für sich,
+gleichzeitiges Schreiben, ein Gerät ohne Netz, Kontowechsel und zurück. Nach
+jeder Änderung an `firebase.js`, `merge.js` oder `state.js` wiederholen.
+
+Daraus kam eine Änderung: **Abgemeldet sind Name, Avatar und Farbe gesperrt**,
+solange das Gerät noch einem Konto gehört — sonst landet ein für ein neues Konto
+getippter Name im alten. Ein Gerät, das nie angemeldet war, bleibt frei, und das
+Anmeldeformular sagt dort, dass es ohne Konto geht.
+
 Als Nächstes, in dieser Reihenfolge sinnvoll:
 
 - [x] **PWA**: Manifest, Service Worker, Mitteilung über neue Fassungen und
-      Notausstieg. Offline nachgeprüft: Startseite, Lektion und Übung laufen
-      ohne Netz, die Antwort wird gespeichert; eine neue Fassung wird bemerkt
-      und auf Tippen übernommen. Offen bleibt eine Kleinigkeit, siehe unten.
-- [ ] **Auf einem echten Telefon ausprobieren.** Installieren, Symbol, Starten
-      ohne Netz. Geht erst nach dem Zusammenführen nach `main`.
-- [ ] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel) umwandeln.
+      Notausstieg.
+- [x] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel).
+- [x] **Avatare**: Auswahl im Konto neben dem Namen, `settings.avatar` mit
+      eigenem Zeitstempel durch `merge.js`, `girl-long-hair` als App-Symbol.
+- [ ] **Eine offline gestartete App gleicht erst nach einem Neustart ab.** Das
+      Firebase-SDK wird bewusst nicht zwischengespeichert. Startet die App ohne
+      Netz, scheitert `load()`, `start()` gibt auf, und `refresh()` bei `online`
+      oder Rückkehr in den Vordergrund tut nichts, weil Firebase nie gestartet
+      wurde. Im Tab egal, aber eine installierte App bleibt tagelang im
+      Speicher. Nichts geht verloren, das andere Gerät sieht nur lange einen
+      alten Stand. Lösung: den Start bei `online` und Rückkehr wiederholen.
+      Prüfbar mit den zwei Tabs, indem das SDK gesperrt wird.
+- [ ] **Auf einem echten Telefon ausprobieren.** Geht erst nach dem
+      Zusammenführen nach `main`. Etwa 15 Minuten, ein iPhone und wenn möglich
+      ein Android-Gerät:
+      - Installieren, Symbol, Starten ohne Netz.
+      - iOS trennt den Speicher von Safari und der installierten App: in Safari
+        ohne Konto üben, installieren, nachsehen, was ankommt.
+      - Gleich nach dem Üben die App wegwischen und auf dem anderen Gerät
+        nachsehen, ob es ankommt.
+      - Nach der ersten Veröffentlichung eine neue Fassung bereitstellen und
+        prüfen, ob die installierte Kopie sie bemerkt.
+      - Ob `navigator.storage.persist()` angefragt werden soll — ohne Konto ist
+        gelöschter Speicher der einzige Weg, Fortschritt wirklich zu verlieren.
 - [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
 - [ ] **Die Freunde-Hälfte**: Codes, Bestenliste, Wochenwette, Anstupser und das
       Lehrer-Konto. Dafür fehlt in `firestore.rules` noch `to == request.auth.uid`
       bei `questions`, sonst kann das Lehrer-Konto die an es gerichteten Fragen
-      nicht lesen.
+      nicht lesen. `public/{uid}` wird noch nirgends geschrieben; der Name dafür
+      kommt aus `settings.name`.
 - [ ] **Vormerken mit Datum** — gebaut ist nur die Liste ohne Datum. Wenn das
       Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
 - [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
-- [ ] **Avatare**: Auswahl im Konto über der Farbwahl, farbiger Kreis in CSS
-      dahinter, `settings.avatar` mit eigenem Zeitstempel und durch `merge.js`.
-      Die Bilder liegen bereits in `images/avatars/`. Dazu `girl-long-hair` als
-      neues App-Symbol anstelle des Buch-Platzhalters, und die Abzeichen-Grafiken.
-      Die Festlegungen stehen oben unter „Avatare“.
-
-Zwei Dinge sind nach dem Einbau offen geblieben:
-
-- **Die Avatar-Blobs stecken noch in der unveröffentlichten Historie** zweier
-  Commits. Die Dateien sind aus dem Arbeitsstand entfernt, aber ein Push würde
-  die alten Objekte mitnehmen. Vor dem Veröffentlichen müssen sie aus den
-  Commits zwischen `origin/scaffold` und `HEAD` herausgefiltert werden.
-- **Die Mitteilung über eine neue Fassung erscheint nicht auf dem Kontoschirm**,
-  wenn die Fassung ankommt, während man gerade dort ist: Nur die Startseite
-  zeichnet dann neu. Nachgeprüft — Punkt und Karte fehlen bis zum nächsten
-  Seitenwechsel. Ausgerechnet dort steht der Knopf.
+- [ ] **Abzeichen-Grafiken**: bisher eine gemeinsame Medaille in `ui.js`;
+      festgelegt sind SVG, eine Datei je Abzeichen, feste Kantenlänge.
+- [ ] **Diesen Plan dem Code nachziehen.** Der Abschnitt „Wiederholen“ nennt
+      noch die deutschen Feldnamen von vor der Umstellung (`falsch`, `inFolge`,
+      `stufe`, `faellig`, `zuletzt`); im Code heißen sie `wrong`, `seen`,
+      `level`, `dueAt`, `lastAt`. Ähnliches steht vermutlich auch unter „Daten“
+      und „Das Repo“. Das Stufen-Diagramm ist schon nach dem Code gezeichnet.
 
 Offene Entscheidungen: ob der Bildschirm weiter „Konto“ heißt oder „Mehr“, jetzt
-wo die Anmeldung oben darauf steht; und ob das Testkonto `test-sofia@example.com`
-bleibt oder gelöscht wird.
+wo die Anmeldung oben darauf steht; ob die Testkonten bleiben — das ältere
+`test-sofia@example.com` und die zwei vom Abgleichstest am 1. Dezember; und der
+Wortlaut der zwei neuen Hinweise im Konto (`profileLocked`, `accountOptional` in
+`app/text.js`), die als Vorschlag markiert sind.
 
-Was eine neue Sitzung wissen muss: Firebase ist aus der Arbeitsumgebung heraus
-nicht erreichbar, nur aus Ferdis eigenem Browser — ein Abgleichsfehler dort sagt
-also nichts über die App. Und `.mcp.json` lässt sich von hier aus nicht
-schreiben; der Firebase-MCP-Server läuft über die globale Konfiguration der
-Desktop-App.
+Was eine neue Sitzung wissen muss: Firebase ist aus einer abgeschotteten
+Arbeitsumgebung heraus nicht erreichbar, nur von Ferdis Rechner und dessen
+Browser — ein Abgleichsfehler dort sagt also nichts über die App. Der
+Firebase-MCP-Server läuft über die Konfiguration von Claude Code auf diesem
+Rechner, siehe `CLAUDE.md`; er scheitert beim Lesen von Dokumenten, in denen
+ein Feld `null` ist. `.mcp.json` lässt sich von hier aus nicht schreiben.
 
 ## Offene Punkte
 

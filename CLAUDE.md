@@ -7,12 +7,14 @@ through Firebase so it follows the person across devices.
 ## Language
 
 **Everything is English: code, identifiers, comments, file names, commit
-messages, and documentation in this repo.** Two exceptions, both deliberate:
+messages, and documentation in this repo.** Three exceptions, all deliberate:
 
 - The lesson content is German. It is the material.
 - The app's own interface text is German, because the learner is German-speaking.
   Keep every such string in one place so a second language is a second file,
   never a hunt through the markup.
+- `PLAN.md` is German, because it is written for Ferdi and was a German
+  document before it moved into the repo. Keep writing it in German.
 
 This includes **field names in the data**. These names end up as keys in
 Firestore and in saved progress, and renaming them later forces a migration.
@@ -180,6 +182,12 @@ never by hand out of an artboard.
 
 ## Plan
 
-`PLAN.md` is an export of the planning document, which is where decisions are
-made and discussed: https://claude.ai/artifact/DssqFaZP2SeJRq1BJNoyPd
-Do not hand-edit the export; change the document and export again.
+`PLAN.md` is the plan: what is decided, why, and where the project stands.
+Edit it directly. A decision made in a session goes into it in the same go,
+and its "Stand" section is brought up to date whenever work finishes — it is
+what the next session reads to know what has been done.
+
+Until 1 December 2026 the plan was a claude.ai document
+(https://claude.ai/artifact/DssqFaZP2SeJRq1BJNoyPd) exported into this file.
+Sessions had edited the file by hand since, so it had moved ahead of the
+document. The document is archived; do not edit it or export it over this file.
