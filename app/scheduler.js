@@ -113,10 +113,15 @@ export function drawRound({ items, pick, records, today, allowNew = true,
     if (isDue(r, today)) due.push(item); else rest.push(item);
   }
 
+  // A comparator has to say "equal" when two are: one that never does is
+  // inconsistent, and the engine may then order the round however it likes.
+  // Ties fall back to the key, so the same records always draw the same round.
   const byMistakesThen = field => (a, b) => {
     const ra = recordOf(a.key), rb = recordOf(b.key);
     if (rb.wrong !== ra.wrong) return rb.wrong - ra.wrong;
-    return (ra[field] ?? "") < (rb[field] ?? "") ? -1 : 1;
+    const fa = ra[field] ?? "", fb = rb[field] ?? "";
+    if (fa !== fb) return fa < fb ? -1 : 1;
+    return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
   };
   due.sort(byMistakesThen("dueAt"));
   // The filler used to go by age alone, so a question that keeps going wrong

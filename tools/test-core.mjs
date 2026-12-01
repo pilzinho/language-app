@@ -85,6 +85,17 @@ is(drawRound({ items, pick: 3, records, today: TODAY }).map(i => i.key), ["b", "
 is(drawRound({ items, pick: 4, records, today: TODAY, allowNew: false }).map(i => i.key),
    ["b", "a", "d"], "without new questions the round falls back to the longest unseen");
 is(drawRound({ items: [], pick: 5, records, today: TODAY }), [], "an empty pool draws nothing");
+{
+  // Ties are ties: the same records draw the same round, whatever order the
+  // items arrive in. A comparator that never answers "equal" cannot promise it.
+  const tied = ["k3", "k1", "k2", "k5", "k4"].map(key => ({ key }));
+  const same = Object.fromEntries(tied.map(({ key }) =>
+    [key, { seen: 2, wrong: 1, level: 1, dueAt: "2026-11-20", lastAt: "2026-11-19" }]));
+  const one = drawRound({ items: tied, pick: 3, records: same, today: TODAY }).map(i => i.key);
+  const other = drawRound({ items: [...tied].reverse(), pick: 3, records: same, today: TODAY }).map(i => i.key);
+  is(one, ["k1", "k2", "k3"], "tied questions are drawn in key order");
+  is(other, one, "whatever order they arrive in");
+}
 
 // --- points -----------------------------------------------------------------
 let s = empty();

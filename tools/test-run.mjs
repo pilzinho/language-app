@@ -122,10 +122,13 @@ ok(unseenAtEnd === 0, `the whole lesson is reached within sixty days (${unseenAt
 
 // The load must not arrive in blocks. Without spreading, the day after a big
 // day carries nearly all of it; with it, neighbouring days are much closer.
-const steady = sim.log.slice(20);
+// A day after a missed one carries two days' load by design, so only days
+// that follow a day of practice are compared.
+const steady = sim.log.slice(20).filter((d, i) => !d.missed && !sim.log[20 + i - 1].missed);
 const peak = Math.max(...steady.map(d => d.dueToday));
 const mean = steady.reduce((n, d) => n + d.dueToday, 0) / steady.length;
-ok(peak < mean * 2.2, `the due pile stays level (peak ${peak}, mean ${mean.toFixed(1)})`);
+// Measured with this simulation: 1.4 with spreading, 2.1 without it.
+ok(peak < mean * 1.7, `the due pile stays level (peak ${peak}, mean ${mean.toFixed(1)})`);
 
 // The stored order is the thing that made this necessary: say so out loud, so
 // that a lesson written in solution order is a known state and not a surprise.
