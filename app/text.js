@@ -166,6 +166,9 @@ export const t = {
   // avatarName is never shown: it is what a screen reader says for each
   // avatar in the picker, which would otherwise be 22 identical buttons.
   yourName: "Dein Name",
+  // Proposed wording, not yet agreed: profileLocked, accountOptional.
+  profileLocked: "Melde dich an, um Name, Avatar und Farbe zu ändern.",
+  accountOptional: "Ein Konto brauchst du nicht: Üben geht auch so, dein Fortschritt bleibt auf diesem Gerät. Mit Konto ist er auf all deinen Geräten.",
   avatar: "Avatar",
   changeAvatar: "Avatar ändern",
   avatarName: {

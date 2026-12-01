@@ -918,6 +918,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font: inherit; font-size: var(--t-body);
 }
 .text-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.text-field[readonly] { color: var(--muted); }
+.text-field[readonly]:focus { outline: none; }
 
 /* A written-down question: the text itself carries the row, so it is set at
    reading size rather than as a title. */
@@ -950,6 +952,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--on-accent);
 }
 .swatch.is-on { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Locked while signed out: the chosen colour stays clear, the others recede. */
+.swatch[disabled]:not(.is-on) { opacity: .35; }
 /* Each swatch shows its own colour, not the one currently in force, so the
    choice can be seen before it is made. */
 .swatch--teal    { background: var(--fill-teal); }

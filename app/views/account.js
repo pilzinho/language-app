@@ -34,14 +34,16 @@ function linkRow({ href, name, note, mark, soon, onclick }) {
     : el("a", { class: "row", href }, ...inner);
 }
 
-function accentPicker(current, onAccent) {
-  return el("div", { class: "swatches", role: "radiogroup", "aria-label": t.colour },
+function accentPicker(current, onAccent, locked) {
+  return el("div", { class: "swatches", role: "radiogroup", "aria-label": t.colour,
+                     "aria-describedby": locked ? "profile-locked" : null },
     ...ACCENTS.map(id => el("button", {
       class: `swatch swatch--${id}${id === current ? " is-on" : ""}`,
       type: "button", role: "radio",
       "aria-checked": String(id === current),
       "aria-label": t.accentName[id],
-      onclick: () => onAccent(id)
+      disabled: locked ? "" : null,
+      onclick: locked ? null : () => onAccent(id)
     }, id === current ? icon("check", 18) : null)));
 }
 
@@ -51,8 +53,10 @@ function accentPicker(current, onAccent) {
  * the sign-in off the first screen for a choice made about once. Picking
  * redraws the screen, which closes the card.
  */
-function avatarChoice(current, onAvatar) {
+function avatarChoice(current, onAvatar, locked) {
   const id = "avatar-card";
+  // Locked: the picture alone, without the pencil that says it can be changed.
+  if (locked) return el("span", { class: "avatar-edit" }, avatar(current, 64));
   return [
     el("button", { class: "avatar-edit", type: "button", popovertarget: id,
                    "aria-haspopup": "dialog", "aria-label": t.changeAvatar },
@@ -81,7 +85,8 @@ function avatarPicker(current, onAvatar) {
  * failure: an app that quietly stops syncing is worse than one that says it
  * could not.
  */
-function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDelete, name, picture }) {
+function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDelete, name, picture,
+                       optional }) {
   if (cloud.available === false) {
     return el("div", { class: "card who" },
       el("span", { class: "avatar" }, avatar(picture, 52)),
@@ -127,6 +132,9 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
   });
 
   return el("div", { class: "signed-out" },
+    // Said where the form is, so nobody takes it for a gate: everything in
+    // the app works without an account.
+    optional ? el("p", { class: "block-note" }, t.accountOptional) : null,
     el("label", { class: "field" }, el("span", {}, t.email), email),
     el("label", { class: "field" }, el("span", {}, t.password), password),
     form.error ? el("p", { class: "block-note is-wrong" }, form.error) : null,
@@ -137,7 +145,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
                      disabled: form.busy ? "" : null, onclick: onSignIn }, t.signInNow)));
 }
 
-export function account({ state, lessons, marked, cloud, form,
+export function account({ state, lessons, marked, cloud, form, profileLocked = false,
                           onName, onAvatar, onAccent, onBackup, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
@@ -158,23 +166,28 @@ export function account({ state, lessons, marked, cloud, form,
     // Who you are first, then your account, then how the app looks. The name
     // is not part of signing in: under the password it read as a third
     // required field. No placeholder: one that looks like the right answer
-    // invites leaving the field empty.
+    // invites leaving the field empty. Name, avatar and colour are read-only
+    // while signed out on a device that belongs to an account: they are that
+    // account's.
     el("div", { class: "me" },
-      avatarChoice(state.settings.avatar, onAvatar),
+      avatarChoice(state.settings.avatar, onAvatar, profileLocked),
       el("label", { class: "field me-name" },
         el("span", {}, t.yourName),
         el("input", {
           class: "text-field", type: "text", value: name, maxlength: "40",
           autocomplete: "given-name",
-          onchange: event => onName(event.target.value.trim())
+          readonly: profileLocked ? "" : null,
+          "aria-describedby": profileLocked ? "profile-locked" : null,
+          onchange: profileLocked ? null : event => onName(event.target.value.trim())
         }))),
+    profileLocked ? el("p", { id: "profile-locked", class: "block-note" }, t.profileLocked) : null,
 
     section(t.signIn,
-      signInBlock({ cloud, form, name, picture: state.settings.avatar,
+      signInBlock({ cloud, form, name, picture: state.settings.avatar, optional: !profileLocked,
                     onForm, onSignIn, onSignUp, onSignOut, onDelete })),
 
     section(t.colour,
-      accentPicker(state.settings.accent, onAccent)),
+      accentPicker(state.settings.accent, onAccent, profileLocked)),
 
     section(t.markedSection,
       marked.length

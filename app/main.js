@@ -4,7 +4,7 @@
 import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
-         addQuestion, removeQuestion, setName, setAccent, setAvatar } from "./state.js";
+         addQuestion, removeQuestion, setName, setAccent, setAvatar, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf } from "./answers.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
@@ -83,6 +83,10 @@ function render() {
       marked: markedExercises(),
       cloud: cloud.state,
       form: app.form,
+      // Signed out, the progress on this device still belongs to the account
+      // that last synced it, and so do name, avatar and colour. Changing them
+      // here would change that account, not the person about to sign in.
+      profileLocked: cloud.state.available === true && !cloud.state.user && localStore.owner() != null,
       onName: value => update(state => setName(state, value)),
       onAvatar: id => update(state => setAvatar(state, id)),
       onAccent: id => update(state => setAccent(state, id)),
