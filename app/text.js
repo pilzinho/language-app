@@ -72,9 +72,10 @@ export const t = {
   understood: "Verstanden",
   nextChapter: i => `Weiter zu Kapitel ${i}`,
   backToQuestion: "Zurück zur Aufgabe",
+  // On a greyed exercise: what to read first. Tapping the row opens it.
   opensWith: chapters => chapters.length === 1
-    ? `frei nach Kapitel ${chapters[0]}`
-    : `frei nach Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)}`,
+    ? `Kapitel ${chapters[0]} lesen`
+    : `Kapitel ${chapters.slice(0, -1).join(", ")} und ${chapters.at(-1)} lesen`,
 
   // the run
   answeredOf: (done, total) => `${done} von ${total} Fragen beantwortet`,
@@ -110,7 +111,7 @@ export const t = {
   streakNone: "Noch keine Serie",
   streakStarts: "Sie beginnt, wenn du das Tagesziel erreichst.",
   again: "Noch einmal",
-  keepRepeating: n => `Weiter wiederholen (noch ${n})`,
+  keepRepeating: "Weiter wiederholen",
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",
 

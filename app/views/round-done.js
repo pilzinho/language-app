@@ -67,7 +67,7 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
          streak > 0));
 }
 
-export function roundDone({ round, again, againLabel, onwards, onwardsLabel, stacked = false }) {
+export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
   const { right, total, earned, streak, badges, reachedGoal, reachedGoalNow, isBest,
           dayPoints, dailyGoal } = round;
 
@@ -100,13 +100,7 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel, sta
 
       dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
 
-    // A long onward label does not fit beside the other button on a phone,
-    // and neither label may break; then the two stack, the onward one first.
-    stacked
-      ? el("div", { class: "done-foot done-foot--stacked" },
-          el("a", { class: "button button--wide button--primary done-on", href: onwards }, onwardsLabel),
-          el("a", { class: "button button--wide done-again", href: again }, againLabel ?? t.again))
-      : el("div", { class: "done-foot" },
-          el("a", { class: "button button--wide done-again", href: again }, againLabel ?? t.again),
-          el("a", { class: "button button--wide button--primary done-on", href: onwards }, onwardsLabel)));
+    el("div", { class: "done-foot" },
+      el("a", { class: "button button--wide done-again", href: again }, againLabel ?? t.again),
+      el("a", { class: "button button--wide button--primary done-on", href: onwards }, onwardsLabel)));
 }

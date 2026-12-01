@@ -123,14 +123,18 @@ function render() {
     const dueLeft = dayRound(app.state, app.lessons).due;
     const cameFromDaily = last.again === "#/round";
 
+    // After the day's round with more waiting, the two ways out are plainly
+    // back (home, where the round began) and on (the next helping). After an
+    // exercise, "back" would be ambiguous, so the labels say where they go.
+    const moreOfTheSame = cameFromDaily && dueLeft > 0;
     root.append(roundDone({
       round: last,
-      again: cameFromDaily && dueLeft > 0 ? "#/" : last.again,
-      againLabel: cameFromDaily && dueLeft > 0 ? t.backToLessons : t.again,
+      again: moreOfTheSame ? "#/" : last.again,
+      againLabel: moreOfTheSame ? t.back : t.again,
       onwards: dueLeft > 0 ? "#/round" : next ? `#/lesson/${last.lesson.id}/run/${next.id}` : "#/",
-      stacked: dueLeft > 0,
-      onwardsLabel: dueLeft > 0 ? t.keepRepeating(dueLeft)
-        : next ? t.nextExercise : t.backToLessons
+      onwardsLabel: moreOfTheSame ? t.next
+        : dueLeft > 0 ? t.keepRepeating
+          : next ? t.nextExercise : t.backToLessons
     }));
     return;
   }
