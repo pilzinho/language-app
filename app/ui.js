@@ -94,13 +94,14 @@ const FILLED = {
   star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z"
 };
 
-export function icon(name, size = 18) {
+/** `stroke` thickens a line icon where it stands in for a filled one. */
+export function icon(name, size = 18, { stroke = 1.6 } = {}) {
   const solid = FILLED[name];
   return svgEl("svg", { class: "icon", width: size, height: size, viewBox: "0 0 20 20",
                         fill: "none", "aria-hidden": "true" },
     solid
       ? svgEl("path", { d: solid, fill: "currentColor" })
-      : svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": 1.6,
+      : svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": stroke,
                         "stroke-linecap": "round", "stroke-linejoin": "round" }));
 }
 

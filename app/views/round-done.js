@@ -83,7 +83,9 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
           ? { text: t.goalReached, mark: icon("star", 26), celebrate: true }
           // A plain round keeps the same shape, with a quiet mark in the
           // working colour; the star stays for something won.
-          : { text: t.roundDone, mark: icon("check", 26), celebrate: false };
+          // Larger and heavier than other line icons: it stands where the
+          // filled star stands, and a thin one looked lost there.
+          : { text: t.roundDone, mark: icon("check", 32, { stroke: 2.4 }), celebrate: false };
 
   return el("div", { class: `done${headline.celebrate ? " done--celebrate" : ""}` },
     el("div", { class: "done-middle" },
