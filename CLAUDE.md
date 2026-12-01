@@ -72,7 +72,6 @@ node tools/test-history.mjs    # the calendar, including leap years
 node tools/test-merge.mjs      # putting two devices' progress back together
 node tools/test-run.mjs        # what a round is made of, over sixty days
 node tools/test-firebase.mjs   # an app opened offline still connects once it is back online
-node tools/test-firebase.mjs   # Firebase starting late, after an offline launch
 node tools/check-cache.mjs     # the service worker's precache list vs. what the app loads
 ```
 
