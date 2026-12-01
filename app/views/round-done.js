@@ -81,7 +81,9 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
         // that still says the goal is met, below, but does not cheer again.
         : reachedGoalNow
           ? { text: t.goalReached, mark: icon("star", 26), celebrate: true }
-          : { text: t.roundDone, mark: null, celebrate: false };
+          // A plain round keeps the same shape, with a quiet mark in the
+          // working colour; the star stays for something won.
+          : { text: t.roundDone, mark: icon("check", 26), celebrate: false };
 
   return el("div", { class: `done${headline.celebrate ? " done--celebrate" : ""}` },
     el("div", { class: "done-middle" },
