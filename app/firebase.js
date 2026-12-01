@@ -53,28 +53,50 @@ function fail(error, where) {
 }
 
 /**
+ * How the SDK's modules are fetched. Always a plain `import()` in the app;
+ * tools/test-firebase.mjs swaps it for one that fails and then succeeds, the
+ * way a phone started on a train sees the network.
+ */
+let importModule = url => import(url);
+export function useImporter(importer) { importModule = importer; }
+
+/**
  * Loads the SDK the first time it is needed. Three dynamic imports from the
  * CDN; if any of them fails there is no Firebase on this device, which is a
  * state the app knows how to be in.
+ *
+ * A failure is not kept: the next call tries again, so an app started without
+ * a network can still connect once it has one. Calls that overlap share one
+ * attempt. The URLs are never changed to get past a browser that remembers a
+ * failed import — the SDK's own modules import firebase-app.js by its exact
+ * URL, and a second URL would be a second, separate Firebase. Such a browser
+ * simply connects at the next start, as it did before.
  */
-async function load() {
-  if (sdk) return sdk;
-  try {
-    const [core, authModule, store] = await Promise.all([
-      import(`${FIREBASE_CDN}/firebase-app.js`),
-      import(`${FIREBASE_CDN}/firebase-auth.js`),
-      import(`${FIREBASE_CDN}/firebase-firestore.js`)
-    ]);
-    sdk = { core, auth: authModule, store };
-    state.available = true;
-    return sdk;
-  } catch (error) {
-    state.available = false;
-    state.status = "offline";
-    state.error = { where: "load", message: String(error?.message || error) };
-    announce();
-    return null;
-  }
+let loading = null;
+function load() {
+  if (sdk) return Promise.resolve(sdk);
+  loading ??= (async () => {
+    try {
+      const [core, authModule, store] = await Promise.all([
+        importModule(`${FIREBASE_CDN}/firebase-app.js`),
+        importModule(`${FIREBASE_CDN}/firebase-auth.js`),
+        importModule(`${FIREBASE_CDN}/firebase-firestore.js`)
+      ]);
+      sdk = { core, auth: authModule, store };
+      state.available = true;
+      if (state.error?.where === "load") state.error = null;
+      return sdk;
+    } catch (error) {
+      state.available = false;
+      state.status = "offline";
+      state.error = { where: "load", message: String(error?.message || error) };
+      announce();
+      return null;
+    } finally {
+      loading = null;
+    }
+  })();
+  return loading;
 }
 
 /**
@@ -85,14 +107,45 @@ async function load() {
  * merges it into whatever it holds by then and keeps the result. With
  * `{ replace: true }` it is a different account's copy and replaces the
  * working copy instead. `onUser` says who is signed in (null on sign-out).
+ *
+ * If the SDK cannot be loaded, start() resolves to false and remembers what it
+ * was given; wake() tries again later. Firebase is set up at most once, however
+ * many attempts overlap.
  */
-export async function start({ readLocal, adopt, onUser }) {
+let startedWith = null;  // what start() was given, kept for wake()
+let starting = null;     // the attempt under way
+let started = false;     // set up, or tried to set up with the SDK in hand
+
+export function start(options) {
+  startedWith ??= options;
+  if (started) return Promise.resolve(true);
+  starting ??= begin(startedWith).finally(() => { starting = null; });
+  return starting;
+}
+
+/**
+ * The app is back: in the foreground, or online. If Firebase never started —
+ * the app was opened without a network — this is the moment to try again;
+ * otherwise it reads what other devices did since.
+ */
+export function wake() {
+  if (!startedWith) return Promise.resolve(false);
+  return started ? refresh() : start(startedWith);
+}
+
+async function begin({ readLocal, adopt, onUser }) {
   const loaded = await load();
   if (!loaded) return false;
+  // From here on a failure is not the network's, and trying again would only
+  // set Firebase up a second time.
+  started = true;
   hooks = { readLocal, adopt };
 
   try {
-    app = loaded.core.initializeApp(firebaseConfig);
+    // Another copy of this module in the same page (a second tab shares
+    // nothing, but a test page may) finds the app already made.
+    app = loaded.core.getApps().length ? loaded.core.getApp()
+                                       : loaded.core.initializeApp(firebaseConfig);
     auth = loaded.auth.getAuth(app);
     // Firestore keeps its own copy on the device. That is not what keeps an
     // answer given on a train — localStorage does, and the first write after

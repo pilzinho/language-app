@@ -630,7 +630,7 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
 - [x] **Lektion 1032** („Zweiteilige Präpositionen“, 6 Kapitel).
 - [x] **Avatare**: Auswahl im Konto neben dem Namen, `settings.avatar` mit
       eigenem Zeitstempel durch `merge.js`, `girl-long-hair` als App-Symbol.
-- [ ] **Eine offline gestartete App gleicht erst nach einem Neustart ab.** Das
+- [x] **Eine offline gestartete App gleicht erst nach einem Neustart ab.** Das
       Firebase-SDK wird bewusst nicht zwischengespeichert. Startet die App ohne
       Netz, scheitert `load()`, `start()` gibt auf, und `refresh()` bei `online`
       oder Rückkehr in den Vordergrund tut nichts, weil Firebase nie gestartet
@@ -638,6 +638,10 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       Speicher. Nichts geht verloren, das andere Gerät sieht nur lange einen
       alten Stand. Lösung: den Start bei `online` und Rückkehr wiederholen.
       Prüfbar mit den zwei Tabs, indem das SDK gesperrt wird.
+      Behoben: `cloud.wake()` bei `online` und Rückkehr startet Firebase nach,
+      wenn es nie lief, sonst wie bisher `refresh()`; ein gescheiterter Ladeversuch
+      wird nicht gemerkt, Firebase höchstens einmal eingerichtet
+      (`tools/test-firebase.mjs`).
 - [ ] **Auf einem echten Telefon ausprobieren.** Geht erst nach dem
       Zusammenführen nach `main`. Etwa 15 Minuten, ein iPhone und wenn möglich
       ein Android-Gerät:

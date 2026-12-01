@@ -63,7 +63,7 @@ The checker is the contract. If it passes, the app can read the file.
 
 ## Tests
 
-No framework, no dependencies: three scripts that either print `ok` or exit 1.
+No framework, no dependencies: scripts that either print `ok` or exit 1.
 
 ```
 node tools/test-core.mjs       # dates, scheduling, points, streak, progress
@@ -71,6 +71,8 @@ node tools/test-answers.mjs    # the answer rules, against the real lesson
 node tools/test-history.mjs    # the calendar, including leap years
 node tools/test-merge.mjs      # putting two devices' progress back together
 node tools/test-run.mjs        # what a round is made of, over sixty days
+node tools/test-firebase.mjs   # an app opened offline still connects once it is back online
+node tools/test-firebase.mjs   # Firebase starting late, after an offline launch
 node tools/check-cache.mjs     # the service worker's precache list vs. what the app loads
 ```
 

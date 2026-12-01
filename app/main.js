@@ -449,12 +449,14 @@ function connect() {
 
   // The last answers of a session go up as the page closes. pagehide fires
   // where unload does not, which on a phone is most of the time. Coming back
-  // to the foreground, or back online, reads what other devices did since.
+  // to the foreground, or back online, reads what other devices did since —
+  // or, for an app that was opened without a network, starts Firebase now.
+  const wake = () => cloud.wake().catch(error => console.warn("Firebase not available:", error));
   addEventListener("pagehide", () => cloud.flush());
-  addEventListener("online", () => cloud.refresh());
+  addEventListener("online", wake);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") cloud.flush();
-    else cloud.refresh();
+    else wake();
   });
 }
 
