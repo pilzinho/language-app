@@ -173,6 +173,9 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
             solutionOf(exercise, item) + (mode === "build" ? (item.question ? "?" : ".") : "")),
       item.why ? el("p", { class: "verdict-why" }, item.why) : null);
     after.append(verdict);
+    // On a short screen the verdict opens below the fold of the scrolling
+    // middle; the learner has to see it to know what happened.
+    queueMicrotask(() => verdict.scrollIntoView({ block: "nearest" }));
   }
 
   // The three tools live in the foot, which is stuck to the bottom of the
@@ -209,7 +212,10 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
     field.onkeydown = event => {
       if (event.key === "Enter" && !action.disabled) { event.preventDefault(); onCheck(); }
     };
-    // A typing question wants the keyboard without a second tap.
+    // A typing question wants the keyboard without a second tap. Once the
+    // keyboard is up it covers the lower half of the screen, so the field is
+    // brought into what is left of it.
+    field.onfocus = () => setTimeout(() => field.scrollIntoView({ block: "center" }), 300);
     queueMicrotask(() => field.focus({ preventScroll: true }));
   }
 
