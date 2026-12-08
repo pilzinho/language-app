@@ -609,6 +609,12 @@ bewusst nicht: Zum Benutzen braucht niemand eine, und die Lektionen sind nach
 Lingoda-Lektionen gearbeitet — die kann das Repo nicht weiterlizenzieren. Eine
 MIT-Lizenz nur für den Code lässt sich jederzeit nachtragen.
 
+**0.3.1:** Unter dem Symbol steht jetzt „Sofia lernt Deutsch“ statt „Deutsch“
+(`short_name` im Manifest). Manche Launcher kürzen das auf „Sofia lernt…“; das
+ist in Kauf genommen. Dass die Installation auf Android dauert, liegt an Chrome,
+das bei Google eine kleine Android-App (WebAPK) bauen lässt — daran ändert die
+App nichts.
+
 Dieser Plan wird seit dem 1. Dezember nur noch hier gepflegt. Das frühere
 Dokument auf claude.ai ist archiviert; `CLAUDE.md` sagt, wie mit diesem Abschnitt
 umzugehen ist.
