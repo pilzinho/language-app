@@ -10,6 +10,26 @@ devices.
 - Served from GitHub Pages.
 - Firebase for the account and for syncing progress.
 
+## Try it
+
+**https://pilzinho.github.io/language-app/** — it runs straight from the link,
+in any current browser. The app is in beta.
+
+Installing it puts it on the home screen or desktop like any other app, opens
+it without the browser around it, and lets it start without a connection:
+
+| | |
+|---|---|
+| iPhone, iPad | Open the link in Safari, tap Share, then *Add to Home Screen*. |
+| Android | Open the link in Chrome, open the ⋮ menu, then *Install app* (or *Add to Home screen*). |
+| Windows, macOS, Linux: Chrome or Edge | Click the install icon at the right of the address bar, or open the ⋮ / … menu and choose *Install* (in Chrome under *Cast, save and share*, in Edge under *Apps*). |
+| macOS: Safari | *File* → *Add to Dock*. |
+| Firefox | Use it in a tab; desktop Firefox does not install web apps. |
+
+An account is optional. Without one, progress stays in that browser on that
+device; with one, it follows you to every device you sign in on. Updates arrive
+by themselves: the app notices a new version the next time it starts.
+
 | | |
 |---|---|
 | `app/` | the application: state, scheduler, derived numbers, views |
