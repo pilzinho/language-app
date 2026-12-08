@@ -601,6 +601,14 @@ Arbeitsumgebung heraus ist es gesperrt. Wie weit der Zweig gegenüber `origin`
 vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
 falsch.
 
+**8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
+auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
+ein oder zwei Testerinnen und Tester. Von hier an bekommt jede Änderung, die bei
+ihnen ankommt, eine eigene Fassung (siehe `CLAUDE.md`). Eine Lizenz hat das Repo
+bewusst nicht: Zum Benutzen braucht niemand eine, und die Lektionen sind nach
+Lingoda-Lektionen gearbeitet — die kann das Repo nicht weiterlizenzieren. Eine
+MIT-Lizenz nur für den Code lässt sich jederzeit nachtragen.
+
 Dieser Plan wird seit dem 1. Dezember nur noch hier gepflegt. Das frühere
 Dokument auf claude.ai ist archiviert; `CLAUDE.md` sagt, wie mit diesem Abschnitt
 umzugehen ist.
@@ -662,8 +670,11 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       an, falsch läuft nichts, Satzbau prüft beim letzten Kärtchen, Tippen
       behält Prüfen. Nicht ausprobiert: Pausieren im Hintergrund, und das
       Ganze auf einem echten Telefon.
-- [ ] **Auf einem echten Telefon ausprobieren.** Geht erst nach dem
-      Zusammenführen nach `main`. Etwa 15 Minuten, ein iPhone und wenn möglich
+- [ ] **GitHub Pages einschalten** (Einstellungen → Pages → Zweig `main`,
+      Ordner `/`) und `pilzinho.github.io` in Firebase unter Authentication →
+      Settings → Authorized domains eintragen. Beides nur in der Oberfläche.
+- [ ] **Auf einem echten Telefon ausprobieren.** Geht jetzt, unter
+      `https://pilzinho.github.io/language-app/`. Etwa 15 Minuten, ein iPhone und wenn möglich
       ein Android-Gerät:
       - Installieren, Symbol, Starten ohne Netz.
       - iOS trennt den Speicher von Safari und der installierten App: in Safari
