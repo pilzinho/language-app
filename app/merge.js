@@ -76,10 +76,14 @@ function mergeReminder(mine, theirs) {
 }
 
 /** A setting is a choice: the one made later wins, each setting on its own. */
-function pick(mine, theirs, field, atField) {
+function pick(mine, theirs, field, atField, { chosen = false } = {}) {
   const a = mine.settings, b = theirs.settings;
   if (a[atField] !== b[atField]) return a[atField] > b[atField] ? a : b;
-  // Neither side knows when: a value beats an empty one.
+  // Neither side knows when. A setting that always holds a choice (a switch,
+  // a duration) has no empty value, so a fixed order decides, and the result
+  // does not depend on which side is merged into which.
+  if (chosen) return String(a[field]) >= String(b[field]) ? a : b;
+  // Otherwise a value beats an empty one.
   return a[field] || !b[field] ? a : b;
 }
 
@@ -173,9 +177,13 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
   const name = pick(mine, theirs, "name", "nameAt");
   const accent = pick(mine, theirs, "accent", "accentAt");
   const avatar = pick(mine, theirs, "avatar", "avatarAt");
+  const autoCheck = pick(mine, theirs, "autoCheck", "autoCheckAt", { chosen: true });
+  const autoNext = pick(mine, theirs, "autoNext", "autoNextAt", { chosen: true });
   out.settings = { name: name.name, nameAt: name.nameAt,
                    accent: accent.accent, accentAt: accent.accentAt,
-                   avatar: avatar.avatar, avatarAt: avatar.avatarAt };
+                   avatar: avatar.avatar, avatarAt: avatar.avatarAt,
+                   autoCheck: autoCheck.autoCheck, autoCheckAt: autoCheck.autoCheckAt,
+                   autoNext: autoNext.autoNext, autoNextAt: autoNext.autoNextAt };
 
   out.updatedAt = Math.max(mine.updatedAt, theirs.updatedAt);
   return settle(out);

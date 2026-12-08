@@ -3,7 +3,7 @@
 // tapping left to right answers the question, and a round so full of due
 // questions that nothing new ever gets in.
 
-import { shuffleCards, dueRound } from "../app/run.js";
+import { shuffleCards, dueRound, advanceDelay, INSTANT_MS } from "../app/run.js";
 import { same } from "../app/answers.js";
 import { drawRound, answer, isDue, addDays } from "../app/scheduler.js";
 import lesson from "../lessons/3083.js";
@@ -13,6 +13,8 @@ const ok = (cond, what) => {
   ran += 1;
   if (!cond) { failed += 1; console.error(`  ✗ ${what}`); }
 };
+const is = (got, want, what) => ok(JSON.stringify(got) === JSON.stringify(want),
+  `${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 
 const builds = lesson.exercises.filter(e => e.type === "build");
 ok(builds.length > 0, "the lesson has at least one build exercise to check");
@@ -135,6 +137,18 @@ ok(peak < mean * 1.7, `the due pile stays level (peak ${peak}, mean ${mean.toFix
 const stored = builds.flatMap(e => e.items)
   .filter(it => it.accepted.some(a => same(a, it.cards.join(" ")))).length;
 const total = builds.flatMap(e => e.items).length;
+
+// --- how long a right answer stays before the round moves on ---------------
+{
+  const right = { correct: true }, wrong = { correct: false };
+  const why = { why: "über + Akkusativ" };
+  is(advanceDelay({ autoNext: "off" }, why, right), null, "off waits for Weiter");
+  is(advanceDelay({ autoNext: 5 }, why, wrong), null, "a wrong answer never moves on by itself");
+  is(advanceDelay({ autoNext: 5 }, why, right), 5000, "five seconds to read the explanation");
+  is(advanceDelay({ autoNext: "instant" }, why, right), INSTANT_MS, "instant is just the verdict");
+  is(advanceDelay({ autoNext: 10 }, {}, right), INSTANT_MS, "nothing to read, so no waiting");
+  is(advanceDelay({}, why, right), null, "an old copy without the setting waits");
+}
 
 if (failed) { console.error(`\n${failed} of ${ran} checks failed`); process.exit(1); }
 console.log(`run: ok — ${ran} checks (${stored} of ${total} items are stored in solution order)`);

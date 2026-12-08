@@ -4,9 +4,10 @@
 import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
-         addQuestion, removeQuestion, setName, setAccent, setAvatar, localStore } from "./state.js";
+         addQuestion, removeQuestion, setName, setAccent, setAvatar,
+         setAutoCheck, setAutoNext, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
-import { solutionOf } from "./answers.js";
+import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
 import { dayRound, lessonStatus, hasRead } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
@@ -21,7 +22,7 @@ import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
-import { exerciseRound, dueRound, record, reinsert, finish } from "./run.js";
+import { exerciseRound, dueRound, record, reinsert, finish, advanceDelay } from "./run.js";
 
 const root = document.getElementById("app");
 
@@ -90,6 +91,8 @@ function render() {
       onName: value => update(state => setName(state, value)),
       onAvatar: id => update(state => setAvatar(state, id)),
       onAccent: id => update(state => setAccent(state, id)),
+      onAutoCheck: on => update(state => setAutoCheck(state, on)),
+      onAutoNext: value => update(state => setAutoNext(state, value)),
       onBackup: saveBackup,
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
@@ -345,26 +348,48 @@ function runView() {
   const { lesson, exercise, item } = run.items[index];
   const reminderKey = `${lesson.id}:${exercise.id}`;
 
+  const check = () => {
+    const attempt = (run.attempts.get(index) ?? 0) + 1;
+    run.attempts.set(index, attempt);
+    update(state => {
+      run.result = record(state, run.items[index], run.response, undefined,
+                          { schedule: attempt === 1 });
+      run.countdown = advanceDelay(state.settings, item, run.result);
+    });
+    run.earned += run.result.earned;
+    if (run.result.correct && attempt === 1) run.right += 1;
+    // The verdict appears on the screen; a screen reader is told as well.
+    const { exercise: ex, item: it } = run.items[index];
+    announce(run.result.correct ? t.right
+      : `${t.wrong}. ${solutionOf(ex, it)}${ex.type === "build" ? (it.question ? "?" : ".") : ""}`);
+  };
+  const checksAlone = app.state.settings.autoCheck && checksItself(modeOf(exercise, item));
+
   return runScreen({
     run,
     reminded: isReminded(app.state, reminderKey),
-    onRespond: value => { run.response = value; render(); },
+    autoCheck: app.state.settings.autoCheck,
+    countdownMs: run.result ? run.countdown ?? null : null,
+    // Touched while counting: the learner is still looking, so it waits for Weiter.
+    onStopCountdown: () => { run.countdown = null; },
+    onRespond: value => {
+      // The finished answer is already on its way to being checked.
+      if (run.checking) return;
+      run.response = value;
+      if (checksAlone && isComplete(exercise, item, value, run.items[index].cards)) {
+        // A moment to see what was tapped before the verdict covers it.
+        run.checking = true;
+        const at = run.at;
+        setTimeout(() => {
+          run.checking = false;
+          if (app.run === run && run.at === at && !run.result) check();
+        }, AUTO_CHECK_MS);
+      }
+      render();
+    },
     // Typed answers do not redraw: the caret would jump to the end.
     onType: value => { run.response = value; },
-    onCheck: () => {
-      const attempt = (run.attempts.get(index) ?? 0) + 1;
-      run.attempts.set(index, attempt);
-      update(state => {
-        run.result = record(state, run.items[index], run.response, undefined,
-                            { schedule: attempt === 1 });
-      });
-      run.earned += run.result.earned;
-      if (run.result.correct && attempt === 1) run.right += 1;
-      // The verdict appears on the screen; a screen reader is told as well.
-      const { exercise: ex, item: it } = run.items[index];
-      announce(run.result.correct ? t.right
-        : `${t.wrong}. ${solutionOf(ex, it)}${ex.type === "build" ? (it.question ? "?" : ".") : ""}`);
-    },
+    onCheck: check,
     onNext: () => {
       // A miss comes back once, a few questions later. After that the question
       // is done for today whatever happened, so nobody gets stuck on one.
@@ -374,6 +399,7 @@ function runView() {
         run.finished.add(index);
       }
 
+      run.countdown = null;
       if (run.at + 1 < run.queue.length) {
         run.at += 1; run.response = null; run.result = null;
         render();
@@ -420,6 +446,9 @@ function runView() {
     onAsk: () => { app.asking = { lesson, exercise, item }; render(); }
   });
 }
+
+/** How long a finished answer stays visible before it checks itself. */
+const AUTO_CHECK_MS = 400;
 
 /** Honest placeholder: the screens arrive one at a time. */
 function notBuiltYet(name) {

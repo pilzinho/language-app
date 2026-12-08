@@ -88,6 +88,18 @@ Eine Aufgabe auf einmal. Oben ein Zeichen zum Verlassen, der Zähler und das Fra
 
 Der Knopf hat zwei Zustände: **Prüfen**, solange etwas zu prüfen ist, sonst **Weiter**. Bei einer Auswahl gibt es nichts zu prüfen — der Tipp auf die Antwort ist die Antwort, die Rückmeldung kommt sofort, der Knopf heißt Weiter. Beim Satzbau prüft die Seite von selbst, sobald das letzte Kärtchen liegt; vorher braucht es keinen Knopf und keinen Hinweis, was noch fehlt.
 
+Gebaut wurde zunächst überall ein Prüfen-Knopf. Das automatische Prüfen ist seit Dezember eine Einstellung, siehe unten.
+
+### Automatisch prüfen und weiter
+
+Zwei Einstellungen im Konto, Abschnitt **„Üben“** unter „Farbe“. Beide stehen in `settings` mit eigenem Zeitstempel und laufen durch `merge.js` wie die Farbe, folgen also aufs andere Gerät.
+
+**Automatisch prüfen** (`autoCheck`, Standard: an). Gilt für alles, was angetippt wird: Bei einer Auswahl prüft der Tipp, bei einer Lücke mit Wortbank das Füllen der letzten Lücke, beim Satzbau das letzte Kärtchen. Vorher bleibt die Wahl etwa 400 ms sichtbar, damit man sieht, was man getippt hat — rückgängig machen lässt sie sich nicht. Getippte Antworten behalten Prüfen, dort ist nicht zu erkennen, wann man fertig ist. Wo sonst Prüfen stünde, steht an derselben Stelle ein gestrichelter Platzhalter „Prüft automatisch“, der nichts tut; danach wird er dort zu Weiter.
+
+**Automatisch weiter** (`autoNext`: `"off"`, `"instant"`, 3, 5 oder 10 Sekunden, Standard: aus). Unabhängig vom automatischen Prüfen, gilt bei jeder **richtigen** Antwort, auch getippten. Bei einer falschen läuft nichts: Man soll sehen, was falsch war. Der Weiter-Knopf füllt sich als Balken von links nach rechts in der Akzentfarbe und geht am Ende weiter, bei der letzten Aufgabe zum Rundenende. „Sofort“ heißt etwa eine Sekunde, so lange, dass das grüne „Richtig“ zu sehen ist. Hat die Aufgabe keine Erklärung (`why`), gilt immer „Sofort“ — es gibt nichts zu lesen. Jede Berührung außer auf Weiter hält den Ablauf für diese Aufgabe an, auch Scrollen und die drei Werkzeuge; in den Hintergrund geschickt, pausiert er. Mit reduzierter Bewegung läuft die Zeit ohne Animation.
+
+Ein Eintrag im Glossar ist nicht nötig: Die Unterzeilen im Konto erklären beide, und der Platzhalter benennt sich selbst.
+
 **Grundlagen, Frage und Vormerken öffnen sich als Fläche über der Aufgabe**, nicht als Sprung. Die Aufgabe bleibt darunter stehen, Schließen führt genau dorthin zurück. Die Grundlagen-Fläche zeigt nur den passenden Schritt. Ihr Knopf ist ein Buchsymbol — dasselbe, das auf der Startseite mit Wort danebensteht, damit es dort gelernt wird, bevor es hier allein auftritt.
 
 ### Tippen und Tastatur
@@ -642,6 +654,14 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       wenn es nie lief, sonst wie bisher `refresh()`; ein gescheiterter Ladeversuch
       wird nicht gemerkt, Firebase höchstens einmal eingerichtet
       (`tools/test-firebase.mjs`).
+- [x] **Automatisch prüfen und weiter** (siehe „Der Durchlauf“): zwei
+      Einstellungen im Konto, Platzhalter statt Prüfen, Weiter als Balken.
+      Abgemeldet auf einem Gerät, das einem Konto gehört, sind sie gesperrt
+      wie Name, Avatar und Farbe. Im Browser bei 390×844 durchgespielt:
+      Auswahl prüft von selbst und geht nach 5 s weiter, eine Berührung hält
+      an, falsch läuft nichts, Satzbau prüft beim letzten Kärtchen, Tippen
+      behält Prüfen. Nicht ausprobiert: Pausieren im Hintergrund, und das
+      Ganze auf einem echten Telefon.
 - [ ] **Auf einem echten Telefon ausprobieren.** Geht erst nach dem
       Zusammenführen nach `main`. Etwa 15 Minuten, ein iPhone und wenn möglich
       ein Android-Gerät:

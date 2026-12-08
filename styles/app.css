@@ -997,3 +997,68 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pair .button { flex: 1 1 0; }
 .button--danger { color: var(--wrong); }
 .is-wrong { color: var(--wrong); }
+
+/* --- checking and moving on by themselves ---------------------------------- */
+
+/* Where Prüfen would be, while the answer checks itself: the same size and
+   place, so Weiter takes it over without anything moving, but plainly not a
+   button. */
+.run-foot .auto-note {
+  gap: var(--gap-2);
+  background: transparent; border: 1.5px dashed var(--surface-2);
+  color: var(--dim); font-size: 15px; font-weight: 400;
+}
+
+/* Weiter as a countdown: the soft tint, filled from the left by a clipped
+   copy of the real button. At the end it looks exactly like Weiter. */
+.button--primary.is-counting {
+  position: relative; overflow: hidden;
+  background: var(--accent-soft); color: var(--ink);
+}
+.countdown-fill {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-fill); color: var(--on-accent);
+  clip-path: inset(0 100% 0 0);
+  animation: countdown var(--count, 5s) linear forwards;
+}
+@keyframes countdown { to { clip-path: inset(0 0 0 0); } }
+/* Less movement: the time still runs, the bar does not. */
+@media (prefers-reduced-motion: reduce) {
+  .countdown-fill { animation: none; }
+}
+
+/* The settings on the account screen. */
+.setting { gap: var(--gap-3); }
+.setting--stacked { flex-direction: column; align-items: stretch; }
+
+.switch {
+  position: relative; flex: none;
+  width: 46px; height: 28px; padding: 0; border: 0;
+  border-radius: var(--r-round); background: var(--surface-2);
+}
+/* The switch is drawn small; the part that takes a tap is not. */
+.switch::after { content: ""; position: absolute; inset: -8px -6px; }
+.switch-knob {
+  position: absolute; left: 3px; top: 3px;
+  width: 22px; height: 22px; border-radius: var(--r-round);
+  background: var(--muted);
+}
+.switch.is-on { background: var(--accent); }
+.switch.is-on .switch-knob { left: 21px; background: var(--on-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .switch, .switch-knob { transition: left .15s, background-color .15s; }
+}
+
+.segments {
+  display: flex; gap: 2px; padding: 3px;
+  border-radius: var(--r-small); background: var(--surface-3);
+}
+.segment {
+  flex: 1 1 0; min-height: 38px; padding: 0; border: 0;
+  border-radius: 9px; background: transparent;
+  color: var(--muted); font-size: 13px;
+}
+.segment.is-on { background: var(--surface-2); color: var(--ink); font-weight: 700; }
+
+.switch[disabled], .segment[disabled]:not(.is-on) { opacity: .35; }

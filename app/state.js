@@ -14,6 +14,10 @@ export const VERSION = 2;
 export const ACCENTS = ["teal", "himmel", "blau", "indigo", "violett", "purpur"];
 const KEY = "language-app";
 
+/** How long a right answer stays before the round moves on by itself. "off"
+    waits for Weiter; "instant" is just long enough to see the verdict. */
+export const AUTO_NEXT = ["off", "instant", 3, 5, 10];
+
 /** What a version-1 state's counts are filed under: one device, as far as anyone can tell. */
 export const LEGACY_DEVICE = "v1";
 
@@ -38,7 +42,8 @@ export const empty = () => ({
   scored: {},         // item key -> day it last earned points
   best: {},           // exercise id -> best share of a round, 0..1
   settings: { name: "", accent: "violett", avatar: DEFAULT_AVATAR,
-              nameAt: 0, accentAt: 0, avatarAt: 0 },
+              autoCheck: true, autoNext: "off",
+              nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0 },
   // "2026-11" -> { "29": { answered, right, points, lessons, badges, goal,
   //                        by: { <device>: { answered, right, points } } } }
   // The totals are derived from `by`; `by` is what is stored and merged.
@@ -167,9 +172,14 @@ export function clean(raw) {
       accent: ACCENTS.includes(raw.settings.accent) ? raw.settings.accent : "violett",
       // Likewise: the top bar always shows an avatar, so there is no "none".
       avatar: AVATARS.includes(raw.settings.avatar) ? raw.settings.avatar : DEFAULT_AVATAR,
+      // A copy from before these two existed gets the defaults.
+      autoCheck: typeof raw.settings.autoCheck === "boolean" ? raw.settings.autoCheck : true,
+      autoNext: AUTO_NEXT.includes(raw.settings.autoNext) ? raw.settings.autoNext : "off",
       nameAt: stamp(raw.settings.nameAt),
       accentAt: stamp(raw.settings.accentAt),
-      avatarAt: stamp(raw.settings.avatarAt)
+      avatarAt: stamp(raw.settings.avatarAt),
+      autoCheckAt: stamp(raw.settings.autoCheckAt),
+      autoNextAt: stamp(raw.settings.autoNextAt)
     };
   }
   if (raw.day && typeof raw.day === "object") {
@@ -353,6 +363,19 @@ export function setAvatar(state, avatar, now = Date.now()) {
   if (!AVATARS.includes(avatar)) return state;
   state.settings.avatar = avatar;
   state.settings.avatarAt = now;
+  return state;
+}
+
+export function setAutoCheck(state, on, now = Date.now()) {
+  state.settings.autoCheck = !!on;
+  state.settings.autoCheckAt = now;
+  return state;
+}
+
+export function setAutoNext(state, value, now = Date.now()) {
+  if (!AUTO_NEXT.includes(value)) return state;
+  state.settings.autoNext = value;
+  state.settings.autoNextAt = now;
   return state;
 }
 

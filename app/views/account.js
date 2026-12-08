@@ -7,7 +7,7 @@
 
 import { el, icon, medal, avatar } from "../ui.js";
 import { t } from "../text.js";
-import { ACCENTS } from "../state.js";
+import { ACCENTS, AUTO_NEXT } from "../state.js";
 import { AVATARS } from "../avatars.js";
 import { displayTitle } from "../lessons.js";
 import { VERSION } from "../version.js";
@@ -45,6 +45,43 @@ function accentPicker(current, onAccent, locked) {
       disabled: locked ? "" : null,
       onclick: locked ? null : () => onAccent(id)
     }, id === current ? icon("check", 18) : null)));
+}
+
+/**
+ * How a round behaves: checking by itself, and moving on by itself. Locked
+ * with the profile, for the same reason: they are the account's settings.
+ */
+function practiceSettings(settings, onAutoCheck, onAutoNext, locked) {
+  const describedBy = locked ? "profile-locked" : null;
+  const toggle = el("button", {
+    class: `switch${settings.autoCheck ? " is-on" : ""}`, type: "button", role: "switch",
+    "aria-checked": String(settings.autoCheck), "aria-labelledby": "auto-check-title",
+    "aria-describedby": describedBy, "data-focus": "auto-check",
+    disabled: locked ? "" : null,
+    onclick: locked ? null : () => onAutoCheck(!settings.autoCheck)
+  }, el("span", { class: "switch-knob" }));
+
+  const segments = el("div", { class: "segments", role: "radiogroup",
+                               "aria-labelledby": "auto-next-title", "aria-describedby": describedBy },
+    ...AUTO_NEXT.map(value => el("button", {
+      class: `segment${value === settings.autoNext ? " is-on" : ""}`,
+      type: "button", role: "radio", "aria-checked": String(value === settings.autoNext),
+      "data-focus": `auto-next-${value}`,
+      disabled: locked ? "" : null,
+      onclick: locked ? null : () => onAutoNext(value)
+    }, t.autoNextName[value])));
+
+  return el("div", { class: "list" },
+    el("div", { class: "row setting" },
+      el("span", { class: "row-body" },
+        el("p", { class: "row-title", id: "auto-check-title" }, t.autoCheck),
+        el("p", { class: "row-note" }, t.autoCheckNote)),
+      toggle),
+    el("div", { class: "row setting setting--stacked" },
+      el("span", { class: "row-body" },
+        el("p", { class: "row-title", id: "auto-next-title" }, t.autoNext),
+        el("p", { class: "row-note" }, t.autoNextNote)),
+      segments));
 }
 
 /**
@@ -146,7 +183,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 }
 
 export function account({ state, lessons, marked, cloud, form, profileLocked = false,
-                          onName, onAvatar, onAccent, onBackup, onForm,
+                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onBackup, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
 
@@ -188,6 +225,9 @@ export function account({ state, lessons, marked, cloud, form, profileLocked = f
 
     section(t.colour,
       accentPicker(state.settings.accent, onAccent, profileLocked)),
+
+    section(t.practiceSettings,
+      practiceSettings(state.settings, onAutoCheck, onAutoNext, profileLocked)),
 
     section(t.markedSection,
       marked.length

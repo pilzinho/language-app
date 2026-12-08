@@ -6,7 +6,7 @@
 
 import { el, icon } from "../ui.js";
 import { t } from "../text.js";
-import { modeOf, gapParts, gapAnswers, gapMarks, tapBank, optionsOf, same, solutionOf } from "../answers.js";
+import { modeOf, gapParts, gapAnswers, gapMarks, tapBank, optionsOf, same, solutionOf, checksItself } from "../answers.js";
 
 /** The segmented bar: one segment per question, so progress is countable. */
 function steps(total, done) {
@@ -152,7 +152,48 @@ function builder({ item, cards, response, result, onRespond }) {
   return el("div", { class: "build" }, line, pool);
 }
 
-export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded }) {
+/**
+ * Weiter, filling up from the left until the round moves on by itself. The
+ * fill is a second copy of the button clipped from the right, so the label
+ * reads in both colours, whatever the accent. It pauses while the app is in
+ * the background, and `stop` takes it away for good: any touch other than on
+ * Weiter means the learner is still looking.
+ */
+function countdown(button, ms, onDone) {
+  const fill = el("span", { class: "countdown-fill", "aria-hidden": "true" }, button.textContent);
+  button.classList.add("is-counting");
+  button.style.setProperty("--count", `${ms}ms`);
+  button.append(fill);
+
+  let left = ms, began = 0, timer = null;
+  const listening = new AbortController();
+  const end = () => { clearTimeout(timer); listening.abort(); };
+  const go = () => {
+    began = performance.now();
+    fill.style.animationPlayState = "running";
+    timer = setTimeout(() => { end(); if (button.isConnected) onDone(); }, Math.max(0, left));
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!button.isConnected) { end(); return; }
+    if (document.visibilityState === "hidden") {
+      clearTimeout(timer);
+      left -= performance.now() - began;
+      fill.style.animationPlayState = "paused";
+    } else {
+      go();
+    }
+  }, { signal: listening.signal });
+  go();
+
+  return function stop() {
+    end();
+    fill.remove();
+    button.classList.remove("is-counting");
+  };
+}
+
+export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded,
+                            autoCheck = false, countdownMs = null, onStopCountdown = () => {} }) {
   const { items, queue, at, response, result } = run;
   const index = queue[at];
   const { exercise, item, cards } = items[index];
@@ -216,13 +257,17 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
 
   // One name for both states: after Prüfen the focus stays on the button,
   // which is now Weiter.
+  // With checking on its own, the place of Prüfen says so instead: it is not
+  // a button, and Weiter appears in exactly the same spot afterwards.
   const action = result
     ? el("button", { class: "button button--wide button--primary", type: "button",
                      "data-focus": "action", onclick: onNext },
         at + 1 < queue.length || comesBack ? t.next : t.finishRound)
-    : el("button", { class: "button button--wide button--primary", type: "button",
-                     "data-focus": "action", disabled: ready ? null : "", onclick: () => onCheck() },
-        t.checkAnswer);
+    : autoCheck && checksItself(mode)
+      ? el("div", { class: "button button--wide auto-note" }, icon("bolt", 17), t.checksItself)
+      : el("button", { class: "button button--wide button--primary", type: "button",
+                       "data-focus": "action", disabled: ready ? null : "", onclick: () => onCheck() },
+          t.checkAnswer);
 
   // Typing has to keep the caret, so it reports the value without a redraw and
   // switches the button here rather than rebuilding the screen on every letter.
@@ -249,7 +294,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
   // A typing question wants the keyboard without a second tap.
   if (fields.length) queueMicrotask(() => fields[0].focus({ preventScroll: true }));
 
-  return el("div", { class: "run" },
+  const screen = el("div", { class: "run" },
     el("header", { class: "run-top" },
       el("button", { class: "tool-round tool-round--solid", type: "button",
                      "aria-label": t.leaveExercise, onclick: onLeave }, icon("close", 17)),
@@ -265,6 +310,21 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
     middle,
 
     el("div", { class: "run-foot" }, tools, action));
+
+  if (result && countdownMs != null) {
+    const stop = countdown(action, countdownMs, onNext);
+    // Scrolling is caught by the touch or wheel that starts it, never by the
+    // scroll event: the verdict scrolls itself into view.
+    const kinds = ["pointerdown", "wheel", "keydown"];
+    const hold = event => {
+      if (action.contains(event.target)) return;
+      stop();
+      onStopCountdown();
+      for (const kind of kinds) screen.removeEventListener(kind, hold, true);
+    };
+    for (const kind of kinds) screen.addEventListener(kind, hold, true);
+  }
+  return screen;
 }
 
 /**

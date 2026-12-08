@@ -3,7 +3,7 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, removeQuestion,
-         setName, setAccent, setAvatar, isReminded, liveQuestions } from "../app/state.js";
+         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, isReminded, liveQuestions } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
@@ -231,6 +231,29 @@ const answerRight = (state, day, n, prefix) => {
   is(mergeStates(old({}), theirs, TODAY).settings.avatar, "owl", "and a real choice beats it");
   is(clean({ version: 2, settings: { avatar: "../../evil" } }).settings.avatar, "girl-long-hair",
      "an unknown avatar falls back to the default");
+}
+
+// --- the two practice settings travel like the others -----------------------
+{
+  const mine = device("dA");
+  const theirs = device("dB");
+  is([clean(old({})).settings.autoCheck, clean(old({})).settings.autoNext], [true, "off"],
+     "an old copy gets checking on and moving on off");
+  setAutoCheck(mine, false, 700);
+  setAutoNext(theirs, 5, 800);
+  setAutoNext(mine, "instant", 600);
+  mine.updatedAt = 9000;
+  const merged = mergeStates(mine, theirs, TODAY).settings;
+  is([merged.autoCheck, merged.autoNext], [false, 5], "each newer choice wins on its own");
+  is(mergeStates(theirs, mine, TODAY).settings, merged, "from either side");
+
+  // Equally old and different: the same answer whichever side is merged into which.
+  const a = old({ settings: { autoCheck: false, autoNext: "instant" } });
+  const b = old({ settings: { autoCheck: true, autoNext: 10 } });
+  is(mergeStates(a, b, TODAY).settings, mergeStates(b, a, TODAY).settings,
+     "without times the result still does not depend on the order");
+  is(clean({ version: 2, settings: { autoCheck: "yes", autoNext: 7 } }).settings.autoNext, "off",
+     "an unknown duration falls back to off");
 }
 
 // --- what comes from outside is cleaned before it is used -------------------

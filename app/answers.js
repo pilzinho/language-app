@@ -123,6 +123,27 @@ function gapSolution(item) {
 }
 
 /**
+ * Whether an answer is finished, so it can be checked: every blank holds
+ * something, an option is chosen, or every card is in the sentence. A build
+ * is finished only when all its cards are placed, because every accepted
+ * order uses each card once.
+ */
+export function isComplete(exercise, item, response, cards = item.cards ?? []) {
+  const mode = modeOf(exercise, item);
+  if (mode === "choice") return response != null;
+  if (mode === "build") return Array.isArray(response) && response.length > 0 &&
+    response.length >= cards.length;
+  const blanks = gapAnswers(item).length;
+  const values = Array.from({ length: blanks }, (_, n) =>
+    Array.isArray(response) ? response[n] : n === 0 ? response : null);
+  return values.every(v => v != null && String(v).trim() !== "");
+}
+
+/** Whether a mode can be checked by itself the moment the answer is complete.
+    Typing cannot: a word can be finished and still be the start of a longer one. */
+export const checksItself = mode => mode !== "type";
+
+/**
  * Tapping a word in the bank: a word already placed frees its blank, any
  * other word goes into the first free blank. With every blank full a tap does
  * nothing, so a word the learner may already have right is never pushed out.

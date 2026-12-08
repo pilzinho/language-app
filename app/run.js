@@ -146,3 +146,19 @@ export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
 }
 
 const BADGES = ["bronze", "silver", "gold"];
+
+/** How long "instant" is: long enough to see that it was right. */
+export const INSTANT_MS = 1000;
+
+/**
+ * How long a checked answer stays before the round moves on by itself, in
+ * milliseconds, or null when it waits for Weiter. Only a right answer moves
+ * on: a wrong one is there to be looked at. A question with no explanation
+ * has nothing to read, so it takes the shortest time whatever is set.
+ */
+export function advanceDelay(settings, item, result) {
+  const choice = settings?.autoNext ?? "off";
+  if (!result?.correct || choice === "off") return null;
+  if (choice === "instant" || !item?.why) return INSTANT_MS;
+  return Number(choice) * 1000;
+}

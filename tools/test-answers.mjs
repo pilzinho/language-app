@@ -2,7 +2,8 @@
 // a rule that only works on examples written for it is not a rule.
 
 import { readFile } from "node:fs/promises";
-import { modeOf, gapAnswers, gapParts, gapMarks, tapBank, optionsOf, same, check, solutionOf } from "../app/answers.js";
+import { modeOf, gapAnswers, gapParts, gapMarks, tapBank, optionsOf, same, check, solutionOf,
+         isComplete, checksItself } from "../app/answers.js";
 import lesson from "../lessons/3083.js";
 import twoPart from "../lessons/1032.js";
 
@@ -124,6 +125,26 @@ for (const each of lessons) {
   }
 }
 ran += checked;
+
+// --- when an answer is finished, so it can check itself ---------------------
+{
+  const choice = { type: "choice", options: ["a", "b"] };
+  is(isComplete(choice, { text: "x", answer: 0 }, null), false, "a choice with nothing tapped is not finished");
+  is(isComplete(choice, { text: "x", answer: 0 }, 1), true, "one tap finishes a choice");
+  const bank = { type: "gap", bank: ["von", "an", "bis"] };
+  const two = { text: "{Von} nächster Woche {an} …" };
+  is(isComplete(bank, two, [0, null]), false, "a bank gap with a blank left is not finished");
+  is(isComplete(bank, two, [0, 1]), true, "every blank filled finishes it");
+  is(isComplete(bank, { text: "Er wartet {auf} sie." }, 2), true, "a single blank may come as a bare index");
+  const build = { type: "build" };
+  const cards = ["ich", "freue", "mich"];
+  is(isComplete(build, { cards }, ["ich", "freue"], cards), false, "a sentence with a card left is not finished");
+  is(isComplete(build, { cards }, ["mich", "freue", "ich"], cards), true, "the last card finishes it, right or not");
+  const typed = { type: "gap" };
+  is(isComplete(typed, two, ["von", " "]), false, "a typed blank of spaces is empty");
+  is([checksItself("choice"), checksItself("pick"), checksItself("build"), checksItself("type")],
+     [true, true, true, false], "everything tapped checks itself; typing does not");
+}
 
 if (failed) {
   console.error(`\n${failed} of ${ran} checks failed`);
