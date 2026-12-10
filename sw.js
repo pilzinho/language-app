@@ -18,7 +18,7 @@
 // was a worker. Set the flag back to false once a fixed worker is ready.
 
 const VERSION = "0.4.0";
-// Fingerprint: fa4a8aef749dbd20
+// Fingerprint: c02ffbb4b7f13962
 
 // GitHub Pages serves every repository of an account from one origin, and the
 // Cache API is per origin, not per path. So every cache carries this prefix,

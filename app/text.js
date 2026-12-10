@@ -85,6 +85,7 @@ export const t = {
   // the run
   answeredOf: (done, total) => `${done} von ${total} Fragen beantwortet`,
   tryAgain: "Versuch’s nochmal",
+  retryWhich: (at, of) => `Frage ${at} von ${of}, die du falsch hattest`,
   retryOf: (at, of) => `Versuch’s nochmal: Frage ${at} von ${of}`,
   yourAnswer: "Deine Antwort",
   tapWords: "Tippe die Wörter an. Tippst du ein Wort noch einmal an, geht es zurück.",

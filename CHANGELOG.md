@@ -24,7 +24,9 @@ From the first round of feedback by the learner.
   screen's "Neu" card opens a chapter directly, past the lesson page, and
   nothing said which lesson it was.
 - "Versuch's nochmal": a missed question comes back once at the end of the
-  round, under that label, instead of three questions later. The progress
+  round, under that label, instead of three questions later. The label is a
+  banner above the exercise in the wrong colour, with which retry this is
+  ("Frage 1 von 3, die du falsch hattest"). The progress
   bar has a state per question: right, missed (faint wrong colour), being
   retried (ringed), right on the second try (dimmed accent), wrong twice.
   Pure logic in `app/run.js` (`retryLater`, `retrying`, `segments`,

@@ -12,7 +12,7 @@ export const CHANGES = [
     lines: [
       "Das Haus oben rechts bringt dich zur Startseite zurück.",
       "Ein Kapitel sagt jetzt über dem Titel, zu welcher Lektion es gehört.",
-      "Was du falsch hattest, kommt am Ende der Runde noch einmal, unter „Versuch’s nochmal“. Der Balken oben zeigt, welche Fragen richtig und welche falsch waren.",
+      "Was du falsch hattest, kommt am Ende der Runde noch einmal. Oben steht dann „Versuch’s nochmal“ und welche Frage das ist, zum Beispiel „Frage 1 von 3, die du falsch hattest“. Der Balken oben zeigt, welche Fragen richtig und welche falsch waren.",
       "Das Lesezeichen merkt jetzt eine einzelne Frage vor, nicht mehr die ganze Übung. Deine vorgemerkten Fragen findest du auf der Lektionsseite unter „Vorgemerkt“ und du kannst sie dort alle auf einmal üben.",
       "Neu im Konto: „So funktioniert’s“ erklärt dir die App. Unter „Was ist neu“ steht, was sich geändert hat.",
       "„Meine Fragen“ und „Vorgemerkt“ auf der Lektionsseite leuchten in deiner Farbe, wenn dort etwas steht, und sind grau, wenn nicht.",

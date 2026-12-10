@@ -309,7 +309,11 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     el("div", { class: "run-head" },
       // Said on every question of the second part, so a question seen before
       // is never taken for a mistake in the round.
-      retry ? el("p", { class: "run-retry" }, icon("repeat", 15), t.tryAgain) : null,
+      retry ? el("div", { class: "run-retry" },
+        el("span", { class: "run-retry-mark" }, icon("repeat", 18)),
+        el("div", {},
+          el("p", { class: "run-retry-title" }, t.tryAgain),
+          el("p", { class: "run-retry-which" }, t.retryWhich(retry.at, retry.of)))) : null,
       el("p", { class: "run-title" }, exercise.shortTitle || exercise.title),
       el("p", { class: "run-instruction" }, exercise.instruction)),
 
