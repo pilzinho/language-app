@@ -120,12 +120,12 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
   }
 
   // Own questions are notes. Keep every one, oldest first, no duplicates; a
-  // note removed on either side stays removed.
+  // note removed on either side stays removed, and of two wordings the newer
+  // one stands.
   const byId = new Map();
   for (const q of [...theirs.myQuestions, ...mine.myQuestions]) {
     const held = byId.get(q.id);
-    if (!held) { byId.set(q.id, q); continue; }
-    if (q.deletedAt != null && (held.deletedAt == null || q.deletedAt < held.deletedAt)) byId.set(q.id, q);
+    byId.set(q.id, held ? laterNote(held, q) : q);
   }
   out.myQuestions = [...byId.values()].sort((a, b) => a.at - b.at);
 
@@ -190,4 +190,20 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
 
   out.updatedAt = Math.max(mine.updatedAt, theirs.updatedAt);
   return settle(out);
+}
+
+/**
+ * Which of two copies of one question stands. Removed beats kept; of two
+ * removals the first; of two wordings the later edit, and on a tie the text
+ * that sorts first, so either side merged into the other gives the same note.
+ */
+function laterNote(a, b) {
+  if (a.deletedAt != null || b.deletedAt != null) {
+    if (a.deletedAt == null) return b;
+    if (b.deletedAt == null) return a;
+    return b.deletedAt < a.deletedAt ? b : a;
+  }
+  const at = q => q.changedAt ?? q.at;
+  if (at(a) !== at(b)) return at(a) > at(b) ? a : b;
+  return String(b.text) < String(a.text) ? b : a;
 }

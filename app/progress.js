@@ -13,12 +13,20 @@ const chapterKey = (lessonId, chapterId) => `${lessonId}:${chapterId}`;
  */
 export const markKey = (lessonId, itemKey) => `${lessonId}:${itemKey}`;
 
-/** The bookmarked questions of a lesson, in the order of the lesson. */
+/**
+ * The bookmarked questions of a lesson, in the order of the lesson, each with
+ * when it was bookmarked (0 for a bookmark from before that was kept) and
+ * whether it has become secure since — then it could come off the list.
+ */
 export function markedItems(state, lesson) {
   const out = [];
   for (const exercise of lesson.exercises) {
     for (const item of exercise.items) {
-      if (isReminded(state, markKey(lesson.id, item.key))) out.push({ exercise, item });
+      const key = markKey(lesson.id, item.key);
+      if (isReminded(state, key)) {
+        out.push({ exercise, item, at: state.reminders[key].changedAt || 0,
+                   secure: isSettled(state.questions[item.key]) });
+      }
     }
   }
   return out;

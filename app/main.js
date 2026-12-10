@@ -4,14 +4,14 @@
 import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
-         addQuestion, removeQuestion, setName, setAccent, setAvatar,
+         addQuestion, editQuestion, removeQuestion, setName, setAccent, setAvatar,
          setAutoCheck, setAutoNext, setWelcomed, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
 import { dayRound, lessonStatus, hasRead, markKey, markedItems } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
-import { lessonPage, questionList, markedList } from "./views/lesson.js";
+import { lessonPage, questionList, markedList, askedAbout, questionLine } from "./views/lesson.js";
 import { chapterList, chapterPage, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
@@ -23,7 +23,7 @@ import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
-import { exerciseRound, dueRound, markedRound, record, retryLater, retrying, retryCount, segments, finish,
+import { exerciseRound, dueRound, markedRound, singleRound, record, retryLater, retrying, retryCount, segments, finish,
          advanceDelay } from "./run.js";
 
 const root = document.getElementById("app");
@@ -168,6 +168,13 @@ function render() {
     // back (home, where the round began) and on (the next helping). After an
     // exercise, "back" would be ambiguous, so the labels say where they go.
     const moreOfTheSame = cameFromDaily && dueLeft > 0;
+    // A round started from a list — all the bookmarks, or one task that won
+    // something — ends with the way back to that list.
+    if (last.after) {
+      root.append(roundDone({ round: last, again: last.again, againLabel: t.again,
+                              onwards: last.after.href, onwardsLabel: last.after.label }));
+      return;
+    }
     root.append(roundDone({
       round: last,
       again: moreOfTheSame ? "#/" : last.again,
@@ -197,7 +204,7 @@ function render() {
 
 /** Everything under #/lesson/<id>/… . Returns null when nothing matches. */
 function lessonRoute(lesson, rest) {
-  const [part, arg] = rest;
+  const [part, arg, sub] = rest;
   const status = () => lessonStatus(app.state, lesson);
 
   if (rest.length === 0) {
@@ -210,7 +217,18 @@ function lessonRoute(lesson, rest) {
   }
 
   if (part === "marked" && arg === "run") {
-    startRun(() => markedRound(app.state, lesson), `#/lesson/${lesson.id}/marked`, { mixed: true });
+    const list = `#/lesson/${lesson.id}/marked`;
+    startRun(() => markedRound(app.state, lesson), list,
+             { mixed: true, after: { href: list, label: t.backToMarked } });
+    return runView();
+  }
+
+  if (part === "marked" && arg && sub === "run") {
+    const list = `#/lesson/${lesson.id}/marked`;
+    const found = markedItems(app.state, lesson).find(({ item }) => item.key === decodeURIComponent(arg));
+    if (!found) { location.replace(list); return el("div"); }
+    startRun(() => singleRound(lesson, found.exercise, found.item), list,
+             { mixed: true, after: { href: list, label: t.backToMarked, direct: true } });
     return runView();
   }
 
@@ -225,16 +243,52 @@ function lessonRoute(lesson, rest) {
     });
   }
 
+  if (part === "questions" && arg) {
+    const id = decodeURIComponent(arg);
+    const question = liveQuestions(app.state).find(q => q.id === id);
+    const list = `#/lesson/${lesson.id}/questions`;
+    // Gone on another device, or deleted a moment ago: the list says what is left.
+    if (!question) { location.replace(list); return el("div"); }
+    const { exercise, item, chapter } = askedAbout(lesson, question);
+
+    // Asked while reading: the chapter again, and back to the list.
+    if (sub === "chapter") {
+      if (!chapter) return null;
+      return chapterPage({
+        lesson, chapter, backHref: list, backLabel: t.myQuestions,
+        action: { label: t.backToMyQuestions, run: () => { location.hash = list; } }
+      });
+    }
+
+    if (sub === "run") {
+      if (!item) return null;
+      startRun(() => singleRound(lesson, exercise, item), list,
+               { mixed: true, after: { href: list, label: t.backToMyQuestions, direct: true } });
+      return runView();
+    }
+
+    return askSheet({
+      item,
+      behind: item ? questionLine(exercise, item) : chapter ? chapter.title : "",
+      text: question.text,
+      onClose: () => { location.hash = list; },
+      onSave: text => {
+        update(state => editQuestion(state, id, text));
+        location.hash = list;
+      },
+      onDelete: () => {
+        update(state => removeQuestion(state, id));
+        location.hash = list;
+      }
+    });
+  }
+
   if (part === "questions") {
     return questionList({
       lesson,
       questions: liveQuestions(app.state)
         .filter(q => String(q.lessonId) === String(lesson.id))
-        .sort((a, b) => b.at - a.at),
-      onDelete: id => {
-        update(state => removeQuestion(state, id));
-        render();
-      }
+        .sort((a, b) => b.at - a.at)
     });
   }
 
@@ -263,14 +317,43 @@ function lessonRoute(lesson, rest) {
     if (waiting) {
       return chapterSheet({
         lesson, chapter,
-        behind: behindQuestion(waiting.items[waiting.at].item.text ?? ""),
+        behind: behindQuestion(openTask(waiting.items[waiting.at])),
         closeHref: waiting.href,
         action: { label: t.backToQuestion, run: () => { location.hash = waiting.href; } }
       });
     }
 
+    const here = `#/lesson/${lesson.id}/chapter/${chapter.id}`;
+    const asked = askedOnChapter(lesson, chapter);
+
+    // The question sheet over the chapter: a question already written on it
+    // opens to be changed or deleted, otherwise the sheet starts empty.
+    if (rest[2] === "ask") {
+      const done = () => { location.hash = here; };
+      return askSheet({
+        item: null,
+        behind: chapter.title,
+        text: asked?.text ?? "",
+        onClose: done,
+        onSave: text => {
+          update(state => asked
+            ? editQuestion(state, asked.id, text)
+            : addQuestion(state, {
+                id: `chapter-${chapter.id}-${Date.now()}`,
+                lessonId: lesson.id, chapterId: chapter.id, text
+              }));
+          done();
+        },
+        onDelete: asked
+          ? () => { update(state => removeQuestion(state, asked.id)); done(); }
+          : null
+      });
+    }
+
     return chapterPage({
       lesson, chapter,
+      askHref: `${here}/ask`,
+      asked: !!asked,
       backHref: `#/lesson/${lesson.id}/chapters`,
       action: {
         label: after ? `${t.understood} · ${t.nextChapter(index + 1)}` : t.understood,
@@ -323,7 +406,7 @@ function nextExerciseAfter(lesson, exercise) {
 }
 
 /** Opens a round unless one is already running for this very screen. */
-function startRun(draw, back, { mixed = false } = {}) {
+function startRun(draw, back, { mixed = false, after = null } = {}) {
   // A round in progress survives a detour to a chapter and back, but opening
   // a different exercise has to start a different round.
   if (app.run && app.run.href === location.hash && app.run.at < app.run.queue.length) return;
@@ -339,25 +422,36 @@ function startRun(draw, back, { mixed = false } = {}) {
         href: location.hash, back,
         // A round of bookmarked questions may come from one exercise, but it
         // is not a round of that exercise: no best round, no "next exercise".
-        mixed
+        mixed,
+        // Where the end of the round leads on to, when it is not the usual.
+        after
       }
     : null;
 }
 
 function runView() {
   if (app.asking) {
-    const { lesson, exercise, item } = app.asking;
+    const { lesson, exercise, item, question } = app.asking;
+    const done = () => { app.asking = null; render(); };
+    // A question already written on this task opens to be read, changed or
+    // deleted; otherwise the sheet starts empty.
     return askSheet({
       item,
-      onClose: () => { app.asking = null; render(); },
+      behind: openTask({ exercise, item }),
+      text: question?.text ?? "",
+      onClose: done,
       onSave: text => {
-        update(state => addQuestion(state, {
-          id: `${item.key}-${Date.now()}`,
-          lessonId: lesson.id, where: exercise.id, text
-        }));
-        app.asking = null;
-        render();
-      }
+        update(state => question
+          ? editQuestion(state, question.id, text)
+          : addQuestion(state, {
+              id: `${item.key}-${Date.now()}`,
+              lessonId: lesson.id, where: exercise.id, itemKey: item.key, text
+            }));
+        done();
+      },
+      onDelete: question
+        ? () => { update(state => removeQuestion(state, question.id)); done(); }
+        : null
     });
   }
 
@@ -370,6 +464,7 @@ function runView() {
   const index = run.queue[run.at];
   const { lesson, exercise, item } = run.items[index];
   const reminderKey = markKey(lesson.id, item.key);
+  const asked = askedOn(lesson, item);
 
   const check = () => {
     const attempt = (run.attempts.get(index) ?? 0) + 1;
@@ -395,6 +490,7 @@ function runView() {
     bar: segments(run),
     retry: retrying(run) ? retryCount(run) : null,
     reminded: isReminded(app.state, reminderKey),
+    asked: !!asked,
     autoCheck: app.state.settings.autoCheck,
     countdownMs: run.result ? run.countdown ?? null : null,
     // Touched while counting: the learner is still looking, so it waits for Weiter.
@@ -448,6 +544,14 @@ function runView() {
         run.done = finish(state, lessons, undefined, { earned: run.earned });
       });
 
+      // One task practised from a list is not a round to sum up: straight
+      // back to the list. Unless it won something — that still gets its screen.
+      if (run.after?.direct && !run.done.badges.length && !run.done.reachedNow) {
+        app.run = null;
+        location.hash = run.after.href;
+        return;
+      }
+
       app.lastRound = {
         right, total, earned: run.earned, isBest,
         // The day's own figures, so the goal can be shown as a distance rather
@@ -456,7 +560,8 @@ function runView() {
         dayPoints: app.state.day.points, dailyGoal: DAILY_GOAL,
         streak: run.done.streak, badges: run.done.badges,
         reachedGoal: run.done.reached, reachedGoalNow: run.done.reachedNow,
-        again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single
+        again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single,
+        after: run.after
       };
       app.run = null;
       location.hash = "#/done";
@@ -468,8 +573,32 @@ function runView() {
       location.hash = `#/lesson/${lesson.id}/chapter/${chapterId}`;
     },
     onRemind: () => update(state => toggleReminder(state, reminderKey)),
-    onAsk: () => { app.asking = { lesson, exercise, item }; render(); }
+    onAsk: () => { app.asking = { lesson, exercise, item, question: askedOn(lesson, item) }; render(); }
   });
+}
+
+/**
+ * The task as it shows behind a sheet during a round: blanks left open. The
+ * lesson text carries its answers in braces, and a sentence to build is its
+ * own answer, so neither may show through.
+ */
+function openTask({ exercise, item }) {
+  return exercise.type === "build" ? "" : questionLine(exercise, item);
+}
+
+/** The newest of these questions, or null. */
+const newest = list => list.reduce((found, q) => (!found || q.at > found.at ? q : found), null);
+
+/** The newest question written on this task, if any. */
+function askedOn(lesson, item) {
+  return newest(liveQuestions(app.state)
+    .filter(q => String(q.lessonId) === String(lesson.id) && q.itemKey === item.key));
+}
+
+/** The newest question written while reading this chapter, if any. */
+function askedOnChapter(lesson, chapter) {
+  return newest(liveQuestions(app.state)
+    .filter(q => String(q.lessonId) === String(lesson.id) && q.chapterId === chapter.id));
 }
 
 /** How long a finished answer stays visible before it checks itself. */

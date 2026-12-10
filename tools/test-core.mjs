@@ -4,7 +4,7 @@
 
 import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
-import { empty, clean, startDay, scoreAnswer, logDay, VERSION } from "../app/state.js";
+import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, VERSION } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound, badgeFor } from "../app/progress.js";
 import { retryLater, finish } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
@@ -276,6 +276,27 @@ is(Object.keys(back.reminders).length, 2, "reminders survive");
 is(back.reminders["3083:u3"].at, "2026-11-21", "with their date");
 is(back.myQuestions.length, 1, "own questions survive");
 ok(back.myQuestions[0].id, "and get an id to be told apart by");
+{
+  // Before 0.4.0's last change a question did not name its task; its id did.
+  const older = clean({ myQuestions: [
+    { id: "u1-tpk2-1765360000000", lessonId: "3083", where: "u1", text: "Warum?", at: 1765360000000 },
+    { id: "q-5", lessonId: "3083", where: "u1", text: "Und?", at: 5 }] });
+  const byId = (state, id) => state.myQuestions.find(x => x.id === id);
+  is(byId(older, "u1-tpk2-1765360000000").itemKey, "u1-tpk2", "the task is read back out of an older id");
+  is(byId(older, "q-5").itemKey, null, "and an id without one names none");
+  is(byId(older, "u1-tpk2-1765360000000").changedAt, 1765360000000,
+     "a question never changed was last changed when written");
+  const edited = byId(editQuestion(clean(older), "u1-tpk2-1765360000000", "Warum hier?", 10), "u1-tpk2-1765360000000");
+  is(edited.text, "Warum hier?", "a question can be reworded");
+  ok(edited.changedAt > 1765360000000, "and its change is never older than the question");
+
+  // Asked while reading: a chapter, no task, whatever the id looks like.
+  const read = clean({ myQuestions: [
+    { id: "chapter-g3-1765360000000", lessonId: "3083", chapterId: "g3", text: "Warum?", at: 1765360000000 }] });
+  is([read.myQuestions[0].chapterId, read.myQuestions[0].itemKey], ["g3", null],
+     "a question on a chapter keeps its chapter and names no task");
+  is(byId(older, "u1-tpk2-1765360000000").chapterId, null, "and one from a round names no chapter");
+}
 is(back.badges["3083"], "bronze", "badges survive");
 is(back.day.dueAtStart, 14, "the pile measured at the start of the day survives");
 is(back.day.answered, 4, "and what has been answered since");

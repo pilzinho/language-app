@@ -65,6 +65,11 @@ export function markedRound(state, lesson) {
     .flatMap(({ exercise, item }) => entries(lesson, exercise, [item]));
 }
 
+/** One task on its own, asked whether it is due or not: a saved question practised again. */
+export function singleRound(lesson, exercise, item) {
+  return entries(lesson, exercise, [item]);
+}
+
 /**
  * Everything due across these lessons, hardest first within each exercise and
  * then interleaved, so two questions from the same exercise rarely follow one

@@ -95,12 +95,13 @@ function chapterBody(chapter, className, { foldedShut = false } = {}) {
  * The button at the bottom is the only thing that marks the chapter read, so
  * it has to be reached, which means the chapter has been scrolled.
  */
-export function chapterPage({ lesson, chapter, action, backHref }) {
+export function chapterPage({ lesson, chapter, action, backHref, backLabel = t.basics,
+                              askHref = null, asked = false }) {
   const index = lesson.chapters.indexOf(chapter) + 1;
 
   return el("div", { class: "screen screen--chapter" },
     el("header", { class: "topbar" },
-      el("a", { class: "back", href: backHref }, icon("back", 16), t.basics),
+      el("a", { class: "back", href: backHref }, icon("back", 16), backLabel),
       el("nav", { class: "topbar-actions" },
         el("span", { class: "pill" }, t.chapterOfShort(index, lesson.chapters.length)),
         homeLink())),
@@ -113,9 +114,19 @@ export function chapterPage({ lesson, chapter, action, backHref }) {
 
     chapterBody(chapter, "chapter-body"),
 
+    // The foot stays on screen while the chapter scrolls, so the question
+    // mark beside the button is always in reach. Beside it rather than in a
+    // row of its own: a second row would cover more of the text. Lit when a
+    // question on this chapter is already written, which it then opens.
     el("div", { class: "chapter-foot" },
-      el("button", { class: "button button--wide button--primary", type: "button",
-                     onclick: action.run }, action.label)));
+      el("div", { class: "chapter-foot-row" },
+        askHref
+          ? el("a", { class: `tool-round${asked ? " is-asked" : ""}`, href: askHref,
+                      "aria-label": asked ? t.yourQuestion : t.askAboutThis },
+              icon("question", 19))
+          : null,
+        el("button", { class: "button button--wide button--primary", type: "button",
+                       onclick: action.run }, action.label))));
 }
 
 /**

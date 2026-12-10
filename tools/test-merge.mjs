@@ -2,7 +2,7 @@
 // checked against the case that would otherwise lose work silently.
 
 import { mergeStates } from "../app/merge.js";
-import { empty, clean, scoreAnswer, toggleReminder, addQuestion, removeQuestion,
+import { empty, clean, scoreAnswer, toggleReminder, addQuestion, editQuestion, removeQuestion,
          setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setWelcomed, isReminded, liveQuestions } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
@@ -186,6 +186,24 @@ const answerRight = (state, day, n, prefix) => {
   ok(isReminded(mergeStates(a, b, TODAY), "3083:u7"), "setting it again later is meant too");
 }
 
+{
+  // A question reworded on one device, and on the other later still.
+  const synced = device("dA");
+  addQuestion(synced, { id: "u1-x-1765360000000", lessonId: "3083", where: "u1", itemKey: "u1-x",
+                        text: "Warum?", at: 100 });
+  const a = clean({ ...copy(synced), device: "dA" });
+  const b = clean({ ...copy(synced), device: "dB" });
+  editQuestion(a, "u1-x-1765360000000", "Warum Dativ?", 200);
+  is(liveQuestions(mergeStates(b, a, TODAY))[0].text, "Warum Dativ?", "a reworded question travels");
+  is(liveQuestions(mergeStates(a, b, TODAY))[0].text, "Warum Dativ?", "from either side");
+  editQuestion(b, "u1-x-1765360000000", "Warum hier Dativ?", 300);
+  is(liveQuestions(mergeStates(a, b, TODAY))[0].text, "Warum hier Dativ?", "the later wording stands");
+  is(liveQuestions(mergeStates(b, a, TODAY))[0].text, "Warum hier Dativ?", "whichever side it is on");
+  removeQuestion(a, "u1-x-1765360000000", 250);
+  is(liveQuestions(mergeStates(a, b, TODAY)).length, 0, "a removal beats a later wording");
+  is(liveQuestions(mergeStates(b, a, TODAY)).length, 0, "from either side");
+}
+
 // --- settings are a choice, so the newer choice is meant ---------------------
 {
   const mine = device("dA");
@@ -345,9 +363,10 @@ const answerRight = (state, day, n, prefix) => {
                                                   : { at: null, changedAt: at, deletedAt: null };
       }
       if (rnd() < 0.5) {
+        const changedAt = i + Math.floor(rnd() * 3);
         raw.myQuestions.push(rnd() < 0.3
           ? { id: `n${i}`, lessonId: "3083", at: i, deletedAt: 500 + i }
-          : { id: `n${i}`, lessonId: "3083", where: "u1", text: "?", at: i });
+          : { id: `n${i}`, lessonId: "3083", where: "u1", text: `?${Math.floor(rnd() * 3)}`, at: i, changedAt });
       }
     }
     return clean(raw);
@@ -391,7 +410,7 @@ const answerRight = (state, day, n, prefix) => {
         JSON.stringify(flipped.log) !== JSON.stringify(m.log) ||
         Object.keys(flipped.questions).length !== Object.keys(m.questions).length ||
         Object.keys(m.reminders).some(k => isReminded(m, k) !== isReminded(flipped, k)) ||
-        JSON.stringify(liveQuestions(m).map(x => x.id)) !== JSON.stringify(liveQuestions(flipped).map(x => x.id))) {
+        JSON.stringify(liveQuestions(m)) !== JSON.stringify(liveQuestions(flipped))) {
       complain("merging the other way round gave something else");
     }
     // And again changes nothing.

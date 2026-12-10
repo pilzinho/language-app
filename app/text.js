@@ -59,9 +59,13 @@ export const t = {
   myQuestions: "Meine Fragen",
   noQuestions: "Meine Fragen",
   nothingMarkedShort: "Vorgemerkt",
-  noQuestionsYet: "Mit dem Fragezeichen in einer Runde schreibst du auf, was dir unklar ist. Du findest es dann hier.",
-  toTheExercise: "Zur Übung",
+  noQuestionsYet: "Mit dem Fragezeichen in einer Runde oder in einem Kapitel schreibst du auf, was dir unklar ist. Du findest es dann hier.",
+  practiseThisOne: "Diese Aufgabe üben",
+  readThisChapter: "Kapitel lesen",
+  editQuestion: "Frage ändern",
   deleteQuestion: "Frage löschen",
+  backToMyQuestions: "Zu meinen Fragen",
+  backToMarked: "Zurück zu Vorgemerkt",
   practiseMarked: "Vorgemerkte üben",
   unmark: "Von der Liste entfernen",
 
@@ -98,11 +102,14 @@ export const t = {
   finishRound: "Runde beenden",
   remind: "Vormerken",
   askAboutThis: "Ich habe eine Frage",
+  yourQuestion: "Deine Frage ansehen",
   leaveExercise: "Übung verlassen",
   askTitle: "Deine Frage",
   askHint: "Schreib auf, was unklar ist. Du findest die Frage später auf der Lektionsseite wieder.",
   askPlaceholder: "Warum heißt es hier …?",
   saveQuestion: "Frage merken",
+  saveChange: "Speichern",
+  editHint: "Du kannst deine Frage ändern oder löschen.",
   noRound: "Hier ist gerade nichts zu üben.",
 
   // the end of a round
@@ -272,10 +279,14 @@ export const t = {
     ] },
     { title: "Vormerken", paragraphs: [
       "Manche Fragen fallen dir immer wieder schwer. Die kannst du dir vormerken. Tippe dafür in einer Runde unten auf das Lesezeichen. Dann ist genau die Frage vorgemerkt, die du gerade siehst.",
-      "Alle vorgemerkten Fragen findest du in der Lektion unter „Vorgemerkt“. Dort kannst du sie in einer Runde üben, so oft du willst. Du kannst Fragen auch wieder von der Liste entfernen."
+      "Alle vorgemerkten Fragen findest du in der Lektion unter „Vorgemerkt“. Dort kannst du alle zusammen in einer Runde üben oder jede für sich, so oft du willst. Du kannst Fragen auch wieder von der Liste entfernen.",
+      "Hast du eine vorgemerkte Frage oft genug richtig beantwortet, steht davor ein grüner Haken. Dann kannst du sie von der Liste entfernen, wenn du willst."
     ] },
     { title: "Meine Fragen", paragraphs: [
-      "Wenn du etwas nicht verstehst, tippst du in einer Runde auf das Fragezeichen und schreibst auf, was dir unklar ist. Du findest deine Frage danach in der Lektion unter „Meine Fragen“, damit du sie nicht vergisst und sie später jemandem stellen kannst."
+      "Wenn du etwas nicht verstehst, tippst du in einer Runde auf das Fragezeichen und schreibst auf, was dir unklar ist. Du findest deine Frage danach in der Lektion unter „Meine Fragen“, damit du sie nicht vergisst und sie später jemandem stellen kannst.",
+      "Auch in jedem Kapitel der Grundlagen gibt es das Fragezeichen, unten neben „Verstanden“. Dort schreibst du auf, was du beim Lesen nicht verstehst.",
+      "Hast du zu einer Aufgabe schon eine Frage geschrieben, ist das Fragezeichen in der Runde farbig. Tippst du darauf, siehst du deine Frage und kannst sie ändern.",
+      "Unter „Meine Fragen“ steht über jeder Frage die Aufgabe, zu der du sie geschrieben hast. Tippst du auf eine Frage, kannst du sie ändern oder löschen. Mit dem Knopf daneben übst du genau diese Aufgabe noch einmal."
     ] },
     { title: "Punkte, Tagesziel und Serie", paragraphs: [
       "Für jede richtige Antwort bekommst du Punkte. Wenn du an einem Tag 150 Punkte erreichst, hast du dein Tagesziel geschafft.",

@@ -55,6 +55,13 @@ From the first round of feedback by the learner.
   either side; `tools/test-merge.mjs` checks that seen is never undone.
 - Until anything is read or answered, the home screen's first-chapter card
   says "Starte hier" instead of "Neu".
+- Meine Fragen shows the task each question was asked about, above the
+  question. A saved question now stores `itemKey`; older ones get it back from
+  their id (`<itemKey>-<ms>`) in `clean`.
+- A saved question can be reworded or deleted: tapping it opens the ask sheet
+  at `#/lesson/<id>/questions/<questionId>`, filled in. Edits carry
+  `changedAt`; on merge a removal still wins, then the later wording, then the
+  text that sorts first, so both directions agree (`tools/test-merge.mjs`).
 
 ### Changed
 - The home screen's lesson filters are hidden below five lessons
@@ -68,6 +75,43 @@ From the first round of feedback by the learner.
 - Below 760px of height the lesson page's big buttons drop their fixed
   height and shrink their rings, so the whole page fits in a phone browser
   with its address bar and toolbar showing.
+- The button beside a saved question practises that one task
+  (`#/lesson/<id>/questions/<questionId>/run`, `singleRound` in
+  `app/run.js`) instead of starting a whole round of its exercise. Leaving
+  the round or finishing it leads straight back to Meine Fragen, without the
+  end-of-round screen unless a badge or the day's goal was won; its last
+  button says where it goes instead of "Runde beenden". The delete button on
+  the row moved into the sheet.
+- In a round, the question-mark button is drawn in the accent when a live
+  question exists on that task (matched by `lessonId` and `itemKey`), and
+  opens the newest one in the sheet, filled in, to change or delete, instead
+  of starting a second note.
+- A bookmarked question's bookmark button is drawn in the accent, like the
+  question mark above, instead of the rare (gold) colour, which is kept for
+  something won.
+- The same for bookmarks: each row under "Vorgemerkt" has a button that
+  practises that one question (`#/lesson/<id>/marked/<itemKey>/run`) and
+  leads straight back to the list. The round of all bookmarks ends there too
+  ("Zurück zu Vorgemerkt" instead of the next helping or the lessons).
+- Each bookmark under "Vorgemerkt" shows the day it was set, like a saved
+  question. It is the bookmark's `changedAt`; no new field.
+- A bookmark whose question has become secure (`isSettled`) gets a green
+  check mark in front of its sentence ("sicher" for screen readers), so the
+  list shows what could come off it. It is not removed by itself.
+- Questions while reading: a question mark beside the chapter's
+  "Verstanden" button, in the foot that stays on screen while reading
+  (`#/lesson/<id>/chapter/<chapterId>/ask`), lit when a question on that
+  chapter exists, opening it the same way as in a round. Stored with
+  `chapterId` instead of `where`/`itemKey`; ids start `chapter-`. Under Meine
+  Fragen such a question shows the chapter and a book button that opens it
+  (`…/questions/<questionId>/chapter`), whose button leads back to the list.
+  Not on the chapter sheet over a round, which has its own question mark.
+
+### Fixed
+- The task shown dimmed behind the ask sheet and the chapter sheet during a
+  round showed the lesson's raw text, answers in braces included
+  ("Er ärgert sich {über} den Stau"). It now leaves the blanks open, and
+  shows nothing for a sentence to build.
 
 ### Removed
 - "Sicherung speichern" in Konto. It downloaded the state as JSON but nothing

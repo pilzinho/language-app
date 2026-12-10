@@ -194,7 +194,7 @@ function countdown(button, ms, onDone) {
   };
 }
 
-export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded,
+export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded, asked = false,
                             autoCheck = false, countdownMs = null, onStopCountdown = () => {} }) {
   const { items, queue, at, response, result } = run;
   const index = queue[at];
@@ -254,7 +254,10 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     el("button", { class: `tool-round${reminded ? " is-on" : ""}`, type: "button",
                    "aria-label": t.remind, "aria-pressed": String(!!reminded),
                    "data-focus": "remind", onclick: onRemind }, icon("bookmark", 19)),
-    el("button", { class: "tool-round", type: "button", "aria-label": t.askAboutThis,
+    // With a question already written on this task it lights up in the
+    // accent, and opens that question rather than starting a second one.
+    el("button", { class: `tool-round${asked ? " is-asked" : ""}`, type: "button",
+                   "aria-label": asked ? t.yourQuestion : t.askAboutThis,
                    "data-focus": "ask", onclick: onAsk }, icon("question", 19)));
 
   // One name for both states: after Prüfen the focus stays on the button,
@@ -264,7 +267,8 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
   const action = result
     ? el("button", { class: "button button--wide button--primary", type: "button",
                      "data-focus": "action", onclick: onNext },
-        at + 1 < queue.length || comesBack ? t.next : t.finishRound)
+        // A task practised from a list goes straight back there, and says so.
+        at + 1 < queue.length || comesBack ? t.next : run.after?.direct ? run.after.label : t.finishRound)
     : autoCheck && checksItself(mode)
       ? el("div", { class: "button button--wide auto-note" }, icon("bolt", 17), t.checksItself)
       : el("button", { class: "button button--wide button--primary", type: "button",
@@ -344,18 +348,26 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
  * unclear is worth something on its own, and the note is waiting on the lesson
  * page when there is someone to ask.
  */
-export function askSheet({ item, onSave, onClose }) {
+/**
+ * The sheet for writing a question down, over the task it is about. Opened
+ * from Meine Fragen it holds the question already written, to change or to
+ * delete; from a round it starts empty.
+ */
+export function askSheet({ item, behind = item?.text ?? "", text = "", onSave, onClose, onDelete = null }) {
   const field = el("textarea", { class: "ask-field", rows: "4",
                                  placeholder: t.askPlaceholder, "aria-label": t.askTitle });
+  field.value = text;
+  const unchanged = () => field.value.trim() === "" || field.value.trim() === text.trim();
   const save = el("button", { class: "button button--wide button--primary", type: "button",
-                              disabled: "", onclick: () => onSave(field.value.trim()) },
-    t.saveQuestion);
-  field.oninput = () => { save.disabled = field.value.trim() === ""; };
+                              onclick: () => onSave(field.value.trim()) },
+    text ? t.saveChange : t.saveQuestion);
+  save.disabled = unchanged();
+  field.oninput = () => { save.disabled = unchanged(); };
   queueMicrotask(() => field.focus({ preventScroll: true }));
 
   return el("div", { class: "sheet-screen" },
     el("div", { class: "sheet-behind", "aria-hidden": "true" },
-      el("p", { class: "behind-question" }, item.text ?? "")),
+      el("p", { class: "behind-question" }, behind)),
     el("section", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": t.askTitle,
                     onkeydown: event => { if (event.key === "Escape") onClose(); } },
       el("div", { class: "sheet-grip" }, el("span", {})),
@@ -364,7 +376,12 @@ export function askSheet({ item, onSave, onClose }) {
         el("button", { class: "icon-button", type: "button", "aria-label": t.close,
                        onclick: onClose }, icon("close", 17))),
       el("div", { class: "sheet-body" },
-        el("p", { class: "muted" }, t.askHint),
+        el("p", { class: "muted" }, text ? t.editHint : t.askHint),
         field),
-      el("div", { class: "sheet-foot" }, save)));
+      el("div", { class: `sheet-foot${onDelete ? " sheet-foot--two" : ""}` },
+        onDelete
+          ? el("button", { class: "button button--wide", type: "button", onclick: onDelete },
+              t.deleteQuestion)
+          : null,
+        save)));
 }

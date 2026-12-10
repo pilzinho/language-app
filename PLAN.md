@@ -405,6 +405,8 @@ Der Bezug kommt von selbst mit: Wer in Übung 5 an einer bestimmten Aufgabe hän
 
 Unter „Meine Fragen“ sieht der Lernende seine eigenen Fragen nach Lektion gruppiert und hakt sie ab, sobald die Antwort da ist. Ohne Netz gestellte Fragen gehen raus, sobald wieder Netz da ist.
 
+**Entschieden am 10. Dezember 2026 (0.4.0):** Über jeder Frage steht die Aufgabe, zu der sie geschrieben wurde — dafür speichert die Frage `itemKey`; ältere Fragen lesen ihn aus ihrer Kennung (`<itemKey>-<Zeit>`). Damit muss niemand zur Übung springen, um zu wissen, was gemeint war. Der Knopf daneben startete bis dahin eine ganze neue Runde der Übung, mit anderen Aufgaben, und führte danach zur Lektion statt zurück. Jetzt **übt er genau diese eine Aufgabe** und führt danach gleich zurück zu „Meine Fragen“ — ohne Rundenende, denn eine Aufgabe ist keine Runde. Nur ein neues Abzeichen oder das gerade erreichte Tagesziel bekommen ihren Bildschirm trotzdem. Dasselbe gilt unter „Vorgemerkt“: Neben jeder Frage steht ein Knopf, der nur sie übt und zur Liste zurückführt; auch die Runde aller vorgemerkten Fragen endet mit dem Weg zurück dorthin. Wie unter „Meine Fragen“ steht bei jeder vorgemerkten Frage der Tag, an dem sie vorgemerkt wurde (`changedAt` des Lesezeichens). Ein Tipp auf die Frage öffnet dieselbe Fläche wie beim Stellen, schon ausgefüllt: **ändern oder löschen**. Eine Änderung trägt `changedAt`; beim Abgleich gewinnt ein Löschen, sonst die spätere Fassung. Sobald es das Lehrer-Konto gibt, wird eine beantwortete Frage nicht mehr geändert, damit die Antwort zur Frage passt. Abhaken kommt mit den Antworten. Im Durchlauf leuchtet das Fragezeichen in der Arbeitsfarbe, wenn zu der Aufgabe schon eine Frage existiert, so wie das Lesezeichen anzeigt, dass die Aufgabe vorgemerkt ist — beide in derselben Farbe, weil beide nur sagen „hier hast du etwas“; das Gold bleibt für Gewonnenes; ein Tipp darauf öffnet dann die neueste dieser Fragen zum Ändern oder Löschen statt einer zweiten. **Fragen beim Lesen** sind gebaut: Das Fragezeichen steht neben „Verstanden“ im Fuß des Kapitels, der beim Lesen stehen bleibt — neben dem Knopf, nicht in einer eigenen Reihe darüber, weil die noch mehr Text verdecken würde (nicht in der Kapitel-Fläche über einer Runde, die hat ihr eigenes); die Frage speichert `chapterId` statt Übung und Aufgabe, und unter „Meine Fragen“ öffnet ein Buch-Knopf das Kapitel wieder. Ein Lesezeichen, dessen Frage inzwischen sicher ist, trägt unter „Vorgemerkt“ vor dem Satz einen grünen Haken (nur das Zeichen, kein Wort und kein Schild, damit die Zeile nie höher wird) — entfernt wird es nur von Hand, weil der Lernende es bewusst gesetzt hat.
+
 **Später das Lehrer-Konto.** Ein Konto bekommt eine zusätzliche Rolle. Verbunden wird wie bei Freunden über einen Code, nur mit anderer Bedeutung: Der Lernende gibt den Code des Lehrers ein und gibt damit seine Fragen frei. Der Lehrer sieht eine Liste der offenen Fragen mit Lektion und Bereich daneben und schreibt eine Antwort, die beim Lernenden am Bereich erscheint.
 
 Was das Lehrer-Konto nicht sieht: Fehlerzähler, Punkte, gegebene Antworten. Nur das, was der Lernende selbst abgeschickt hat.
@@ -625,7 +627,7 @@ Die Rundengröße bleibt die Untergrenze des Nenners auf der Ebene **einer Übun
 
 **Vormerken.** Ein Lesezeichen an **einer Frage**, von Hand gesetzt mit dem Lesezeichen im Durchlauf. Die vorgemerkten Fragen einer Lektion stehen auf der Lektionsseite unter „Vorgemerkt“, neben „Meine Fragen“, mit einem Knopf, der sie alle als eine Runde stellt, fällig oder nicht. Der Stufenplan entscheidet sonst allein, was wann zurückkommt; Vormerken ist der Handgriff für das, was er nicht wissen kann — „die geht immer wieder schief“.
 
-Entschieden am 10. Dezember 2026 nach der ersten Rückmeldung: Bis 0.3.1 merkte das Lesezeichen die ganze Übung vor, die Testerin hatte die Frage gemeint und fand sie danach nicht wieder. Darum gibt es **kein Lesezeichen an Übungen** mehr, auch keine Markierung in der Übungsliste: ein Symbol, eine Bedeutung. Die Liste im Konto ist weg, weil man eine Frage dort sucht, wo man sie geübt hat. Ein Datum gibt es vorerst nicht. Gespeichert wird in `reminders` unter `<Lektion>:<Frage-key>`; alte Einträge `<Lektion>:<Übung>` bleiben im Speicher und im Abgleich, passen aber zu keiner Frage und erscheinen nirgends.
+Entschieden am 10. Dezember 2026 nach der ersten Rückmeldung: Bis 0.3.1 merkte das Lesezeichen die ganze Übung vor, die Testerin hatte die Frage gemeint und fand sie danach nicht wieder. Darum gibt es **kein Lesezeichen an Übungen** mehr, auch keine Markierung in der Übungsliste: ein Symbol, eine Bedeutung. Die Liste im Konto ist weg, weil man eine Frage dort sucht, wo man sie geübt hat. Ein Datum, an dem die Frage wiederkommen soll, gibt es nicht: verworfen am 10. Dezember 2026, weil der Stufenplan entscheidet, wann etwas wiederkommt, und „Vorgemerkte üben“ es jederzeit holt. Gespeichert wird in `reminders` unter `<Lektion>:<Frage-key>`; alte Einträge `<Lektion>:<Übung>` bleiben im Speicher und im Abgleich, passen aber zu keiner Frage und erscheinen nirgends.
 
 **Sprache.** Die App bleibt vorerst deutsch. Vorbereitet wird sie trotzdem: Jeder Text der Oberfläche steht in einer einzigen Datei und nie im Markup, dann ist eine zweite Sprache eine zweite Datei. Nicht übersetzt werden die Lektionen selbst — Grundlagen und Aufgaben sind der Lernstoff.
 
@@ -683,7 +685,7 @@ Balken, Lesezeichen an einzelnen Fragen (Lektionsseite → Vorgemerkt), Filter
 ausgeblendet, und im Konto „So funktioniert’s“ und „Was ist neu“. Dazu
 `CHANGELOG.md` für Entwickler und `app/changes.js` für die Lernende;
 `tools/release.mjs` verweigert eine Fassung, die in einer der beiden fehlt.
-Die Datei-Sicherung im Konto ist weg (siehe „Daten“). Neu ist der Willkommensbildschirm, den jeder einmal sieht, auch wer die App schon benutzt (siehe „Die App um die Lektionen herum“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
+Die Datei-Sicherung im Konto ist weg (siehe „Daten“). „Meine Fragen“ zeigt die Aufgabe zu jeder Frage, eine Frage lässt sich ändern und löschen, und der Knopf daneben übt genau diese Aufgabe (siehe „Fragen stellen“). Neu ist der Willkommensbildschirm, den jeder einmal sieht, auch wer die App schon benutzt (siehe „Die App um die Lektionen herum“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
 das der Lernenden. Ein Feedback-Formular im Konto (wie „Ich habe eine Frage“,
 gespeichert in Firestore) ist eine Option für später.
 
@@ -787,9 +789,6 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       bei `questions`, sonst kann das Lehrer-Konto die an es gerichteten Fragen
       nicht lesen. `public/{uid}` wird noch nirgends geschrieben; der Name dafür
       kommt aus `settings.name`.
-- [ ] **Vormerken mit Datum**, falls es gebraucht wird — gebaut ist das
-      Lesezeichen an einer Frage, ohne Datum. Wenn das Datum kommt, müssen der
-      Glossartext, „So funktioniert’s“ und der Leertext unter „Vorgemerkt“ mit.
 - [ ] **„Was ist neu“ nach einem Update zeigen.** Die wartende Fassung kann ihre
       Neuerungen nicht vorab zeigen, weil ihre Dateien erst nach dem Neuladen da
       sind. Möglich wäre ein Hinweis beim ersten Start einer neuen Fassung; dafür

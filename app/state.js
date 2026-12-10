@@ -35,7 +35,8 @@ export const empty = () => ({
   chaptersRead: {},   // "3083:g1" -> day it was read
   reminders: {},      // "3083:u1-tpk2" (lesson:item) -> { at: day | null, changedAt, deletedAt }
                       // before 0.4.0, "3083:u7" (lesson:exercise): kept, no longer shown
-  myQuestions: [],    // { id, lessonId, where, text, at } or { id, lessonId, at, deletedAt }
+  myQuestions: [],    // { id, lessonId, where, itemKey, chapterId, text, at, changedAt } or { id, lessonId, at, deletedAt }
+                      // where/itemKey for a question asked in a round, chapterId for one asked while reading
   points: 0,          // derived: pointsBase plus every day in the log
   pointsBase: 0,      // points from before the log counted them per device
   badges: {},         // lesson id -> "bronze" | "silver" | "gold"
@@ -118,9 +119,22 @@ function cleanMyQuestion(raw) {
   if (raw.deletedAt != null) return { id, lessonId, at, deletedAt: stamp(raw.deletedAt) };
   return {
     id, lessonId, at,
+    changedAt: raw.changedAt == null ? at : stamp(raw.changedAt),
     where: typeof raw.where === "string" ? raw.where : null,
+    itemKey: typeof raw.itemKey === "string" && raw.itemKey ? raw.itemKey : keyFromId(id),
+    chapterId: typeof raw.chapterId === "string" && raw.chapterId ? raw.chapterId : null,
     text: typeof raw.text === "string" ? raw.text.slice(0, 2000) : ""
   };
+}
+
+/**
+ * Before 0.4.1 a question did not name its item, but its id began with the
+ * item's key followed by the moment it was saved: "u1-tpk2-1765360000000".
+ */
+function keyFromId(id) {
+  if (id.startsWith("chapter-")) return null;
+  const match = /^(.+)-\d{10,}$/.exec(id);
+  return match ? match[1] : null;
 }
 
 /**
@@ -340,8 +354,17 @@ export function toggleReminder(state, key, now = Date.now()) {
 
 export const liveQuestions = state => state.myQuestions.filter(q => q.deletedAt == null);
 
-export function addQuestion(state, { id, lessonId, where, text, at = Date.now() }) {
-  state.myQuestions.push({ id, lessonId: String(lessonId), where, text, at });
+export function addQuestion(state, { id, lessonId, where = null, itemKey = null, chapterId = null, text,
+                                     at = Date.now() }) {
+  state.myQuestions.push({ id, lessonId: String(lessonId), where, itemKey, chapterId, text, at, changedAt: at });
+  return state;
+}
+
+/** A new wording for a question. The newer wording wins on every device. */
+export function editQuestion(state, id, text, now = Date.now()) {
+  state.myQuestions = state.myQuestions.map(q => (q.id === id && q.deletedAt == null
+    ? { ...q, text: String(text).slice(0, 2000), changedAt: Math.max(now, (q.changedAt ?? q.at) + 1) }
+    : q));
   return state;
 }
 

@@ -46,13 +46,16 @@ function bigButton({ href, name, iconName, done, total, lines, accent }) {
 /**
  * The questions written down during a round. They go nowhere yet: there is no
  * one to answer them until the teacher's account exists. Until then this is
- * the place they can be found again, next to the exercise they came from.
+ * the place they can be found again, with the task they were asked about
+ * printed above them, so nobody has to go looking for it.
  */
-export function questionList({ lesson, questions, onDelete }) {
-  // Short month: the exercise name and the date share one line, and
-  // "29. November" pushed it onto two.
-  const when = at => new Intl.DateTimeFormat("de-DE",
-    { day: "numeric", month: "short" }).format(new Date(at));
+// Short month: the exercise name and the date share one line, and
+// "29. November" pushed it onto two.
+const when = at => new Intl.DateTimeFormat("de-DE",
+  { day: "numeric", month: "short" }).format(new Date(at));
+
+export function questionList({ lesson, questions }) {
+  const base = `#/lesson/${lesson.id}/questions`;
 
   return el("div", { class: "screen" },
     el("header", { class: "topbar" },
@@ -64,32 +67,47 @@ export function questionList({ lesson, questions, onDelete }) {
     questions.length
       ? el("div", { class: "list" },
           ...questions.map(q => {
-            const exercise = lesson.exercises.find(e => e.id === q.where);
+            const { exercise, item, chapter } = askedAbout(lesson, q);
+            const id = encodeURIComponent(q.id);
+            const task = item ? questionLine(exercise, item) : chapter ? chapter.title : null;
+            const area = exercise ? exercise.shortTitle || exercise.title
+              : chapter ? `${t.basics} · ${t.chapterNo(lesson.chapters.indexOf(chapter) + 1)}` : null;
             return el("div", { class: "row row--question" },
-              el("span", { class: "row-body" },
+              el("a", { class: "row-body question-body", href: `${base}/${id}`,
+                        "aria-label": `${t.editQuestion}: ${q.text}` },
+                task ? el("p", { class: "question-task" }, task) : null,
                 el("p", { class: "question-text" }, q.text),
-                el("p", { class: "row-note" },
-                  exercise
-                    ? `${exercise.shortTitle || exercise.title} · ${when(q.at)}`
-                    : when(q.at))),
-              exercise
-                ? el("a", { class: "tool-round", "aria-label": t.toTheExercise,
-                            href: `#/lesson/${lesson.id}/run/${exercise.id}` },
+                el("p", { class: "row-note" }, area ? `${area} · ${when(q.at)}` : when(q.at))),
+              // Asked in a round: practise that task. Asked while reading:
+              // read that chapter again.
+              item
+                ? el("a", { class: "tool-round", "aria-label": t.practiseThisOne,
+                            href: `${base}/${id}/run` },
                     icon("practise", 18))
-                : null,
-              el("button", { class: "tool-round", type: "button",
-                             "aria-label": t.deleteQuestion,
-                             onclick: () => onDelete(q.id) },
-                icon("close", 16)));
+                : chapter
+                  ? el("a", { class: "tool-round", "aria-label": t.readThisChapter,
+                              href: `${base}/${id}/chapter` },
+                      icon("book", 18))
+                  : null);
           }))
       : el("p", { class: "block-note" }, t.noQuestionsYet));
+}
+
+/** The exercise and task, or the chapter, a saved question was asked about, where they still exist. */
+export function askedAbout(lesson, question) {
+  const exercise = lesson.exercises.find(e => e.id === question.where) ?? null;
+  const item = exercise?.items.find(i => i.key === question.itemKey) ?? null;
+  const chapter = question.chapterId
+    ? lesson.chapters.find(c => c.id === question.chapterId) ?? null
+    : null;
+  return { exercise, item, chapter };
 }
 
 /**
  * How a question reads in a list: the sentence with its blanks left open, or
  * for a sentence to build, the sentence itself — there is nothing else to show.
  */
-function questionLine(exercise, item) {
+export function questionLine(exercise, item) {
   if (exercise.type === "build") return `${(item.accepted ?? [])[0] ?? ""}${item.question ? "?" : "."}`;
   return String(item.text ?? "").replace(/\{[^}]*\}/g, "___");
 }
@@ -97,7 +115,7 @@ function questionLine(exercise, item) {
 /**
  * The questions bookmarked in a round, kept with their lesson like the
  * questions written down. One button practises all of them; each can be
- * taken off the list on its own.
+ * practised or taken off the list on its own.
  */
 export function markedList({ lesson, marked, onUnmark }) {
   return el("div", { class: "screen" },
@@ -115,10 +133,25 @@ export function markedList({ lesson, marked, onUnmark }) {
               el("p", {}, t.questionCount(marked.length))),
             icon("forward", 19)),
           el("div", { class: "list" },
-            ...marked.map(({ exercise, item }) => el("div", { class: "row row--question" },
+            ...marked.map(({ exercise, item, at, secure }) => el("div", { class: "row row--question" },
               el("span", { class: "row-body" },
-                el("p", { class: "question-text" }, questionLine(exercise, item)),
-                el("p", { class: "row-note" }, exercise.shortTitle || exercise.title)),
+                // A green check in front once it is learned: it can come off
+                // the list, but that stays the learner's choice. In front of
+                // the sentence, not after the note, where a full line pushed
+                // it onto one of its own. A screen reader hears "sicher".
+                el("p", { class: "question-text" },
+                  secure ? el("span", { class: "secure-mark", title: t.secureWord },
+                    icon("check", 15, { stroke: 2.2 }),
+                    el("span", { class: "visually-hidden" }, t.secureWord)) : null,
+                  questionLine(exercise, item)),
+                // The date it was bookmarked, as on Meine Fragen; none for a
+                // bookmark kept from before that was recorded.
+                el("p", { class: "row-note" },
+                  at ? `${exercise.shortTitle || exercise.title} · ${when(at)}`
+                     : exercise.shortTitle || exercise.title)),
+              el("a", { class: "tool-round", "aria-label": t.practiseThisOne,
+                        href: `#/lesson/${lesson.id}/marked/${encodeURIComponent(item.key)}/run` },
+                icon("practise", 18)),
               el("button", { class: "tool-round", type: "button", "aria-label": t.unmark,
                              onclick: () => onUnmark(item) },
                 icon("close", 16)))))
