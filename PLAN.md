@@ -321,6 +321,66 @@ Ein Nebeneffekt des niedrigen Deckels: Jede Veröffentlichung der Funktion legt 
 
 Weitere Möglichkeiten, die sich in anderen Apps bewährt haben, als Auswahl für später: tägliche Aufgaben wie „heute zwanzig Fragen“, ein Wochen-Duell gegen einen Freund, ein Level aus den Gesamtpunkten, ein kurzer Rückblick am Monatsende, Farbthemen gegen Bonuspunkte und ein Hinweis in einer Übung, der keine Punkte kostet.
 
+### Der erste Schritt: Bestenliste für die Testerinnen und Tester (0.5.0)
+
+Festgelegt am 10. Dezember 2026 mit Ferdi, noch nicht gebaut. Anlass: Die App geht an seine Nichten und Neffen als Testerinnen und Tester, Kinder mit je einem eigenen Handy und eigenem Konto. Eine Bestenliste soll ihnen einen Grund geben, dranzubleiben und gegeneinander zu spielen. Dieser Abschnitt ist der Auftrag für die Sitzung, die das baut; wo er vom Plan darüber abweicht, gilt er.
+
+**Eine Gruppe statt Freundschaften.** Statt paarweiser Freunde mit eigenem Code (oben) gibt es einen **Gruppencode**: Wer eine Gruppe anlegt, bekommt sechs Zeichen aus einem Alphabet ohne 0, O, 1, I und L; wer sie eingibt, ist in derselben Bestenliste. Für eine Familie ist das ein Code im Familienchat statt vieler einzelner Verbindungen. Jedes Konto ist in höchstens einer Gruppe und kann sie jederzeit verlassen. Paarweise Freunde, Wochenwette und Stups können später darauf aufbauen.
+
+**Anmelden ohne E-Mail-Adresse.** Die Kinder haben keine eigene E-Mail-Adresse, und die App schickt nie eine. Das Anmeldeformular bleibt wie es ist, mit E-Mail und Passwort, und bekommt darunter einen Schalter **„Ich habe keine E-Mail-Adresse“**. Ist er an, heißt das Feld „Benutzername“, und die App macht daraus im Hintergrund `<name>@example.com` — eine Domain, die für genau solche Zwecke reserviert ist und niemandem gehört (das Testkonto `test-sofia@example.com` läuft schon so). Wer sich später wieder anmeldet, schaltet ihn wieder ein und gibt denselben Namen ein; ein eingegebener Name mit `@` wird immer als E-Mail-Adresse genommen. Erlaubt sind Kleinbuchstaben, Ziffern, Punkt und Bindestrich. Folge: Ein vergessenes Passwort lässt sich nicht per Mail zurücksetzen; die Eltern schreiben es auf, und „So funktioniert’s“ sagt das.
+
+**Die Bestenliste hat zwei Ansichten**, umschaltbar mit „Diese Woche | Insgesamt“:
+
+- **Diese Woche** (Standard): die Punkte von Montag bis heute, nach Gerätedatum wie der Verlauf.
+- **Insgesamt**: **Punkte pro Tag seit dem ersten Übungstag**, gezählt über alle Kalendertage, auch die ohne Übung. Wer vor drei Monaten angefangen hat, liegt damit nicht von selbst vorn, und regelmäßiges Üben zahlt sich aus. Gezeigt wird die Zahl gerundet, darunter klein die Gesamtpunkte. Wer seit weniger als sieben Tagen dabei ist, steht unten als „neu dabei“ und wird nicht gereiht — sonst gewinnt ein einziger langer erster Tag.
+
+Jede Zeile: Avatar, Vorname, Zahl, Serie. Die eigene Zeile in der Arbeitsfarbe. Bei Gleichstand teilen sich beide den Platz.
+
+**Auf der Startseite** steht eine Zeile wie „Platz 2 von 5 diese Woche“, unter den Karten des Tages, nur wenn man in einer Gruppe ist. Ein Tipp darauf öffnet die ganze Bestenliste als **Blatt über der Startseite**, mit dem Umschalter; Schließen führt zurück. Diese Zeile ist der eigentliche Anreiz. Im Konto wird aus der Zeile „Freunde“ die Seite **„Bestenliste“**: Code eingeben oder neue Gruppe anlegen, den eigenen Code zum Weitergeben, „Gruppe verlassen“ und derselbe Zugang zur Bestenliste.
+
+**Bonuspunkte kommen mit.** Zu den 10 Punkten (erster Versuch) und 5 (zweiter) kommen die Zuschläge aus der Tabelle oben:
+
+| Wofür | dazu | Wie oft |
+| --- | --- | --- |
+| Runde ohne einen Fehler, mindestens fünf Fragen | 25 | einmal je Übung und Tag |
+| Eine Frage auf Stufe 6 (30 Tage) gebracht | 20 | einmal je Frage, für immer |
+| Tagesziel erreicht | 30 | einmal am Tag |
+
+„Ohne Fehler“ heißt: im ersten Durchgang alles richtig, „Versuch’s nochmal“ kam nicht vor. Runden aus „Vorgemerkt“ zahlen den Runden-Zuschlag nicht, sonst ließe sich eine leichte Frage zum Sammeln vormerken. Die Begrenzungen sind da, damit sich niemand durch Wiederholen derselben Übung nach oben spielt. Zuschläge zählen in die Tagesobergrenze (600) und gehen wie die Antwortpunkte ins Tagesprotokoll **je Gerät** (`log … by.<device>.points`), sonst geht beim Zusammenführen zweier Geräte etwas verloren oder wird doppelt gezählt; `test-merge.mjs` muss das mit abdecken. Was am Rundenende gezahlt wurde, zeigt das Rundenende als eigene Zeile („+25 Runde ohne Fehler“). Das Tagesziel bleibt bei 150 Punkten; ob es mit Zuschlägen zu leicht wird, zeigt der Test.
+
+Die **zweite Währung** gleichen Namens aus dem Plan oben (zum Ausgeben für Joker und Wetteinsätze) kommt mit diesem Schritt **nicht**: Ohne Joker und Wette gibt es nichts, wofür man sie ausgeben könnte. Damit die Wörter nicht durcheinandergeraten, heißen die Zuschläge in der App „Extrapunkte“.
+
+**Erklärt wird alles in der App.** „So funktioniert’s“ bekommt einen Abschnitt „Punkte und Extrapunkte“ (wofür es wie viel gibt, wie oft, die Tagesobergrenze) und einen Abschnitt „Gruppe und Bestenliste“ (Code, die zwei Ansichten, warum „Insgesamt“ durch die Tage teilt, was die anderen von dir sehen). „Was bedeutet was?“ passt den Eintrag zu den Punkten an und bekommt einen für die Bestenliste. Dazu die Zeilen in `app/changes.js` und `CHANGELOG.md`.
+
+**Was geteilt wird, und nur mit der eigenen Gruppe.** Nichts, solange man keiner Gruppe beigetreten ist. Danach ein Dokument `public/{uid}`:
+
+`{ name, avatar, group, week, weekPoints, weekAnswered, totalPoints, firstDay, streak, updatedAt }`
+
+- `name`: Vorname aus `settings.name`, höchstens 20 Zeichen; ohne Namen zeigt die Seite „Bestenliste“ einen Hinweis, statt beizutreten.
+- `week`: der Montag der Woche als `"2026-12-07"`, im Datumsformat des Verlaufs. Ein Dokument mit älterer Woche zählt diese Woche als 0.
+- `weekPoints`, `weekAnswered`: Summe der Protokolltage von Montag bis heute.
+- `totalPoints`, `firstDay`: für „Insgesamt“; `firstDay` ist der früheste Tag im Protokoll.
+- Geschrieben zusammen mit dem privaten Dokument (`pushNow` in `app/firebase.js`), nur solange `group` gesetzt ist. Gelöscht beim Verlassen der Gruppe und in `deleteAccount`, das bisher nur das private Dokument löscht.
+- Nicht geteilt: Fehler, Antworten, Fragen, Lesezeichen, die Anmeldeadresse.
+
+`codes/{code}` = `{ uid, kind: "group", createdAt }`, nur anlegen, nie ändern (die Regel steht schon). Die Bestenliste ist eine Abfrage `where("group", "==", code)`.
+
+**Firestore-Regeln.** `public/{uid}` ist heute für **jedes** angemeldete Konto lesbar (`firestore.rules`, mit dem Vermerk, vor Fremden nachzuschärfen). Neu: lesen nur das eigene Dokument und die mit derselben Gruppe; schreiben und löschen nur das eigene; erlaubt nur die Felder oben, `name` als Text bis 20 Zeichen, `weekPoints` als ganze Zahl von 0 bis 4200 (sieben Tage zu je 600), `group` nur ein Code, den es in `codes` gibt. Vor dem Ändern die **ausgelieferten** Regeln lesen (Firebase-MCP-Server, siehe `CLAUDE.md`), im Emulator prüfen, und die neuen Regeln **vor** der Fassung ausliefern: Alte Fassungen schreiben nach `public` nichts und merken davon nichts.
+
+**Mogeln.** Mehr als die Obergrenzen und die sichtbare Zahl der Antworten neben den Punkten gibt es in diesem Schritt nicht. Serverzeit und die Regel „Punkte steigen nur“ bleiben, wie oben beschrieben, für später.
+
+**Aufbau im Code**, nach der Regel aus `CLAUDE.md` (Rechnen ohne DOM, Ansichten ohne Rechnen):
+
+- `app/board.js`, ohne DOM: `weekStart(day)`, `weekTotals(log, today)`, `totals(log)`, `publicEntry(state, today)`, `rank(entries, { view, today })` für beide Ansichten samt „neu dabei“ und geteilten Plätzen.
+- Die Zuschläge dort, wo heute gepunktet wird: `scoreAnswer` in `app/state.js`, das Rundenende in `finish` (`app/run.js`), die Stufe in `answer` (`app/scheduler.js` liefert, ob Stufe 6 neu erreicht wurde; gezahlt wird in `state.js`). Die Zahlen als Konstanten neben `POINTS_FIRST_TRY`.
+- Ansichten: das Blatt mit der Bestenliste, die Zeile auf der Startseite, die Seite „Bestenliste“ im Konto, das Anmeldeformular mit dem Schalter „Ich habe keine E-Mail-Adresse“. Alle Texte in `app/text.js`.
+- Tests: `tools/test-board.mjs` (Woche über Monats- und Jahresgrenzen, Punkte pro Tag, die Sieben-Tage-Grenze, Gleichstand), die Zuschläge in `test-core.mjs` samt ihrer Begrenzungen, das Zusammenführen in `test-merge.mjs`. Neue Module in `PRECACHE` in `sw.js`.
+- Prüfen im Browser mit zwei „Geräten“ (`localhost` und `127.0.0.1`, zwei Konten in einer Gruppe; anmelden muss Ferdi), bei 390×844 und 390×664.
+
+**Fassung 0.5.0**: Neues für die Lernenden, also die mittlere Zahl. Regeln vorher ausliefern.
+
+Ebenfalls festgelegt: Die Seite im Konto heißt „Bestenliste“, eine Gruppe hat keine Höchstzahl an Mitgliedern (es ist eine Familie), und „neu dabei“ gilt für die ersten sieben Tage.
+
 ## Fragen stellen
 
 In der Überschrift jedes Grundlagen-Schritts und jeder Übung sitzt ein kleines Fragezeichen. Ein Druck darauf öffnet ein Feld, die Frage geht ab und wird samt ihrem Ort gespeichert. Beantwortet wird sie vorerst persönlich.
@@ -714,6 +774,10 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       - Ob `navigator.storage.persist()` angefragt werden soll — ohne Konto ist
         gelöschter Speicher der einzige Weg, Fortschritt wirklich zu verlieren.
 - [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
+- [ ] **Bestenliste für die Testerinnen und Tester (0.5.0)** — festgelegt, nicht
+      gebaut; der Auftrag steht unter „Gamification und Freunde“ → „Der erste
+      Schritt“. Gruppencode, Anmelden mit Benutzernamen, „Diese Woche |
+      Insgesamt“, Blatt auf der Startseite, Extrapunkte. Nichts mehr offen.
 - [ ] **Die Freunde-Hälfte**: Codes, Bestenliste, Wochenwette, Anstupser und das
       Lehrer-Konto. Dafür fehlt in `firestore.rules` noch `to == request.auth.uid`
       bei `questions`, sonst kann das Lehrer-Konto die an es gerichteten Fragen
