@@ -5,7 +5,7 @@
 // new rows between visits is harder to trust than one that says what is
 // coming.
 
-import { el, icon, medal, avatar } from "../ui.js";
+import { el, icon, medal, avatar, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { ACCENTS, AUTO_NEXT } from "../state.js";
 import { AVATARS } from "../avatars.js";
@@ -261,7 +261,8 @@ export function glossary() {
 
   return el("div", { class: "screen" },
     el("header", { class: "topbar" },
-      el("a", { class: "back", href: "#/account" }, icon("back", 16), t.account)),
+      el("a", { class: "back", href: "#/account" }, icon("back", 16), t.account),
+      homeLink()),
     el("h1", { class: "page-title" }, t.glossary),
 
     section(t.symbols,

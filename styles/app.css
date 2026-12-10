@@ -51,7 +51,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .status { display: flex; align-items: center; gap: var(--gap-4); font-size: var(--t-small); }
 .streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--celebrate); }
 
-.topbar-actions { display: flex; margin-right: -10px; }
+.topbar-actions { display: flex; align-items: center; margin-right: -10px; }
+/* A pill beside the home icon keeps a little distance from it. */
+.topbar-actions .pill { margin-right: var(--gap-1); }
+/* A lone icon on the right of a top bar keeps the same optical edge as two. */
+.topbar > .icon-button:last-child { margin-right: -10px; }
+.done-top { justify-content: flex-end; }
 .icon-button {
   width: var(--tap); height: var(--tap);
   display: flex; align-items: center; justify-content: center;

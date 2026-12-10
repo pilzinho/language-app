@@ -87,6 +87,7 @@ const PATHS = {
   pencil: "M12.5 4.5l3 3L7.5 15.5H4.5v-3zM10.5 6.5l3 3",
   flame: "M10 2c.7 3 2.5 4 3.7 5.7 1.6 2.3 1.4 5.5-.7 7.4-2 1.8-4.9 1.8-6.9 0-2.4-2.1-2.5-5.6-.6-7.7.4 1.3 1.1 1.9 1.9 2.1C6.9 6.8 7.9 3.9 10 2z",
   back: "M12 4L7 10l5 6",
+  home: "M3.5 9.5L10 3.8l6.5 5.7M5.5 8v8.5h3.3v-4.3h2.4v4.3h3.3V8",
   forward: "M8 4l5 6-5 6",
   close: "M5.5 5.5l9 9M14.5 5.5l-9 9",
   bookmark: "M5 2.5h10v15l-5-3.7-5 3.7z",
@@ -116,6 +117,15 @@ export function icon(name, size = 18, { stroke = 1.6 } = {}) {
       ? svgEl("path", { d: solid, fill: "currentColor" })
       : svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": stroke,
                         "stroke-linecap": "round", "stroke-linejoin": "round" }));
+}
+
+/**
+ * The way home, on every screen whose back link leads somewhere else. Going
+ * back one level at a time from a chapter or the end of a round took three or
+ * four taps; this is always one, in the same corner.
+ */
+export function homeLink() {
+  return el("a", { class: "icon-button", href: "#/", "aria-label": t.home }, icon("home", 21));
 }
 
 /** A ring with its fraction inside. done/total, never more than full. */

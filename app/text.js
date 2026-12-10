@@ -12,6 +12,7 @@ export const t = {
   points: n => `${nf.format(n)} Punkte`,
   history: "Verlauf",
   account: "Konto",
+  home: "Startseite",
 
   // the day's round
   today: "Heute",

@@ -4,7 +4,7 @@
 // something was actually reached. A round that was merely finished gets the
 // working colour — otherwise the celebration stops meaning anything.
 
-import { el, svgEl, icon, medal } from "../ui.js";
+import { el, svgEl, icon, medal, homeLink } from "../ui.js";
 import { t } from "../text.js";
 
 /** The big score ring. Its own drawing: nothing else on this scale exists. */
@@ -87,7 +87,13 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
           // filled star stands, and a thin one looked lost there.
           : { text: t.roundDone, mark: icon("check", 32, { stroke: 2.4 }), celebrate: false };
 
+  // After an exercise the two buttons lead to the same exercise and the next
+  // one; neither goes home. When one of them already does, the corner stays
+  // empty rather than offering the same way twice.
+  const leadsHome = again === "#/" || onwards === "#/";
+
   return el("div", { class: `done${headline.celebrate ? " done--celebrate" : ""}` },
+    leadsHome ? null : el("header", { class: "topbar done-top" }, homeLink()),
     el("div", { class: "done-middle" },
       headline.celebrate ? el("div", { class: "done-glow", "aria-hidden": "true" }) : null,
 

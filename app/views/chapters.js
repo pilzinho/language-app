@@ -4,7 +4,7 @@
 // pulled up mid-question to check a rule. Only what sits behind it and what
 // the button at the bottom says differ, and both are passed in.
 
-import { el, icon } from "../ui.js";
+import { el, icon, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { hasRead } from "../progress.js";
 import { displayTitle } from "../lessons.js";
@@ -30,8 +30,10 @@ export function chapterList({ lesson, state }) {
     el("header", { class: "topbar" },
       el("a", { class: "back", href: `#/lesson/${lesson.id}` },
         icon("back", 16), displayTitle(lesson)),
-      el("a", { class: "icon-button", href: `#/lesson/${lesson.id}/exercises`,
-                "aria-label": t.practise }, icon("practise", 21))),
+      el("nav", { class: "topbar-actions" },
+        el("a", { class: "icon-button", href: `#/lesson/${lesson.id}/exercises`,
+                  "aria-label": t.practise }, icon("practise", 21)),
+        homeLink())),
     el("h1", { class: "page-title" }, t.basics),
     el("div", { class: "list" }, ...rows));
 }
@@ -99,10 +101,14 @@ export function chapterPage({ lesson, chapter, action, backHref }) {
   return el("div", { class: "screen screen--chapter" },
     el("header", { class: "topbar" },
       el("a", { class: "back", href: backHref }, icon("back", 16), t.basics),
-      el("span", { class: "pill" }, t.chapterOfShort(index, lesson.chapters.length))),
+      el("nav", { class: "topbar-actions" },
+        el("span", { class: "pill" }, t.chapterOfShort(index, lesson.chapters.length)),
+        homeLink())),
 
     el("div", { class: "chapter-head" },
-      el("p", { class: "eyebrow" }, t.chapterNo(index)),
+      // The home screen opens a chapter directly, past the lesson page; this
+      // line is what says which lesson it belongs to.
+      el("p", { class: "eyebrow" }, `${displayTitle(lesson)} · ${t.chapterNo(index)}`),
       el("h1", {}, chapter.title)),
 
     chapterBody(chapter, "chapter-body"),

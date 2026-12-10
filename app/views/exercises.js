@@ -4,7 +4,7 @@
 // something opens up after chapter 5 is a reason to read chapter 5. Hiding it
 // would just make the list shorter.
 
-import { el, icon } from "../ui.js";
+import { el, icon, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { displayTitle } from "../lessons.js";
 
@@ -53,8 +53,10 @@ export function exerciseList({ lesson, state, status, hasRead }) {
     el("header", { class: "topbar" },
       el("a", { class: "back", href: `#/lesson/${lesson.id}` },
         icon("back", 16), displayTitle(lesson)),
-      el("a", { class: "icon-button", href: `#/lesson/${lesson.id}/chapters`,
-                "aria-label": t.basics }, icon("book", 21))),
+      el("nav", { class: "topbar-actions" },
+        el("a", { class: "icon-button", href: `#/lesson/${lesson.id}/chapters`,
+                  "aria-label": t.basics }, icon("book", 21)),
+        homeLink())),
     el("h1", { class: "page-title" }, t.exercises),
 
     status.due > 0

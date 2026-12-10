@@ -5,7 +5,7 @@
 // a position, not for a label, and a button that moves is a button that gets
 // mistapped.
 
-import { el, icon, ring, medal } from "../ui.js";
+import { el, icon, ring, medal, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { displayTitle } from "../lessons.js";
 
@@ -57,7 +57,8 @@ export function questionList({ lesson, questions, onDelete }) {
   return el("div", { class: "screen" },
     el("header", { class: "topbar" },
       el("a", { class: "back", href: `#/lesson/${lesson.id}` },
-        icon("back", 16), displayTitle(lesson))),
+        icon("back", 16), displayTitle(lesson)),
+      homeLink()),
     el("h1", { class: "page-title" }, t.myQuestions),
 
     questions.length
