@@ -270,15 +270,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--muted); font-size: var(--t-tiny);
 }
 .tool:hover { color: var(--ink); }
+/* Something behind it: the accent, as text and as a thin edge. Nothing: a
+   label in the faint colour that does not react. */
+.tool--filled { color: var(--accent-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tool--filled:hover { color: var(--accent-ink); background: var(--surface-2); }
+.tool--empty, .tool--empty:hover { color: var(--muted); background: transparent;
+                                   box-shadow: inset 0 0 0 1px var(--surface-2); }
 
 .lesson-code { margin-top: 14px; color: var(--faint); font-size: var(--t-label); }
 
-/* --- a page of rows ------------------------------------------------------- */
-
-.page-title {
-  font-family: var(--font-display); font-weight: 700;
-  font-size: var(--t-title); line-height: 1.15;
-  margin-top: 2px;
 /* In a phone's browser, rather than installed, the address bar and the
    toolbar take 100 to 180 pixels, and the tools at the bottom fell off the
    screen. Below that height the two big buttons give up their fixed height
@@ -292,6 +292,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .lesson-code { margin-top: var(--gap-2); }
 }
 
+/* --- a page of rows ------------------------------------------------------- */
+
+.page-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-title); line-height: 1.15;
+  margin-top: 2px;
 }
 .screen > .page-title { margin-top: calc(2px - var(--gap-5)); }
 

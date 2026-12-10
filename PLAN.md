@@ -610,7 +610,11 @@ vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
 falsch.
 
 **10. Dezember 2026: Version 0.4.0, nach der ersten Rückmeldung.** Haus-Knopf
-und Lektionsname im Kapitel, „Versuch’s nochmal“ am Rundenende mit farbigem
+und Lektionsname im Kapitel, „Meine Fragen“ und „Vorgemerkt“ in der
+Arbeitsfarbe, wenn dahinter etwas steht, sonst grau und ohne Ziel („Keine
+Fragen“, „Nichts vorgemerkt“) und ohne Zahl; die Lektionsseite passt auch im
+Handy-Browser mit Adressleiste (unter 760 px Höhe werden die großen Knöpfe
+niedriger), „Versuch’s nochmal“ am Rundenende mit farbigem
 Balken, Lesezeichen an einzelnen Fragen (Lektionsseite → Vorgemerkt), Filter
 ausgeblendet, und im Konto „So funktioniert’s“ und „Was ist neu“. Dazu
 `CHANGELOG.md` für Entwickler und `app/changes.js` für die Lernende;

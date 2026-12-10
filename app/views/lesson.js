@@ -126,6 +126,19 @@ export function markedList({ lesson, marked, onUnmark }) {
       : el("p", { class: "block-note" }, t.nothingMarked));
 }
 
+/**
+ * One of the two small buttons under the big ones. With something behind it,
+ * it is drawn in the accent and leads to its list; with nothing, it is a
+ * greyed label that says so, because a list that only says it is empty is a
+ * tap wasted. No count: whether there is something is what the button is
+ * for, how much is on the page behind it.
+ */
+function tool(href, iconName, label, filled) {
+  return filled
+    ? el("a", { class: "tool tool--filled", href }, icon(iconName, 15), label)
+    : el("span", { class: "tool tool--empty", "aria-disabled": "true" }, icon(iconName, 15), label);
+}
+
 export function lessonPage({ lesson, status, myQuestions, marked = 0 }) {
   return el("div", { class: "screen screen--lesson" },
     el("header", { class: "topbar" },
@@ -166,13 +179,10 @@ export function lessonPage({ lesson, status, myQuestions, marked = 0 }) {
     // one useful thing on it — the questions that still wobble — is what the
     // repeat round already serves first. So it is gone rather than built.
     el("div", { class: "lesson-tools" },
-      el("a", { class: "tool", href: `#/lesson/${lesson.id}/questions` },
-        icon("question", 15),
-        // At zero the number would only say that there is nothing to see.
-        myQuestions > 0 ? `${t.myQuestions} ${myQuestions}` : t.myQuestions),
-      el("a", { class: "tool", href: `#/lesson/${lesson.id}/marked` },
-        icon("bookmark", 15),
-        marked > 0 ? `${t.markedSection} ${marked}` : t.markedSection)),
+      tool(`#/lesson/${lesson.id}/questions`, "question",
+           myQuestions > 0 ? t.myQuestions : t.noQuestions, myQuestions > 0),
+      tool(`#/lesson/${lesson.id}/marked`, "bookmark",
+           marked > 0 ? t.markedSection : t.nothingMarkedShort, marked > 0)),
 
     el("p", { class: "lesson-code" }, lesson.code));
 }

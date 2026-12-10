@@ -56,6 +56,8 @@ export const t = {
   startPractising: "Übungen starten",
   exerciseCount: n => (n === 1 ? "1 Übung" : `${n} Übungen`),
   myQuestions: "Meine Fragen",
+  noQuestions: "Keine Fragen",
+  nothingMarkedShort: "Nichts vorgemerkt",
   noQuestionsYet: "Mit dem Fragezeichen in einer Übung schreibst du eine Frage auf. Sie erscheint dann hier.",
   toTheExercise: "Zur Übung",
   deleteQuestion: "Frage löschen",
