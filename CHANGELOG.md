@@ -11,6 +11,11 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.4.1 — 2026-12-10
+
+### Changed
+- The welcome screen's third line is headed "Spaß haben" instead of "Spaß".
+
 ## 0.4.0 — 2026-12-10
 
 From the first round of feedback by the learner.

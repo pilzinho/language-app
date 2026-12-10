@@ -306,7 +306,7 @@ export const t = {
     points: [
       { icon: "book", head: "Lernen", text: "Lektionen erklären ein Thema, das du danach üben kannst." },
       { icon: "repeat", head: "Wiederholen", text: "Jeden Tag ein bisschen, damit es im Kopf bleibt." },
-      { icon: "people", head: "Spaß", text: "Lerne zusammen mit Freunden und Familie: Wer sammelt die meisten Punkte?" }
+      { icon: "people", head: "Spaß haben", text: "Lerne zusammen mit Freunden und Familie: Wer sammelt die meisten Punkte?" }
     ],
     start: "Los geht’s",
     withAccount: "Mit Konto starten",

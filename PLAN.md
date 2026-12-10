@@ -676,7 +676,8 @@ vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
 falsch.
 
 **10. Dezember 2026: Version 0.4.0, nach der ersten Rückmeldung, am selben Tag
-auf `main` veröffentlicht.** Haus-Knopf
+auf `main` veröffentlicht; 0.4.1 am selben Abend ändert nur „Spaß“ in „Spaß
+haben“ auf dem Willkommensbildschirm.** Haus-Knopf
 und Lektionsname im Kapitel, „Meine Fragen“ und „Vorgemerkt“ in der
 Arbeitsfarbe, wenn dahinter etwas steht, sonst grau und ohne Ziel („Keine
 Fragen“, „Nichts vorgemerkt“) und ohne Zahl; die Lektionsseite passt auch im

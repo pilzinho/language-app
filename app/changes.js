@@ -7,6 +7,11 @@
 
 export const CHANGES = [
   {
+    version: "0.4.1",
+    date: "2026-12-10",
+    lines: ["Auf dem Willkommensbildschirm steht jetzt „Spaß haben“."]
+  },
+  {
     version: "0.4.0",
     date: "2026-12-10",
     lines: [
