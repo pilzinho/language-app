@@ -61,7 +61,7 @@ Die App hat drei Bildschirme: eine Übersicht aller Lektionen, die Lektion selbs
 | Erinnerung | Hinweis auf Fälliges und Vorgemerktes beim Öffnen der App | Später |
 | Wiederholungsplan | Jede Frage zählt ihre Fehler und kommt je nach Stufe früher oder später wieder | Stufe 1 |
 | Schwierigkeit je Bereich | Leicht bis schwer, von Hand gesetzt oder aus den eigenen Fehlern gemessen | Stufe 1 |
-| Vormerken | Einzelne Übung zum Wiederholen vormerken, auf Wunsch mit Datum | Stufe 2 |
+| Vormerken | Einzelne Frage vormerken und die vorgemerkten gesammelt üben | Gebaut (0.4.0) |
 | Freunde über Code | Ein kurzer Code verbindet zwei Konten, beide sehen die Punkte des anderen | Stufe 2 |
 | Bestenliste | Punkte der laufenden Woche im Vergleich mit den verbundenen Freunden | Stufe 2 |
 | Bonuspunkte ausgeben | Joker für die Serie, freischaltbare Farbthemen, Hinweise ohne Punktverlust | Später |
@@ -89,6 +89,10 @@ Eine Aufgabe auf einmal. Oben ein Zeichen zum Verlassen, der Zähler und das Fra
 Der Knopf hat zwei Zustände: **Prüfen**, solange etwas zu prüfen ist, sonst **Weiter**. Bei einer Auswahl gibt es nichts zu prüfen — der Tipp auf die Antwort ist die Antwort, die Rückmeldung kommt sofort, der Knopf heißt Weiter. Beim Satzbau prüft die Seite von selbst, sobald das letzte Kärtchen liegt; vorher braucht es keinen Knopf und keinen Hinweis, was noch fehlt.
 
 Gebaut wurde zunächst überall ein Prüfen-Knopf. Das automatische Prüfen ist seit Dezember eine Einstellung, siehe unten.
+
+**Versuch’s nochmal (0.4.0).** Eine falsche Antwort kommt einmal wieder, und zwar **am Ende der Runde**, nicht mehr drei Fragen später. Dort stand sie vorher, sah aus wie eine neue Frage, und die erste Rückmeldung einer Testerin war, das sei ein Fehler. Jetzt hat die Runde zwei sichtbare Teile: den ersten Durchgang, der misst, was saß, und „Versuch’s nochmal“ — so steht es über jeder Frage des zweiten Teils, der Zähler daneben zählt nur die Wiederholungen. Der längere Abstand hilft dem Behalten eher, als er schadet. Hatte nur die letzte Frage einen Fehler, kommt sie direkt danach; die Überschrift trennt die beiden trotzdem.
+
+Der Balken füllt ein Segment, sobald die Frage beantwortet ist, richtig oder falsch, damit er immer vorangeht: richtig in der Arbeitsfarbe, falsch blass in der Farbe für falsch. Im zweiten Teil ist die gerade wiederholte Frage umrandet; richtig wird sie blass in der Arbeitsfarbe (sie bringt halbe Punkte), wieder falsch kräftig rot. Für Wertung, Ergebnis und Stufenplan zählt weiter nur der erste Versuch.
 
 ### Automatisch prüfen und weiter
 
@@ -130,7 +134,7 @@ Beim Öffnen erscheint die Lektionsliste, ohne Begrüßung. Die App wird für ze
 
 ```mermaid
 flowchart TD
-  konto["Konto<br/>Name, Avatar, Anmeldung, Sicherung"] <--> liste["Lektionsliste<br/>Start der App"]
+  konto["Konto<br/>Name, Avatar, Anmeldung"] <--> liste["Lektionsliste<br/>Start der App"]
   liste --> tagesrunde["Tagesrunde<br/>fällig, dann neu"]
   liste --> lektion["Lektion<br/>Fragen, Statistik"]
   lektion --> grundlagen["Grundlagen"]
@@ -142,6 +146,8 @@ flowchart TD
 ```
 
 Von der Liste führen zwei Wege zum Üben: der kurze über die Tagesrunde, der lange über eine einzelne Lektion. Quer dazu liegen das Konto und, von der Lektion aus, Fragen und Statistik.
+
+**Der Weg nach Hause (0.4.0).** Jeder Bildschirm, dessen Zurück-Link nicht zur Startseite führt, trägt oben rechts ein Haus, das dorthin führt: Kapitelliste, Kapitel, Übungsliste, Meine Fragen, Vorgemerkt, die Seiten unter dem Konto und das Rundenende nach einer Übung. Vorher kostete der Weg zurück drei, vier Tipps. Der Durchlauf selbst bekommt keins, er hat sein Kreuz. Ein Kapitel nennt über dem Titel seine Lektion, weil die Karte „Neu“ auf der Startseite direkt hineinführt, an der Lektionsseite vorbei.
 
 ### Die Tagesrunde
 
@@ -174,7 +180,7 @@ Darüber nur eine schmale Zeile mit Serie und Punkten. Mehr Statistik nicht.
 
 ### Die Liste
 
-Feste Reihenfolge nach Nummer, nichts rutscht: Die Lektionen bauen aufeinander auf, und eine Liste, die sich täglich neu sortiert, macht das Wiederfinden schwer. Was fällig ist, wird **markiert statt nach oben geschoben**. Dazu drei Filter als Chips: Alle, Fällig, Mit Fehlern.
+Feste Reihenfolge nach Nummer, nichts rutscht: Die Lektionen bauen aufeinander auf, und eine Liste, die sich täglich neu sortiert, macht das Wiederfinden schwer. Was fällig ist, wird **markiert statt nach oben geschoben**. Dazu drei Filter als Chips: Alle, Fällig, Mit Fehlern. **Ausgeblendet, solange es weniger als fünf Lektionen sind** (`FILTERS_FROM`, 0.4.0): Bei zwei Lektionen lassen sie fast nie etwas weg und kosten Platz unter den Karten des Tages. Sie kommen von selbst wieder.
 
 **Erledigtes wird nicht ausgeblendet**, und das folgt aus dem Stufenplan: Eine Lektion ist nie fertig, sie hat nur heute nichts offen und in vier Tagen wieder. Ausblenden würde genau das verstecken, was wiederkommt. In der Zeile steht dann ruhig „nichts fällig“.
 
@@ -192,7 +198,7 @@ Das Passwort läuft vollständig in der App, der Passwortspeicher des Geräts f�
 
 **Der Name gehört nicht zur Anmeldung.** Er ist der Anzeigename für die Begrüßung und später für die Bestenliste und steht auch ohne Konto. Im Formular zwischen Passwort und Knöpfen sah er aus wie ein drittes Pflichtfeld — ein Rest aus der Link-Anmeldung, bei der Name und E-Mail tatsächlich die Anmeldung waren. Er steht deshalb mit dem Avatar ganz oben, über der Anmeldung: erst wer du bist, dann dein Konto, dann wie die App aussieht.
 
-Dazugekommen sind seither der Verlauf, die Liste der vorgemerkten Übungen und die Seite „Was bedeutet was?“. Damit hängen an diesem Symbol vier Dinge, die mit dem Konto nichts zu tun haben — der Name wird irgendwann falsch sein, und „Mehr“ trifft es dann besser. Entschieden wird das erst beim Bauen, weil es nur eine Beschriftung ist.
+Dazugekommen sind seither der Verlauf, die Seiten „So funktioniert’s“, „Was bedeutet was?“ und „Was ist neu“. (Die Liste der vorgemerkten Übungen stand bis 0.3.1 auch hier; sie ist mit 0.4.0 auf die Lektionsseite gewandert.) Damit hängen an diesem Symbol vier Dinge, die mit dem Konto nichts zu tun haben — der Name wird irgendwann falsch sein, und „Mehr“ trifft es dann besser. Entschieden wird das erst beim Bauen, weil es nur eine Beschriftung ist.
 
 ### Wie eine Lektion beschrieben wird
 
@@ -237,7 +243,7 @@ flowchart LR
   s2 & s3 & s4 & s5 & s6 -.->|falsch| s1
 ```
 
-Die Abstände sind die aus `INTERVALS` in `app/scheduler.js`; die längeren streuen um etwa ein Sechstel, damit nicht alles am selben Tag wiederkommt. Was falsch war, kommt außerdem noch in derselben Runde wieder.
+Die Abstände sind die aus `INTERVALS` in `app/scheduler.js`; die längeren streuen um etwa ein Sechstel, damit nicht alles am selben Tag wiederkommt. Was falsch war, kommt außerdem am Ende derselben Runde einmal wieder, unter „Versuch’s nochmal“ (siehe „Der Durchlauf“).
 
 Eine falsche Antwort wirft die Frage auf Stufe 1 zurück, egal wie weit oben sie stand. Ein hartnäckiger Fehler taucht damit schnell wieder auf, während Sicheres in immer größeren Abständen kommt.
 
@@ -257,7 +263,7 @@ Eine falsche Antwort wirft die Frage auf Stufe 1 zurück, egal wie weit oben sie
 
 Der Grad steht auf der Übersicht und steuert, wie oft ein Bereich zum Üben vorgeschlagen wird.
 
-**Vormerken.** Jede Übung hat einen Knopf „wiederholen“. Ohne Datum landet sie in der Liste „Vorgemerkt“ auf der Startseite. Mit Datum erscheint sie dort ab diesem Tag ganz oben. Eine Meldung aufs Handy bei geschlossener App gibt es nicht, weil die App ohne Push auskommt.
+**Vormerken.** Siehe „Weitere Festlegungen“: seit 0.4.0 eine einzelne Frage, gesammelt auf der Lektionsseite. Eine Meldung aufs Handy bei geschlossener App gibt es nicht, weil die App ohne Push auskommt.
 
 ## Gamification und Freunde
 
@@ -408,7 +414,7 @@ Ein Anstupser geht also nicht in den privaten Bereich des Freundes, sondern in e
 
 Niemand kommt an die Daten einer anderen Person, auch nicht über eine veränderte App: Die Prüfung passiert bei Firebase, nicht im Browser.
 
-Die Sicherung als Datei bleibt zusätzlich erhalten, als Export für den Fall, dass jemand sein Konto verliert.
+Die Sicherung als Datei ist mit 0.4.0 weggefallen (entschieden am 10. Dezember 2026). Sie konnte nur speichern, nicht wieder einlesen: Für Lernende war sie eine Datei, mit der sich nichts anfangen ließ. Was sie absichern sollte — gelöschter Browserspeicher, ein neues Handy —, deckt das Konto ab. Wer ohne Konto übt, ist am ehesten durch `navigator.storage.persist()` zu schützen (siehe „Stand“). An die Daten selbst kommt Ferdi über die Firebase-Konsole und den Firebase-MCP-Server.
 
 ### Wenn sich die Struktur ändert
 
@@ -553,7 +559,9 @@ Zwei Schichten sind nötig, weil eine einzelne eine Woche lang auf null stünde:
 
 Die Rundengröße bleibt die Untergrenze des Nenners auf der Ebene **einer Übung** (`exerciseStatus.share`) — eine sichere Frage von fünfundzwanzig darf nicht als fertige Übung erscheinen. Davon getrennt steht, was heute zu wiederholen ist: Das ist das Tagespensum und kein Fortschritt. Beide tragen deshalb immer ein Wort.
 
-**Vormerken.** Ein Lesezeichen an einer Übung oder einem Kapitel, von Hand gesetzt. Ohne Datum steht der Eintrag auf einer Liste im Konto, mit Datum kommt er an diesem Tag als eigene Zeile in die Tagesrunde. Der Stufenplan entscheidet sonst allein, was wann zurückkommt; Vormerken ist der Handgriff für das, was er nicht wissen kann — „das habe ich nicht verstanden“, „danach will ich fragen“.
+**Vormerken.** Ein Lesezeichen an **einer Frage**, von Hand gesetzt mit dem Lesezeichen im Durchlauf. Die vorgemerkten Fragen einer Lektion stehen auf der Lektionsseite unter „Vorgemerkt“, neben „Meine Fragen“, mit einem Knopf, der sie alle als eine Runde stellt, fällig oder nicht. Der Stufenplan entscheidet sonst allein, was wann zurückkommt; Vormerken ist der Handgriff für das, was er nicht wissen kann — „die geht immer wieder schief“.
+
+Entschieden am 10. Dezember 2026 nach der ersten Rückmeldung: Bis 0.3.1 merkte das Lesezeichen die ganze Übung vor, die Testerin hatte die Frage gemeint und fand sie danach nicht wieder. Darum gibt es **kein Lesezeichen an Übungen** mehr, auch keine Markierung in der Übungsliste: ein Symbol, eine Bedeutung. Die Liste im Konto ist weg, weil man eine Frage dort sucht, wo man sie geübt hat. Ein Datum gibt es vorerst nicht. Gespeichert wird in `reminders` unter `<Lektion>:<Frage-key>`; alte Einträge `<Lektion>:<Übung>` bleiben im Speicher und im Abgleich, passen aber zu keiner Frage und erscheinen nirgends.
 
 **Sprache.** Die App bleibt vorerst deutsch. Vorbereitet wird sie trotzdem: Jeder Text der Oberfläche steht in einer einzigen Datei und nie im Markup, dann ist eine zweite Sprache eine zweite Datei. Nicht übersetzt werden die Lektionen selbst — Grundlagen und Aufgaben sind der Lernstoff.
 
@@ -600,6 +608,16 @@ geht nur von Ferdis Rechner (`git push origin scaffold`); aus einer
 Arbeitsumgebung heraus ist es gesperrt. Wie weit der Zweig gegenüber `origin`
 vorausliegt, sagt `git status` — eine Zahl an dieser Stelle wäre schon morgen
 falsch.
+
+**10. Dezember 2026: Version 0.4.0, nach der ersten Rückmeldung.** Haus-Knopf
+und Lektionsname im Kapitel, „Versuch’s nochmal“ am Rundenende mit farbigem
+Balken, Lesezeichen an einzelnen Fragen (Lektionsseite → Vorgemerkt), Filter
+ausgeblendet, und im Konto „So funktioniert’s“ und „Was ist neu“. Dazu
+`CHANGELOG.md` für Entwickler und `app/changes.js` für die Lernende;
+`tools/release.mjs` verweigert eine Fassung, die in einer der beiden fehlt.
+Die Datei-Sicherung im Konto ist weg (siehe „Daten“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
+das der Lernenden. Ein Feedback-Formular im Konto (wie „Ich habe eine Frage“,
+gespeichert in Firestore) ist eine Option für später.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
@@ -697,8 +715,13 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       bei `questions`, sonst kann das Lehrer-Konto die an es gerichteten Fragen
       nicht lesen. `public/{uid}` wird noch nirgends geschrieben; der Name dafür
       kommt aus `settings.name`.
-- [ ] **Vormerken mit Datum** — gebaut ist nur die Liste ohne Datum. Wenn das
-      Datum kommt, müssen der Glossartext und der Leertext im Konto mit.
+- [ ] **Vormerken mit Datum**, falls es gebraucht wird — gebaut ist das
+      Lesezeichen an einer Frage, ohne Datum. Wenn das Datum kommt, müssen der
+      Glossartext, „So funktioniert’s“ und der Leertext unter „Vorgemerkt“ mit.
+- [ ] **„Was ist neu“ nach einem Update zeigen.** Die wartende Fassung kann ihre
+      Neuerungen nicht vorab zeigen, weil ihre Dateien erst nach dem Neuladen da
+      sind. Möglich wäre ein Hinweis beim ersten Start einer neuen Fassung; dafür
+      müsste sich der Speicher merken, welche Fassung zuletzt gesehen wurde.
 - [ ] Den Skill `deutschlektion-zu-lernseite` neu schreiben, damit er
       `lessons/FORMAT.md` und den Prüfer aus dem Repo liest.
 - [ ] **Abzeichen-Grafiken**: bisher eine gemeinsame Medaille in `ui.js`;
