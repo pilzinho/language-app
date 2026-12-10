@@ -279,6 +279,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-family: var(--font-display); font-weight: 700;
   font-size: var(--t-title); line-height: 1.15;
   margin-top: 2px;
+/* In a phone's browser, rather than installed, the address bar and the
+   toolbar take 100 to 180 pixels, and the tools at the bottom fell off the
+   screen. Below that height the two big buttons give up their fixed height
+   and their rings get smaller, so the whole page still fits. */
+@media (max-height: 760px) {
+  .big-buttons { margin-top: var(--gap-4); }
+  .big-button { min-height: 0; }
+  .big-body { gap: 8px; padding-block: 14px; }
+  .big-body .ring { width: 64px; height: 64px; }
+  .lesson-tools { margin-top: var(--gap-3); }
+  .lesson-code { margin-top: var(--gap-2); }
+}
+
 }
 .screen > .page-title { margin-top: calc(2px - var(--gap-5)); }
 
