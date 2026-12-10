@@ -15,7 +15,8 @@ export const CHANGES = [
       "Was du falsch hattest, kommt am Ende der Runde noch einmal, unter „Versuch’s nochmal“. Der Balken oben zeigt, welche Fragen richtig und welche falsch waren.",
       "Das Lesezeichen merkt jetzt eine einzelne Frage vor, nicht mehr die ganze Übung. Deine vorgemerkten Fragen findest du auf der Lektionsseite unter „Vorgemerkt“ und kannst sie dort alle auf einmal üben.",
       "Neu im Konto: „So funktioniert’s“ erklärt Runden, Wiederholen und Vormerken, und hier unter „Was ist neu“ steht, was sich geändert hat.",
-      "Die Filter über den Lektionen sind ausgeblendet, bis es mehr Lektionen gibt."
+      "Die Filter über den Lektionen sind ausgeblendet, bis es mehr Lektionen gibt.",
+      "„Sicherung speichern“ im Konto ist weg. Damit dein Fortschritt sicher ist und auf jedes Gerät mitkommt, leg ein Konto an."
     ]
   },
   {

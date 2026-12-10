@@ -44,6 +44,8 @@ From the first round of feedback by the learner.
   (`FILTERS_FROM` in `app/views/lesson-list.js`).
 
 ### Removed
+- "Sicherung speichern" in Konto. It downloaded the state as JSON but nothing
+  could read it back in; the account covers what it was for.
 - Bookmarks on whole exercises: the bookmark button, the flag on the exercise
   list and the "Vorgemerkt" list in Konto. Saved exercise bookmarks
   (`"3083:u7"`) stay in the stored state and still merge, but match no

@@ -19,7 +19,7 @@ function section(title, ...children) {
 }
 
 /** A row that leads somewhere, or one that says why it does not yet. */
-function linkRow({ href, name, note, mark, soon, onclick }) {
+function linkRow({ href, name, note, mark, soon }) {
   const inner = [
     el("span", { class: "tool-mark" }, icon(mark, 19)),
     el("span", { class: "row-body" },
@@ -29,9 +29,7 @@ function linkRow({ href, name, note, mark, soon, onclick }) {
          : el("span", { class: "row-go" }, icon("forward", 16))
   ];
   if (soon) return el("div", { class: "row row--soon" }, ...inner);
-  return onclick
-    ? el("button", { class: "row", type: "button", onclick }, ...inner)
-    : el("a", { class: "row", href }, ...inner);
+  return el("a", { class: "row", href }, ...inner);
 }
 
 function accentPicker(current, onAccent, locked) {
@@ -183,7 +181,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 }
 
 export function account({ state, lessons, cloud, form, profileLocked = false,
-                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onBackup, onForm,
+                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
 
@@ -234,7 +232,6 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
         linkRow({ href: "#/account/help", name: t.help, note: t.helpNote, mark: "book" }),
         linkRow({ href: "#/account/glossary", name: t.glossary, note: t.glossaryNote, mark: "question" }),
         linkRow({ href: "#/account/changes", name: t.changes, note: t.changesNote, mark: "idea" }),
-        linkRow({ onclick: onBackup, name: t.backup, note: t.backupNote, mark: "chart" }),
         linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }))),
 
     el("p", { class: "lesson-code" },

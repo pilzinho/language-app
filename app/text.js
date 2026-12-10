@@ -206,8 +206,6 @@ export const t = {
   changesNote: "Was sich in jeder Version geändert hat",
   changedOn: day => new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" })
     .format(new Date(`${day}T12:00:00`)),
-  backup: "Sicherung speichern",
-  backupNote: "Dein Fortschritt als Datei",
   friends: "Freunde",
   friendsNote: "Über einen Code verbinden, Bestenliste, Wochenwette",
   deleteAccount: "Konto löschen",

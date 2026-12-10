@@ -95,7 +95,6 @@ function render() {
       onAccent: id => update(state => setAccent(state, id)),
       onAutoCheck: on => update(state => setAutoCheck(state, on)),
       onAutoNext: value => update(state => setAutoNext(state, value)),
-      onBackup: saveBackup,
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
       onForm: patch => Object.assign(app.form, patch),
@@ -282,23 +281,6 @@ async function enter(call, failedLabel) {
     app.form.error = `${failedLabel}: ${cloud.state.error?.message ?? "?"}`;
   }
   render();
-}
-
-/**
- * The progress as a file. Not a feature of the app so much as a way out of
- * it: a browser can drop its storage without asking, and until there is an
- * account this file is the only copy that survives that.
- */
-function saveBackup() {
-  const stamp = dayOf();
-  const blob = new Blob([JSON.stringify(app.state, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = el("a", { href: url, download: `sofia-lernt-deutsch-${stamp}.json` });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Give the download a moment to start before the data behind it is dropped.
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 /** The next exercise a learner can actually do, or null at the end. */
