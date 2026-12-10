@@ -56,13 +56,13 @@ export const t = {
   startPractising: "Übungen starten",
   exerciseCount: n => (n === 1 ? "1 Übung" : `${n} Übungen`),
   myQuestions: "Meine Fragen",
-  noQuestions: "Keine Fragen",
-  nothingMarkedShort: "Nichts vorgemerkt",
-  noQuestionsYet: "Mit dem Fragezeichen in einer Übung schreibst du eine Frage auf. Sie erscheint dann hier.",
+  noQuestions: "Meine Fragen",
+  nothingMarkedShort: "Vorgemerkt",
+  noQuestionsYet: "Mit dem Fragezeichen in einer Runde schreibst du auf, was dir unklar ist. Du findest es dann hier.",
   toTheExercise: "Zur Übung",
   deleteQuestion: "Frage löschen",
   practiseMarked: "Vorgemerkte üben",
-  unmark: "Nicht mehr vormerken",
+  unmark: "Von der Liste entfernen",
 
   // chapters and exercises
   exercises: "Übungen",
@@ -198,7 +198,7 @@ export const t = {
   autoNextNote: "Nur bei richtiger Antwort",
   autoNextName: { off: "Aus", instant: "Sofort", 3: "3 s", 5: "5 s", 10: "10 s" },
   markedSection: "Vorgemerkt",
-  nothingMarked: "Mit dem Lesezeichen in einer Übung merkst du dir eine Frage vor. Sie erscheint dann hier, und du kannst alle vorgemerkten Fragen auf einmal üben.",
+  nothingMarked: "Mit dem Lesezeichen in einer Runde merkst du dir eine Frage vor. Sie steht dann hier, und du kannst alle vorgemerkten Fragen auf einmal üben.",
   more: "Mehr",
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
@@ -219,55 +219,66 @@ export const t = {
   symbols: "Symbole",
   words: "Zahlen und Wörter",
   badges: "Abzeichen",
-  explainRepeat: "Fragen, die heute wieder dran sind. Was du heute beantwortest, kommt frühestens morgen zurück.",
-  explainBasics: "Die Kapitel zum Lesen. Sie schalten die Übungen frei, die darauf aufbauen.",
+  explainRepeat: "Fragen, die heute wieder dran sind. Was du heute schon beantwortet hast, kommt frühestens morgen wieder.",
+  explainBasics: "Die Kapitel zum Lesen. Wenn du ein Kapitel verstanden hast, werden die Übungen dazu freigeschaltet.",
   explainPractise: "Die Übungen der Lektion.",
-  explainRemind: "Merkt die Frage vor, die gerade gestellt ist. Du findest sie auf der Lektionsseite unter „Vorgemerkt“ und kannst dort alle vorgemerkten Fragen üben.",
-  explainAsk: "Schreibt eine Frage auf, die du später stellen willst.",
-  explainHistory: "Der Kalender: an welchen Tagen du geübt hast.",
+  explainRemind: "Merkt dir die Frage vor, die du gerade siehst. Du findest sie in der Lektion unter „Vorgemerkt“ und kannst dort alle vorgemerkten Fragen üben.",
+  explainAsk: "Schreibt auf, was dir unklar ist. Du findest es in der Lektion unter „Meine Fragen“.",
+  explainHistory: "Der Kalender zeigt dir, an welchen Tagen du geübt hast.",
   barWord: "Der Balken",
-  explainBar: "Zwei Schichten über alle Fragen einer Lektion: blass, was du schon einmal beantwortet hast, kräftig, was davon sitzt.",
+  explainBar: "Er zeigt eine ganze Lektion. Der blasse Teil sind die Fragen, die du schon einmal beantwortet hast. Der kräftige Teil sind die, die davon sicher sitzen.",
   secureWord: "sicher",
-  explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher nach vier richtigen Antworten — frühestens nach einer Woche, weil der Abstand dazwischen wächst.",
+  explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher, wenn du sie an vier verschiedenen Tagen richtig beantwortet hast. Das dauert mindestens eine Woche.",
   dueWord: "zu wiederholen",
-  explainDue: "Fragen, deren Abstand abgelaufen ist. Der Abstand wächst mit jeder richtigen Antwort: 1, 2, 4, 7, 14, 30 Tage.",
-  explainStreak: "Tage hintereinander, an denen du das Tagesziel erreicht hast. Fehlt ein Tag, beginnt sie von vorn.",
-  explainPoints: "Zehn Punkte je Frage, die du beim ersten Versuch richtig hast, fünf beim zweiten — einmal pro Frage und Tag, höchstens 600 am Tag.",
+  explainDue: "Fragen, die heute wieder dran sind. Der Abstand wird mit jeder richtigen Antwort größer: 1, 2, 4, 7, 14, 30 Tage.",
+  explainStreak: "Die Tage hintereinander, an denen du dein Tagesziel geschafft hast. Verpasst du einen Tag, fängt sie wieder von vorn an.",
+  explainPoints: "10 Punkte für eine Frage, die du beim ersten Versuch richtig hast, 5 beim zweiten Versuch. Jede Frage zählt nur einmal am Tag, und es gibt höchstens 600 Punkte am Tag.",
   dailyGoalWord: "Tagesziel",
-  explainDailyGoal: "150 Punkte, also fünfzehn richtige Antworten. Erst dann zählt der Tag für die Serie.",
-  explainBronze: "Wenn du jede Übung einer Lektion mindestens eine Runde lang geübt hast und 70 % deiner Antworten richtig sind.",
-  explainSilver: "Dieselbe Lektion mit 85 % richtig.",
-  explainGold: "Dieselbe Lektion mit 95 % richtig.",
+  explainDailyGoal: "150 Punkte an einem Tag. Das sind fünfzehn Fragen, die du beim ersten Versuch richtig hast. Erst dann zählt der Tag für die Serie.",
+  explainBronze: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 70 % deiner Antworten waren richtig.",
+  explainSilver: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 85 % deiner Antworten waren richtig.",
+  explainGold: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 95 % deiner Antworten waren richtig. Ein Abzeichen behältst du für immer.",
 
   // how it works: one section per heading, one string per paragraph
   helpSections: [
     { title: "Eine Lektion", paragraphs: [
-      "Jede Lektion hat zwei Teile: die Grundlagen zum Lesen und die Übungen. Eine Übung öffnet sich, sobald du die Kapitel gelesen hast, auf denen sie aufbaut. Ein Kapitel gilt als gelesen, wenn du unten auf „Verstanden“ tippst.",
-      "Auf der Startseite zeigt dir die zweite Karte, was als Nächstes dran ist: zuerst das nächste Kapitel, dann die nächste Übung."
+      "Jede Lektion hat zwei Teile: Grundlagen mit Kapiteln zum Lesen und Übungen zum Üben.",
+      "Lies zuerst ein oder mehrere Kapitel. Wenn du ein Kapitel verstanden hast, tippst du unten auf „Verstanden“. Dann werden die Übungen dazu freigeschaltet.",
+      "Tippst du auf eine Übung, deren Kapitel du noch nicht gelesen hast, öffnet sich das Kapitel von selbst."
+    ] },
+    { title: "Die Startseite", paragraphs: [
+      "Oben auf der Startseite stehen Karten, die dir sagen, was du jetzt tun kannst.",
+      "Die Karte „Wiederholen“ zeigt, was du heute wiederholen sollst.",
+      "Die andere Karte wechselt. Hast du ein Kapitel noch nicht gelesen, steht dort „Neu“ oder „Weiterlesen“. Hast du alles gelesen, steht dort „Üben“ mit einer Übung, die du noch nicht gemacht hast. Und wenn es nichts Neues mehr gibt, steht dort „Nachlesen“."
     ] },
     { title: "Eine Runde", paragraphs: [
-      "Eine Runde stellt dir einige Fragen einer Übung, eine nach der anderen. Zuerst kommen die Fragen, die fällig sind, dann ein paar neue. Du antwortest, tippst auf „Prüfen“ und siehst sofort, ob es stimmt, oft mit einer kurzen Erklärung.",
-      "Im Konto kannst du einstellen, dass Antworten zum Antippen von selbst geprüft werden und es nach einer richtigen Antwort von selbst weitergeht."
+      "Eine Runde ist eine Reihe von Fragen, die du nacheinander beantwortest.",
+      "Du startest eine Runde, wenn du auf eine Übung tippst oder auf „Wiederholen“. In einer Übung bekommst du Fragen aus genau dieser Übung. Bei „Wiederholen“ sind es Fragen, die heute wieder dran sind, auch aus mehreren Lektionen gemischt.",
+      "Du gibst deine Antwort ein und tippst auf „Prüfen“. Dann siehst du gleich, ob sie stimmt. Oft steht auch eine kurze Erklärung dabei.",
+      "Unter „Konto“ kannst du einstellen, dass die App Antworten zum Antippen selbst prüft und nach einer richtigen Antwort selbst zur nächsten Frage springt."
     ] },
     { title: "Versuch’s nochmal", paragraphs: [
-      "Hast du eine Frage falsch, kommt sie am Ende der Runde noch einmal, und zwar genau einmal. Oben steht dann „Versuch’s nochmal“, damit klar ist, dass du diese Frage schon gesehen hast.",
-      "Der Balken oben hat ein Stück je Frage. Richtig wird es in deiner Farbe, falsch blass rot. Beim zweiten Versuch ist die Frage umrandet; schaffst du sie, wird ihr Stück blass in deiner Farbe, sonst kräftig rot.",
-      "Für das Ergebnis der Runde und für den Wiederholungsplan zählt nur der erste Versuch. Der zweite bringt halbe Punkte. Danach ist die Frage für heute erledigt, so bleibt niemand an einer Frage hängen."
+      "Wenn du eine Frage falsch beantwortest, bekommst du sie am Ende der Runde noch einmal. Oben steht dann „Versuch’s nochmal“.",
+      "Der Balken oben zeigt dir, welche Fragen du richtig oder falsch beantwortet hast. Bei der Wiederholung wird die Farbe dieser Fragen noch einmal angepasst.",
+      "Eine richtige Antwort beim ersten Mal bringt 10 Punkte, beim zweiten Mal 5. Wann die Frage wiederkommt, hängt nur vom ersten Versuch ab."
     ] },
     { title: "Wiederholen", paragraphs: [
-      "Jede Frage hat eine Stufe. Mit jeder richtigen Antwort steigt sie, und der Abstand bis zur nächsten Wiederholung wächst: 1, 2, 4, 7, 14, dann 30 Tage. Eine falsche Antwort setzt die Frage auf die erste Stufe zurück, sie kommt also schon morgen wieder.",
-      "Was heute fällig ist, sammelt die Karte „Wiederholen“ auf der Startseite, aus allen Lektionen gemischt. Was du heute beantwortet hast, kommt frühestens morgen wieder. Nur die erste Antwort eines Tages bringt eine Frage eine Stufe höher: Fünf Runden am selben Abend machen sie nicht sicherer.",
-      "Nach vier richtigen Antworten an verschiedenen Tagen gilt eine Frage als sicher."
+      "Die App fragt dich eine Frage nicht nur einmal. Sie kommt nach einem Tag wieder, dann nach 2, 4, 7, 14 und zuletzt nach 30 Tagen. Mit jeder richtigen Antwort wird der Abstand größer. Beantwortest du eine Frage falsch, kommt sie schon morgen wieder.",
+      "Alles, was heute wieder dran ist, findest du auf der Startseite bei „Wiederholen“, aus allen Lektionen gemischt. Was du heute schon beantwortet hast, kommt frühestens morgen wieder.",
+      "Wenn du eine Frage am selben Tag mehrmals richtig beantwortest, zählt nur die erste richtige Antwort für den Abstand. Fünf Runden am selben Abend machen eine Frage also nicht sicherer.",
+      "Nach vier richtigen Antworten an verschiedenen Tagen gilt eine Frage als „sicher“."
     ] },
     { title: "Vormerken", paragraphs: [
-      "Mit dem Lesezeichen unten in einer Runde merkst du dir die Frage vor, die gerade gestellt ist. Das ist für Fragen gedacht, die dir immer wieder schwerfallen.",
-      "Deine vorgemerkten Fragen stehen auf der Lektionsseite unter „Vorgemerkt“. Dort kannst du sie alle auf einmal üben, so oft du willst, und mit dem Kreuz wieder von der Liste nehmen."
+      "Manche Fragen fallen dir immer wieder schwer. Die kannst du dir vormerken. Tippe dafür in einer Runde unten auf das Lesezeichen. Dann ist genau die Frage vorgemerkt, die du gerade siehst.",
+      "Alle vorgemerkten Fragen findest du in der Lektion unter „Vorgemerkt“. Dort kannst du sie in einer Runde üben, so oft du willst. Du kannst Fragen auch wieder von der Liste entfernen."
     ] },
     { title: "Meine Fragen", paragraphs: [
-      "Mit dem Fragezeichen in einer Runde schreibst du auf, was dir unklar ist. Die Frage steht danach auf der Lektionsseite unter „Meine Fragen“, damit du sie später stellen kannst."
+      "Wenn du etwas nicht verstehst, tippst du in einer Runde auf das Fragezeichen und schreibst auf, was dir unklar ist. Du findest deine Frage danach in der Lektion unter „Meine Fragen“, damit du sie nicht vergisst und sie später jemandem stellen kannst."
     ] },
     { title: "Punkte, Tagesziel und Serie", paragraphs: [
-      "Für jede richtige Antwort gibt es Punkte. Mit 150 Punkten an einem Tag ist das Tagesziel erreicht, und der Tag zählt für deine Serie. Was die Zahlen, Symbole und Abzeichen genau bedeuten, steht unter „Was bedeutet was?“."
+      "Für jede richtige Antwort bekommst du Punkte. Wenn du an einem Tag 150 Punkte erreichst, hast du dein Tagesziel geschafft.",
+      "Jeden Tag, an dem du das Tagesziel schaffst, wird deine Serie um einen Tag länger. Verpasst du einen Tag, fängt die Serie wieder von vorn an.",
+      "Was die Symbole, Zahlen und Abzeichen bedeuten, steht unter „Was bedeutet was?“."
     ] }
   ],
 

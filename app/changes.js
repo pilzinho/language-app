@@ -10,15 +10,15 @@ export const CHANGES = [
     version: "0.4.0",
     date: "2026-12-10",
     lines: [
-      "Das Haus oben rechts bringt dich von überall mit einem Tipp zur Startseite.",
+      "Das Haus oben rechts bringt dich zur Startseite zurück.",
       "Ein Kapitel sagt jetzt über dem Titel, zu welcher Lektion es gehört.",
       "Was du falsch hattest, kommt am Ende der Runde noch einmal, unter „Versuch’s nochmal“. Der Balken oben zeigt, welche Fragen richtig und welche falsch waren.",
-      "Das Lesezeichen merkt jetzt eine einzelne Frage vor, nicht mehr die ganze Übung. Deine vorgemerkten Fragen findest du auf der Lektionsseite unter „Vorgemerkt“ und kannst sie dort alle auf einmal üben.",
-      "Neu im Konto: „So funktioniert’s“ erklärt Runden, Wiederholen und Vormerken, und hier unter „Was ist neu“ steht, was sich geändert hat.",
+      "Das Lesezeichen merkt jetzt eine einzelne Frage vor, nicht mehr die ganze Übung. Deine vorgemerkten Fragen findest du auf der Lektionsseite unter „Vorgemerkt“ und du kannst sie dort alle auf einmal üben.",
+      "Neu im Konto: „So funktioniert’s“ erklärt dir die App. Unter „Was ist neu“ steht, was sich geändert hat.",
       "„Meine Fragen“ und „Vorgemerkt“ auf der Lektionsseite leuchten in deiner Farbe, wenn dort etwas steht, und sind grau, wenn nicht.",
       "Im Browser auf dem Handy passt die Lektionsseite jetzt ganz auf den Bildschirm.",
-      "Die Filter über den Lektionen sind ausgeblendet, bis es mehr Lektionen gibt.",
-      "„Sicherung speichern“ im Konto ist weg. Damit dein Fortschritt sicher ist und auf jedes Gerät mitkommt, leg ein Konto an."
+      "Die Filter über den Lektionen kommen erst, wenn es mehr Lektionen gibt.",
+      "„Sicherung speichern“ im Konto gibt es nicht mehr. Damit dein Fortschritt sicher ist und auf jedes Gerät mitkommt, leg ein Konto an."
     ]
   },
   {
@@ -33,7 +33,7 @@ export const CHANGES = [
       "Neue Lektion: Zweiteilige Präpositionen.",
       "Ein Avatar zum Aussuchen.",
       "Antworten zum Antippen werden von selbst geprüft, und nach einer richtigen Antwort geht es auf Wunsch von selbst weiter.",
-      "Eine Lücke kann jetzt mehrere Stellen haben."
+      "Manche Fragen können jetzt mehrere Lücken haben, die man ausfüllen muss (zum Beispiel „von … an“)."
     ]
   },
   {

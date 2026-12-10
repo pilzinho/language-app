@@ -34,7 +34,7 @@ From the first round of feedback by the learner.
   per lesson under "Vorgemerkt" on the lesson page, with a round of all of
   them (`#/lesson/<id>/marked/run`, `markedRound` in `app/run.js`).
 - "Was ist neu" (`#/account/changes`, from `app/changes.js`) and "So
-  funktioniert's" (`#/account/help`), both under Konto → Mehr. The version
+  funktioniert's" (`#/account/help`, written for children: lessons, home screen, rounds, retry, repeating, bookmarks, own questions, points), both under Konto → Mehr. The version
   line in Konto opens "Was ist neu".
 - This file, and the check in `tools/release.mjs` that both changelogs have
   an entry for the version being released.
