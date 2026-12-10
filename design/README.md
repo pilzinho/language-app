@@ -15,6 +15,7 @@ can be read straight out of the markup instead of guessed from a picture.
 | `chapter-sheet.html` | a chapter, opened over the task |
 | `round-done.html` | the end of a round |
 | `history.html` | the calendar and the recent days |
+| `welcome.html` | the welcome screen, shown once before the home screen |
 
 **This is a snapshot, not a source.** Change the canvas, then export again.
 The `.dc.html` wrapper and the `<script src="./support.js">` line belong to the

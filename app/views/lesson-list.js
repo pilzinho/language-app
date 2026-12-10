@@ -102,7 +102,10 @@ function dailyRound(round, state) {
       icon("repeat", 18), el("span", {}, t.nothingDue)));
   }
 
-  if (round.next) cards.push(nextCard(round.next, !repeatIsNext));
+  // Before anything is read or answered, the first chapter is where to begin,
+  // and the card says so rather than "Neu".
+  const beginning = !Object.keys(state.questions).length && !Object.keys(state.chaptersRead).length;
+  if (round.next) cards.push(nextCard(round.next, !repeatIsNext, beginning));
   // Named for what it holds on any day: repetition, or only what comes next.
   return el("section", { class: "daily-round", "aria-label": t.today }, cards);
 }
@@ -112,14 +115,14 @@ function dailyRound(round, state) {
  * question never seen, then the chapters to look up again. A card that
  * disappears leaves the screen with no way back into the material.
  */
-function nextCard(next, accent) {
+function nextCard(next, accent, beginning = false) {
   const { kind, lesson, index, total } = next;
   const where = {
     read: `#/lesson/${lesson.id}/chapter/${next.chapter?.id}`,
     practise: `#/lesson/${lesson.id}/run/${next.exercise?.id}`,
     reread: `#/lesson/${lesson.id}/chapters`
   }[kind];
-  const heading = { read: index === 1 ? t.readNew : t.readOn,
+  const heading = { read: index === 1 ? (beginning ? t.startHere : t.readNew) : t.readOn,
                     practise: t.practise, reread: t.lookUp }[kind];
   const under = { read: displayTitle(lesson),
                   practise: next.exercise?.shortTitle || next.exercise?.title,

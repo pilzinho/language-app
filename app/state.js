@@ -44,7 +44,11 @@ export const empty = () => ({
   best: {},           // exercise id -> best share of a round, 0..1
   settings: { name: "", accent: "violett", avatar: DEFAULT_AVATAR,
               autoCheck: true, autoNext: "off",
-              nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0 },
+              nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0,
+              // When the welcome screen was first closed; 0 = not yet. Not a
+              // choice but a fact, so it is never set back: once seen on any
+              // device, it is seen on all of them.
+              welcomedAt: 0 },
   // "2026-11" -> { "29": { answered, right, points, lessons, badges, goal,
   //                        by: { <device>: { answered, right, points } } } }
   // The totals are derived from `by`; `by` is what is stored and merged.
@@ -180,7 +184,9 @@ export function clean(raw) {
       accentAt: stamp(raw.settings.accentAt),
       avatarAt: stamp(raw.settings.avatarAt),
       autoCheckAt: stamp(raw.settings.autoCheckAt),
-      autoNextAt: stamp(raw.settings.autoNextAt)
+      autoNextAt: stamp(raw.settings.autoNextAt),
+      // A copy from before 0.4.0 has none, so everyone sees the welcome once.
+      welcomedAt: stamp(raw.settings.welcomedAt)
     };
   }
   if (raw.day && typeof raw.day === "object") {
@@ -370,6 +376,12 @@ export function setAvatar(state, avatar, now = Date.now()) {
 export function setAutoCheck(state, on, now = Date.now()) {
   state.settings.autoCheck = !!on;
   state.settings.autoCheckAt = now;
+  return state;
+}
+
+/** The welcome screen has been seen. The first time is kept. */
+export function setWelcomed(state, now = Date.now()) {
+  if (!state.settings.welcomedAt) state.settings.welcomedAt = now;
   return state;
 }
 

@@ -25,6 +25,7 @@ export const t = {
   updateApply: "Neu laden",
   begunOf: (seen, total) => `${seen} von ${total} Fragen beantwortet`,
   readNew: "Neu",
+  startHere: "Starte hier",
   readOn: "Weiterlesen",
   lookUp: "Nachlesen",
   chapterOf: (i, n) => `Kapitel ${i} von ${n}`,
@@ -250,7 +251,7 @@ export const t = {
     { title: "Die Startseite", paragraphs: [
       "Oben auf der Startseite stehen Karten, die dir sagen, was du jetzt tun kannst.",
       "Die Karte „Wiederholen“ zeigt, was du heute wiederholen sollst.",
-      "Die andere Karte wechselt. Hast du ein Kapitel noch nicht gelesen, steht dort „Neu“ oder „Weiterlesen“. Hast du alles gelesen, steht dort „Üben“ mit einer Übung, die du noch nicht gemacht hast. Und wenn es nichts Neues mehr gibt, steht dort „Nachlesen“."
+      "Die andere Karte wechselt. Hast du ein Kapitel noch nicht gelesen, steht dort „Neu“ oder „Weiterlesen“, ganz am Anfang „Starte hier“. Hast du alles gelesen, steht dort „Üben“ mit einer Übung, die du noch nicht gemacht hast. Und wenn es nichts Neues mehr gibt, steht dort „Nachlesen“."
     ] },
     { title: "Eine Runde", paragraphs: [
       "Eine Runde ist eine Reihe von Fragen, die du nacheinander beantwortest.",
@@ -287,6 +288,20 @@ export const t = {
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },
 
   notBuiltYet: name => `„${name}“ ist noch nicht gebaut.`,
+  // the welcome screen, shown once
+  welcome: {
+    title: "Willkommen!",
+    lead: "Deutsch lernen, jeden Tag ein bisschen.",
+    points: [
+      { icon: "book", head: "Lernen", text: "Lektionen erklären ein Thema, das du danach üben kannst." },
+      { icon: "repeat", head: "Wiederholen", text: "Jeden Tag ein bisschen, damit es im Kopf bleibt." },
+      { icon: "people", head: "Spaß", text: "Lerne zusammen mit Freunden und Familie: Wer sammelt die meisten Punkte?" }
+    ],
+    start: "Los geht’s",
+    withAccount: "Mit Konto starten",
+    accountNote: "Mit einem Konto kommt dein Fortschritt auf jedes Gerät mit. Du kannst es auch später im Konto anlegen."
+  },
+
   loading: "Einen Moment …",
   loadFailed: "Die Lektionen ließen sich nicht laden.",
   retry: "Noch einmal versuchen"

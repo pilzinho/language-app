@@ -3,7 +3,7 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, removeQuestion,
-         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, isReminded, liveQuestions } from "../app/state.js";
+         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setWelcomed, isReminded, liveQuestions } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
@@ -256,6 +256,21 @@ const answerRight = (state, day, n, prefix) => {
      "an unknown duration falls back to off");
 }
 
+// --- the welcome screen, once seen anywhere, stays seen ----------------------
+{
+  is(clean(old({})).settings.welcomedAt, 0, "a copy from before the welcome screen has not seen it");
+  const mine = device("dA");
+  const theirs = device("dB");
+  setWelcomed(theirs, 800);
+  setWelcomed(theirs, 900);
+  is(theirs.settings.welcomedAt, 800, "seeing it again keeps the first time");
+  is(mergeStates(mine, theirs, TODAY).settings.welcomedAt, 800, "seen on the other device is seen here");
+  is(mergeStates(theirs, mine, TODAY).settings.welcomedAt, 800, "from either side");
+  setWelcomed(mine, 700);
+  is(mergeStates(mine, theirs, TODAY).settings.welcomedAt, 700, "both seen: the earlier time");
+  is(clean({ version: 2, settings: { welcomedAt: "soon" } }).settings.welcomedAt, 0, "nonsense counts as not seen");
+}
+
 // --- what comes from outside is cleaned before it is used -------------------
 {
   const mine = device("dA", { questions: { a: q(2, 2, 0, "2026-11-28", "2026-11-30") } });
@@ -350,6 +365,7 @@ const answerRight = (state, day, n, prefix) => {
       if (!m.questions[key]) complain(`question ${key} lost`);
     }
     if (m.points < Math.max(a.points, b.points)) complain("points went down");
+    if ((a.settings?.welcomedAt || b.settings?.welcomedAt) && !m.settings.welcomedAt) complain("welcome seen was forgotten");
     for (const at of ["2026-11-12", "2026-11-15", "2026-11-20", "2026-11-30"]) {
       if (currentStreak(m.log, at) < Math.max(currentStreak(a.log, at), currentStreak(b.log, at))) {
         complain(`streak on ${at} went down`);

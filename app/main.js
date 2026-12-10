@@ -5,7 +5,7 @@ import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, removeQuestion, setName, setAccent, setAvatar,
-         setAutoCheck, setAutoNext, localStore } from "./state.js";
+         setAutoCheck, setAutoNext, setWelcomed, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
 import { dayRound, lessonStatus, hasRead, markKey, markedItems } from "./progress.js";
@@ -18,6 +18,7 @@ import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { account, glossary, help, changes } from "./views/account.js";
+import { welcome } from "./views/welcome.js";
 import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
@@ -34,7 +35,7 @@ const app = {
   run: null,       // the round in progress, or null
   tab: "calendar",
   month: null,     // which month the calendar shows; set on first open
-  form: { email: "", password: "", busy: false, error: null }
+  form: { email: "", password: "", busy: false, error: null },
 };
 
 /** Everything that changes the state goes through here, so saving is not forgotten. */
@@ -57,12 +58,35 @@ function route() {
 
 let shownRoute = null;
 
+/** Signed out on a device whose progress belongs to an account: name and avatar are that account's. */
+const profileLocked = () =>
+  cloud.state.available === true && !cloud.state.user && localStore.owner() != null;
+
 function render() {
   const { name, rest } = route();
   const before = whereWeWere();
   clear(root);
   // Scroll and focus are settled once, after whatever this route appends.
   queueMicrotask(() => keepOrResetScroll(before));
+
+  // The welcome screen stands in for the home screen until it has been seen
+  // once. Only there: a link into the app, or "Ich habe schon ein Konto",
+  // still goes where it points.
+  if (name === "" && !app.state.settings.welcomedAt) {
+    root.append(welcome({
+      state: app.state,
+      profileLocked: profileLocked(),
+      offerAccount: cloud.state.available !== false && !cloud.state.user,
+      onAvatar: id => update(state => setAvatar(state, id)),
+      onStart: () => update(state => setWelcomed(state)),
+      // Seen counts here too: whoever chose the account has met the app.
+      onAccount: () => {
+        location.hash = "#/account/signin";
+        update(state => setWelcomed(state));
+      }
+    }));
+    return;
+  }
 
   if (name === "") {
     rememberDue(app.state, dayRound(app.state, app.lessons).due);
@@ -81,6 +105,14 @@ function render() {
     if (rest[0] === "glossary") { root.append(glossary()); return; }
     if (rest[0] === "help") { root.append(help()); return; }
     if (rest[0] === "changes") { root.append(changes()); return; }
+    // From the welcome screen: the same screen, with the sign-in form ready.
+    if (rest[0] === "signin") {
+      requestAnimationFrame(() => {
+        const field = root.querySelector(".signed-out input[type=email]");
+        field?.scrollIntoView({ block: "center" });
+        field?.focus({ preventScroll: true });
+      });
+    }
     root.append(account({
       state: app.state,
       lessons: app.lessons,
@@ -89,7 +121,7 @@ function render() {
       // Signed out, the progress on this device still belongs to the account
       // that last synced it, and so do name, avatar and colour. Changing them
       // here would change that account, not the person about to sign in.
-      profileLocked: cloud.state.available === true && !cloud.state.user && localStore.owner() != null,
+      profileLocked: profileLocked(),
       onName: value => update(state => setName(state, value)),
       onAvatar: id => update(state => setAvatar(state, id)),
       onAccent: id => update(state => setAccent(state, id)),

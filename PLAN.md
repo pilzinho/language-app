@@ -130,7 +130,9 @@ Ein großer Teil dieser Texte ist gar kein Seitentext, sondern **Einstellungen**
 
 ## Die App um die Lektionen herum
 
-Beim Öffnen erscheint die Lektionsliste, ohne Begrüßung. Die App wird für zehn Minuten Üben geöffnet, jeden Tag — ein Begrüßungsbildschirm wäre eine Mautstelle, und „Hallo“ mit Namen ist nach zwei Wochen Rauschen.
+Beim Öffnen erscheint die Lektionsliste, ohne Begrüßung. Die App wird für zehn Minuten Üben geöffnet, jeden Tag — ein Begrüßungsbildschirm bei jedem Start wäre eine Mautstelle, und „Hallo“ mit Namen ist nach zwei Wochen Rauschen.
+
+**Willkommen, einmal (0.4.0, entschieden am 10. Dezember 2026).** Vor der allerersten Startseite steht ein Willkommensbildschirm, danach nie wieder. Er zeigt den Avatar in einem Fortschrittsring, umgeben von den Zeichen, die die App vergibt (Abzeichen, Tage am Stück, Punkte), dazu drei Zeilen: Lernen, Wiederholen, Spaß. Der Avatar lässt sich gleich dort ändern. Darunter zwei Knöpfe: „Los geht’s“ öffnet die Startseite, „Mit Konto starten“ öffnet das Konto mit dem Anmeldeformular, das E-Mail-Feld schon ausgewählt. Darunter klein: „Mit einem Konto kommt dein Fortschritt auf jedes Gerät mit. Du kannst es auch später im Konto anlegen.“ Beide Knöpfe merken sich den Willkommensbildschirm als gesehen. Wer schon angemeldet ist oder Firebase gar nicht erreicht, sieht nur „Los geht’s“. Ein Hinweis allein oder eine Zeile wie im Konto waren die anderen Entwürfe; der zweite Knopf sagt am klarsten, was er tut. **Kein Namensfeld:** Bisher zeigt nichts in der App den Namen, also hätte die Frage dort keinen sichtbaren Zweck. Gefragt wird er beim Beitritt zur Bestenliste („So sehen dich die anderen“), wo er gebraucht wird; im Konto bleibt er wie bisher änderbar. Gesehen ist `settings.welcomedAt`, der Zeitpunkt des ersten Mals, 0 für noch nicht. Es ist kein Einstellungswert, sondern eine Tatsache: Beim Zusammenführen gewinnt der früheste echte Zeitpunkt, gesehen bleibt gesehen. Auch wer die App schon vorher benutzt hat, sieht ihn einmal — eine Fassung ohne das Feld zählt als „noch nicht gesehen“ —, damit alle Testerinnen und Tester ihn kennen und etwas dazu sagen können. Die Zeile „Spaß“ spricht schon von Freunden und Familie, bevor die Bestenliste (0.5.0) da ist; so entschieden. Entwurf: `design/welcome.html`, Brett „Willkommen · Ringe“ auf der Leinwand. Danach trägt die erste Karte der Startseite „Starte hier“ statt „Neu“, solange noch kein Kapitel gelesen und keine Frage beantwortet ist.
 
 ```mermaid
 flowchart TD
@@ -335,6 +337,8 @@ Festgelegt am 10. Dezember 2026 mit Ferdi, noch nicht gebaut. Anlass: Die App ge
 - **Insgesamt**: **Punkte pro Tag seit dem ersten Übungstag**, gezählt über alle Kalendertage, auch die ohne Übung. Wer vor drei Monaten angefangen hat, liegt damit nicht von selbst vorn, und regelmäßiges Üben zahlt sich aus. Gezeigt wird die Zahl gerundet, darunter klein die Gesamtpunkte. Wer seit weniger als sieben Tagen dabei ist, steht unten als „neu dabei“ und wird nicht gereiht — sonst gewinnt ein einziger langer erster Tag.
 
 Jede Zeile: Avatar, Vorname, Zahl, Serie. Die eigene Zeile in der Arbeitsfarbe. Bei Gleichstand teilen sich beide den Platz.
+
+**Der Name wird hier gefragt.** Der Willkommensbildschirm fragt nicht mehr nach dem Namen (entschieden am 10. Dezember 2026). Wer einer Gruppe beitritt oder eine anlegt und noch keinen Namen hat, gibt ihn dabei ein, mit dem Satz „So sehen dich die anderen“. Ohne Namen gibt es keinen Beitritt, sonst stünde eine leere Zeile in der Liste.
 
 **Auf der Startseite** steht eine Zeile wie „Platz 2 von 5 diese Woche“, unter den Karten des Tages, nur wenn man in einer Gruppe ist. Ein Tipp darauf öffnet die ganze Bestenliste als **Blatt über der Startseite**, mit dem Umschalter; Schließen führt zurück. Diese Zeile ist der eigentliche Anreiz. Im Konto wird aus der Zeile „Freunde“ die Seite **„Bestenliste“**: Code eingeben oder neue Gruppe anlegen, den eigenen Code zum Weitergeben, „Gruppe verlassen“ und derselbe Zugang zur Bestenliste.
 
@@ -679,7 +683,7 @@ Balken, Lesezeichen an einzelnen Fragen (Lektionsseite → Vorgemerkt), Filter
 ausgeblendet, und im Konto „So funktioniert’s“ und „Was ist neu“. Dazu
 `CHANGELOG.md` für Entwickler und `app/changes.js` für die Lernende;
 `tools/release.mjs` verweigert eine Fassung, die in einer der beiden fehlt.
-Die Datei-Sicherung im Konto ist weg (siehe „Daten“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
+Die Datei-Sicherung im Konto ist weg (siehe „Daten“). Neu ist der Willkommensbildschirm, den jeder einmal sieht, auch wer die App schon benutzt (siehe „Die App um die Lektionen herum“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
 das der Lernenden. Ein Feedback-Formular im Konto (wie „Ich habe eine Frage“,
 gespeichert in Firestore) ist eine Option für später.
 

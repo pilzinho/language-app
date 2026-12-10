@@ -18,7 +18,7 @@
 // was a worker. Set the flag back to false once a fixed worker is ready.
 
 const VERSION = "0.4.0";
-// Fingerprint: c02ffbb4b7f13962
+// Fingerprint: e53cfa92334d1b4f
 
 // GitHub Pages serves every repository of an account from one origin, and the
 // Cache API is per origin, not per path. So every cache carries this prefix,
@@ -72,6 +72,7 @@ const PRECACHE = [
   "app/views/lesson.js",
   "app/views/round-done.js",
   "app/views/run.js",
+  "app/views/welcome.js",
   "lessons/index.json",
   "lessons/1032.js",
   "lessons/3083.js",

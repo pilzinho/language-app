@@ -1136,3 +1136,59 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .segment.is-on { background: var(--surface-2); color: var(--ink); font-weight: 700; }
 
 .switch[disabled], .segment[disabled]:not(.is-on) { opacity: .35; }
+
+/* --- the welcome screen, shown once ---------------------------------------
+   Measurements from design/welcome.html. The picture is decoration: a ring
+   like the one at the end of a round, the three badges, a streak and points. */
+
+.welcome { gap: 0; padding-top: env(safe-area-inset-top); }
+.welcome-hero {
+  position: relative; flex: none; height: 300px;
+  /* The drawing is 390 wide and centred; on a narrower phone its edges go. */
+  margin-inline: calc(-1 * var(--page-x));
+  overflow: hidden;
+}
+.welcome-rings { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+.welcome-rings .ring-fill { stroke: var(--accent); }
+.welcome-rings .ring-track { stroke: var(--ring-track); }
+.welcome-orbit { stroke: var(--surface); }
+/* Everything placed relative to the centre of the drawing, as on the board. */
+.welcome-deco, .welcome-avatar { position: absolute; left: 50%; }
+.welcome-avatar { top: 102px; margin-left: -48px; }
+.welcome-avatar .avatar-edit { width: 96px; height: 96px; }
+.welcome-avatar .avatar-edit-mark { width: 30px; height: 30px; }
+.welcome-gold   { top: 40px;  margin-left: -150px; transform: rotate(-10deg); }
+.welcome-silver { top: 96px;  margin-left: 122px;  transform: rotate(8deg); }
+.welcome-bronze { top: 204px; margin-left: -132px; transform: rotate(12deg); }
+.welcome-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: var(--r-round);
+  font-weight: 700; font-size: var(--t-small);
+}
+.welcome-streak { top: 214px; margin-left: 95px; background: var(--celebrate-soft); color: var(--celebrate); }
+.welcome-plus   { top: 14px;  margin-left: 57px; background: var(--surface); color: var(--accent-ink); }
+
+.welcome-head { margin-top: 14px; text-align: center; }
+.welcome-head h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 34px; line-height: 1.1;
+}
+.welcome-head p { margin-top: var(--gap-2); color: var(--muted); line-height: 1.45; }
+
+.welcome-points { margin-top: var(--gap-5); display: flex; flex-direction: column; gap: 14px; }
+.welcome-points li { display: flex; align-items: flex-start; gap: 14px; }
+.welcome-points strong { display: block; font-size: var(--t-body); }
+.welcome-points li > span:last-child { font-size: 15px; line-height: 1.35; }
+.welcome-points li > span:last-child > span { color: var(--muted); }
+.welcome-mark {
+  width: 40px; height: 40px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-small);
+  background: var(--accent-soft); color: var(--accent-ink);
+}
+
+.welcome-actions { margin-top: auto; padding-top: var(--gap-5); display: flex; flex-direction: column; gap: var(--gap-2); }
+.welcome-note {
+  margin-top: var(--gap-1); text-align: center;
+  font-size: 13px; line-height: 1.4; color: var(--muted);
+}

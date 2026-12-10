@@ -40,6 +40,21 @@ From the first round of feedback by the learner.
   line in Konto opens "Was ist neu".
 - This file, and the check in `tools/release.mjs` that both changelogs have
   an entry for the version being released.
+- A welcome screen (`app/views/welcome.js`, drawn after
+  `design/welcome.html`), shown in place of the home screen until it has been
+  seen once: the avatar in a progress ring with badges, a streak and points
+  around it, three lines on lessons, repeating and friends, the avatar picker,
+  "Los geht’s", and "Mit Konto starten" with a line on what an account is
+  for. That button opens Konto at `#/account/signin`, which focuses the
+  email field; it is left out when signed in or when Firebase is not
+  available. Either button marks the screen as seen. No name field:
+  nothing shows the name yet; the leaderboard will ask for it.
+  Seen is `settings.welcomedAt`, the time it was first left, 0 for
+  not yet. A copy without the field counts as not seen, so learners who used
+  the app before also see it once. Merging keeps the earliest real time on
+  either side; `tools/test-merge.mjs` checks that seen is never undone.
+- Until anything is read or answered, the home screen's first-chapter card
+  says "Starte hier" instead of "Neu".
 
 ### Changed
 - The home screen's lesson filters are hidden below five lessons

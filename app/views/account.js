@@ -86,16 +86,17 @@ function practiceSettings(settings, onAutoCheck, onAutoNext, locked) {
  * The current avatar as a row; tapping it opens the picker in a card above
  * the screen. A popover rather than a grid on the page: 22 pictures would push
  * the sign-in off the first screen for a choice made about once. Picking
- * redraws the screen, which closes the card.
+ * redraws the screen, which closes the card. The welcome screen uses it too,
+ * larger.
  */
-function avatarChoice(current, onAvatar, locked) {
+export function avatarChoice(current, onAvatar, locked, size = 64) {
   const id = "avatar-card";
   // Locked: the picture alone, without the pencil that says it can be changed.
-  if (locked) return el("span", { class: "avatar-edit" }, avatar(current, 64));
+  if (locked) return el("span", { class: "avatar-edit" }, avatar(current, size));
   return [
     el("button", { class: "avatar-edit", type: "button", popovertarget: id,
                    "aria-haspopup": "dialog", "aria-label": t.changeAvatar },
-      avatar(current, 64),
+      avatar(current, size),
       el("span", { class: "avatar-edit-mark" }, icon("pencil", 14))),
     el("div", { id, popover: "auto", class: "popover-card", role: "dialog", "aria-label": t.avatar },
       el("h2", { class: "block-head" }, t.avatar),

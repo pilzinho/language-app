@@ -183,7 +183,10 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
                    accent: accent.accent, accentAt: accent.accentAt,
                    avatar: avatar.avatar, avatarAt: avatar.avatarAt,
                    autoCheck: autoCheck.autoCheck, autoCheckAt: autoCheck.autoCheckAt,
-                   autoNext: autoNext.autoNext, autoNextAt: autoNext.autoNextAt };
+                   autoNext: autoNext.autoNext, autoNextAt: autoNext.autoNextAt,
+                   // Seen on either side is seen: the earliest real time, 0 only if neither.
+                   welcomedAt: [mine.settings.welcomedAt, theirs.settings.welcomedAt]
+                     .filter(Boolean).sort((x, y) => x - y)[0] ?? 0 };
 
   out.updatedAt = Math.max(mine.updatedAt, theirs.updatedAt);
   return settle(out);
