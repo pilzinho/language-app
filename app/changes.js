@@ -17,7 +17,7 @@ export const CHANGES = [
       "Neu im Konto: „So funktioniert’s“ erklärt dir die App. Unter „Was ist neu“ steht, was sich geändert hat.",
       "„Meine Fragen“ und „Vorgemerkt“ auf der Lektionsseite leuchten in deiner Farbe, wenn dort etwas steht, und sind grau, wenn nicht.",
       "Im Browser auf dem Handy passt die Lektionsseite jetzt ganz auf den Bildschirm.",
-      "Die Filter über den Lektionen kommen erst, wenn es mehr Lektionen gibt.",
+      "Die Filter über den Lektionen kommen erst, wenn es mehr Lektionen gibt. Dafür steht jetzt „Lektionen“ als Überschrift über der Liste.",
       "„Sicherung speichern“ im Konto gibt es nicht mehr. Damit dein Fortschritt sicher ist und auf jedes Gerät mitkommt, leg ein Konto an."
     ]
   },

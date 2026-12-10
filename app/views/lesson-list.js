@@ -30,6 +30,7 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
   return el("div", { class: "screen" },
     statusBar(state, updateReady),
     dailyRound(round, state),
+    el("h2", { class: "section-title" }, t.lessons),
     filtering ? el("nav", { class: "chips", "aria-label": t.lessons },
       FILTERS.map(f => el("button", {
         class: `chip${f.id === active.id ? " chip--on" : ""}`,

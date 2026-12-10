@@ -41,7 +41,9 @@ From the first round of feedback by the learner.
 
 ### Changed
 - The home screen's lesson filters are hidden below five lessons
-  (`FILTERS_FROM` in `app/views/lesson-list.js`).
+  (`FILTERS_FROM` in `app/views/lesson-list.js`). A "Lektionen" heading sits
+  between the day's cards and the lesson list, since without the filters
+  nothing separated the two.
 - The lesson page's two small buttons show whether anything is behind them:
   in the accent (text and edge) when there are questions or bookmarks, a
   greyed "Keine Fragen" / "Nichts vorgemerkt" label that does not open when

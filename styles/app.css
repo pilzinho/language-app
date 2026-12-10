@@ -183,6 +183,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* --- the lesson list ------------------------------------------------------ */
 
+.section-title {
+  /* Extra air above, a line under, and the list pulled up close to it. */
+  margin-top: var(--gap-3);
+  margin-bottom: calc(var(--gap-3) - var(--gap-5));
+  padding-bottom: var(--gap-2);
+  border-bottom: 1px solid var(--surface-2);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-head); line-height: 1.15;
+}
 .lessons { display: flex; flex-direction: column; gap: var(--gap-2); }
 .lesson-head { display: flex; align-items: center; gap: 10px; }
 .lesson-head h3 { flex-grow: 1; font-family: var(--font-text); font-size: var(--t-body); }
