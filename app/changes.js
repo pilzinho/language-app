@@ -1,0 +1,50 @@
+// What is new in each version, for the learner: German, in their words, only
+// what they can notice. Shown under Konto → Was ist neu, newest first.
+//
+// This is interface text kept out of text.js only because it grows with every
+// release; a second language gets a second file of this shape. The developers'
+// list is CHANGELOG.md. tools/release.mjs refuses a version missing from either.
+
+export const CHANGES = [
+  {
+    version: "0.4.0",
+    date: "2026-12-10",
+    lines: [
+      "Das Haus oben rechts bringt dich von überall mit einem Tipp zur Startseite.",
+      "Ein Kapitel sagt jetzt über dem Titel, zu welcher Lektion es gehört.",
+      "Was du falsch hattest, kommt am Ende der Runde noch einmal, unter „Versuch’s nochmal“. Der Balken oben zeigt, welche Fragen richtig und welche falsch waren.",
+      "Das Lesezeichen merkt jetzt eine einzelne Frage vor, nicht mehr die ganze Übung. Deine vorgemerkten Fragen findest du auf der Lektionsseite unter „Vorgemerkt“ und kannst sie dort alle auf einmal üben.",
+      "Neu im Konto: „So funktioniert’s“ erklärt Runden, Wiederholen und Vormerken, und hier unter „Was ist neu“ steht, was sich geändert hat.",
+      "Die Filter über den Lektionen sind ausgeblendet, bis es mehr Lektionen gibt."
+    ]
+  },
+  {
+    version: "0.3.1",
+    date: "2026-12-08",
+    lines: ["Unter dem App-Symbol steht der ganze Name."]
+  },
+  {
+    version: "0.3.0",
+    date: "2026-12-08",
+    lines: [
+      "Neue Lektion: Zweiteilige Präpositionen.",
+      "Ein Avatar zum Aussuchen.",
+      "Antworten zum Antippen werden von selbst geprüft, und nach einer richtigen Antwort geht es auf Wunsch von selbst weiter.",
+      "Eine Lücke kann jetzt mehrere Stellen haben."
+    ]
+  },
+  {
+    version: "0.2",
+    date: "2026-12-01",
+    lines: [
+      "Abzeichen gelten für die ganze Lektion, ein zweiter Versuch bringt halbe Punkte.",
+      "Das Tagesziel wird nur in der Runde gefeiert, die es erreicht hat.",
+      "Viele kleine Verbesserungen an Texten und Farben."
+    ]
+  },
+  {
+    version: "0.1",
+    date: "2026-11-30",
+    lines: ["Die erste Version: Lektionen lesen und üben, Wiederholen, Verlauf, Konto, und die App aufs Handy installieren."]
+  }
+];

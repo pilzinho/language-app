@@ -98,8 +98,11 @@ last release; `--strict` fails. Commits on `scaffold` need no release each.
 
 **Releasing is part of finishing the work, not a separate chore.** When a
 piece of work changes what the learner gets, make the release
-in the same go: pick the number by the rule above, run both commands, and say
-in the reply which version it is and why that number. Changes that never reach
+in the same go: pick the number by the rule above, write the version's entry
+in both changelogs — `CHANGELOG.md` (English, for developers) and
+`app/changes.js` (German, in the learner's words, shown under Konto → Was ist
+neu) — run both commands, and say in the reply which version it is and why that
+number. `release.mjs` refuses a version missing from either changelog. Changes that never reach
 a phone (tools, docs, tests) get no release.
 
 If a release goes wrong after it is live, the kill switch is described at the

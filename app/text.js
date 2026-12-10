@@ -200,6 +200,12 @@ export const t = {
   more: "Mehr",
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
+  help: "So funktioniert’s",
+  helpNote: "Runden, Fehler, Wiederholen und Vormerken",
+  changes: "Was ist neu",
+  changesNote: "Was sich in jeder Version geändert hat",
+  changedOn: day => new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" })
+    .format(new Date(`${day}T12:00:00`)),
   backup: "Sicherung speichern",
   backupNote: "Dein Fortschritt als Datei",
   friends: "Freunde",
@@ -232,6 +238,38 @@ export const t = {
   explainBronze: "Wenn du jede Übung einer Lektion mindestens eine Runde lang geübt hast und 70 % deiner Antworten richtig sind.",
   explainSilver: "Dieselbe Lektion mit 85 % richtig.",
   explainGold: "Dieselbe Lektion mit 95 % richtig.",
+
+  // how it works: one section per heading, one string per paragraph
+  helpSections: [
+    { title: "Eine Lektion", paragraphs: [
+      "Jede Lektion hat zwei Teile: die Grundlagen zum Lesen und die Übungen. Eine Übung öffnet sich, sobald du die Kapitel gelesen hast, auf denen sie aufbaut. Ein Kapitel gilt als gelesen, wenn du unten auf „Verstanden“ tippst.",
+      "Auf der Startseite zeigt dir die zweite Karte, was als Nächstes dran ist: zuerst das nächste Kapitel, dann die nächste Übung."
+    ] },
+    { title: "Eine Runde", paragraphs: [
+      "Eine Runde stellt dir einige Fragen einer Übung, eine nach der anderen. Zuerst kommen die Fragen, die fällig sind, dann ein paar neue. Du antwortest, tippst auf „Prüfen“ und siehst sofort, ob es stimmt, oft mit einer kurzen Erklärung.",
+      "Im Konto kannst du einstellen, dass Antworten zum Antippen von selbst geprüft werden und es nach einer richtigen Antwort von selbst weitergeht."
+    ] },
+    { title: "Versuch’s nochmal", paragraphs: [
+      "Hast du eine Frage falsch, kommt sie am Ende der Runde noch einmal, und zwar genau einmal. Oben steht dann „Versuch’s nochmal“, damit klar ist, dass du diese Frage schon gesehen hast.",
+      "Der Balken oben hat ein Stück je Frage. Richtig wird es in deiner Farbe, falsch blass rot. Beim zweiten Versuch ist die Frage umrandet; schaffst du sie, wird ihr Stück blass in deiner Farbe, sonst kräftig rot.",
+      "Für das Ergebnis der Runde und für den Wiederholungsplan zählt nur der erste Versuch. Der zweite bringt halbe Punkte. Danach ist die Frage für heute erledigt, so bleibt niemand an einer Frage hängen."
+    ] },
+    { title: "Wiederholen", paragraphs: [
+      "Jede Frage hat eine Stufe. Mit jeder richtigen Antwort steigt sie, und der Abstand bis zur nächsten Wiederholung wächst: 1, 2, 4, 7, 14, dann 30 Tage. Eine falsche Antwort setzt die Frage auf die erste Stufe zurück, sie kommt also schon morgen wieder.",
+      "Was heute fällig ist, sammelt die Karte „Wiederholen“ auf der Startseite, aus allen Lektionen gemischt. Was du heute beantwortet hast, kommt frühestens morgen wieder. Nur die erste Antwort eines Tages bringt eine Frage eine Stufe höher: Fünf Runden am selben Abend machen sie nicht sicherer.",
+      "Nach vier richtigen Antworten an verschiedenen Tagen gilt eine Frage als sicher."
+    ] },
+    { title: "Vormerken", paragraphs: [
+      "Mit dem Lesezeichen unten in einer Runde merkst du dir die Frage vor, die gerade gestellt ist. Das ist für Fragen gedacht, die dir immer wieder schwerfallen.",
+      "Deine vorgemerkten Fragen stehen auf der Lektionsseite unter „Vorgemerkt“. Dort kannst du sie alle auf einmal üben, so oft du willst, und mit dem Kreuz wieder von der Liste nehmen."
+    ] },
+    { title: "Meine Fragen", paragraphs: [
+      "Mit dem Fragezeichen in einer Runde schreibst du auf, was dir unklar ist. Die Frage steht danach auf der Lektionsseite unter „Meine Fragen“, damit du sie später stellen kannst."
+    ] },
+    { title: "Punkte, Tagesziel und Serie", paragraphs: [
+      "Für jede richtige Antwort gibt es Punkte. Mit 150 Punkten an einem Tag ist das Tagesziel erreicht, und der Tag zählt für deine Serie. Was die Zahlen, Symbole und Abzeichen genau bedeuten, steht unter „Was bedeutet was?“."
+    ] }
+  ],
 
   // badges
   badge: { bronze: "Bronze", silver: "Silber", gold: "Gold" },

@@ -17,7 +17,7 @@ import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
 import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
-import { account, glossary } from "./views/account.js";
+import { account, glossary, help, changes } from "./views/account.js";
 import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
@@ -79,6 +79,8 @@ function render() {
 
   if (name === "account") {
     if (rest[0] === "glossary") { root.append(glossary()); return; }
+    if (rest[0] === "help") { root.append(help()); return; }
+    if (rest[0] === "changes") { root.append(changes()); return; }
     root.append(account({
       state: app.state,
       lessons: app.lessons,

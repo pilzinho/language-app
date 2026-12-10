@@ -30,10 +30,18 @@ without the browser around it, and starts without a connection.
 You don't need one. Without an account, your progress stays in that browser
 on that device. With one, it follows you to every device you sign in on.
 
+## How it works
+
+In the app, under Konto → *So funktioniert’s*: what a round is, why a wrong
+answer comes back at the end ("Versuch’s nochmal"), how repetition is spaced,
+and how bookmarks work. Direct link:
+https://pilzinho.github.io/language-app/#/account/help
+
 ## Updates
 
 They arrive by themselves: the app notices a new version the next time it
-starts.
+starts. What changed is under Konto → *Was ist neu*, and for developers in
+[CHANGELOG.md](CHANGELOG.md).
 
 ---
 

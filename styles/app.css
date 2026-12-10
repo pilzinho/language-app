@@ -875,6 +875,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .block-note { color: var(--muted); font-size: var(--t-tiny); line-height: 1.4; }
 
+/* The pages of text under the account screen: how it works, what is new. */
+.prose { font-size: 15px; line-height: 1.5; }
+.block-head-note {
+  margin-left: var(--gap-2); color: var(--muted);
+  font-family: var(--font-text); font-weight: 400; font-size: var(--t-small);
+}
+.changes { display: flex; flex-direction: column; gap: var(--gap-2); padding-left: 1.1em; list-style: disc; }
+.changes li { font-size: 15px; line-height: 1.45; }
+.changes li::marker { color: var(--muted); }
+
+/* The version line opens what is new in it. */
+.lesson-code a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 .who { display: flex; align-items: center; gap: var(--gap-3); }
 .avatar {
   width: 52px; height: 52px; flex: none;

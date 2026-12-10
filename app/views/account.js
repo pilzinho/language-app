@@ -10,6 +10,7 @@ import { t } from "../text.js";
 import { ACCENTS, AUTO_NEXT } from "../state.js";
 import { AVATARS } from "../avatars.js";
 import { VERSION } from "../version.js";
+import { CHANGES } from "../changes.js";
 
 function section(title, ...children) {
   return el("section", { class: "block" },
@@ -230,11 +231,43 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
 
     section(t.more,
       el("div", { class: "list" },
+        linkRow({ href: "#/account/help", name: t.help, note: t.helpNote, mark: "book" }),
         linkRow({ href: "#/account/glossary", name: t.glossary, note: t.glossaryNote, mark: "question" }),
+        linkRow({ href: "#/account/changes", name: t.changes, note: t.changesNote, mark: "idea" }),
         linkRow({ onclick: onBackup, name: t.backup, note: t.backupNote, mark: "chart" }),
         linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }))),
 
-    el("p", { class: "lesson-code" }, `${t.version(VERSION)} · ${t.lessonsLoaded(lessons.length)}`));
+    el("p", { class: "lesson-code" },
+      el("a", { href: "#/account/changes" }, t.version(VERSION)),
+      ` · ${t.lessonsLoaded(lessons.length)}`));
+}
+
+/** A page of text under the account screen, with its way back and home. */
+function textPage(title, ...children) {
+  return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: "#/account" }, icon("back", 16), t.account),
+      homeLink()),
+    el("h1", { class: "page-title" }, title),
+    ...children);
+}
+
+/**
+ * How the app works, in more words than the glossary has room for: the place
+ * to point someone who wonders why a question came back.
+ */
+export function help() {
+  return textPage(t.help,
+    ...t.helpSections.map(({ title, paragraphs }) => section(title,
+      ...paragraphs.map(text => el("p", { class: "prose" }, text)))));
+}
+
+/** What changed, newest first, in the learner's words. */
+export function changes() {
+  return textPage(t.changes,
+    ...CHANGES.map(({ version, date, lines }) => section(
+      [t.version(version), el("span", { class: "block-head-note" }, t.changedOn(date))],
+      el("ul", { class: "changes" }, ...lines.map(line => el("li", {}, line))))));
 }
 
 /** Every symbol and word the app uses, in the place people look afterwards. */

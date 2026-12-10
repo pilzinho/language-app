@@ -1,0 +1,138 @@
+# Changelog
+
+What changed in each version of the app, for the people working on it. The
+learner's version of this list, in German and in their words, is
+`app/changes.js`, shown in the app under Konto → Was ist neu.
+
+`tools/release.mjs` refuses a version that has no entry in both files. Write
+the entry as part of the work, not after it.
+
+Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
+number for fixes, the middle one for something new. Commits on `scaffold`
+between releases are not listed one by one.
+
+## 0.4.0 — 2026-12-10
+
+From the first round of feedback by the learner.
+
+### Added
+- A home icon in the top right of every screen whose back link leads
+  somewhere other than home: chapter list, chapter page, exercise list, the
+  lesson's questions and bookmarks, the glossary and the new pages, and the end
+  of a round after an exercise.
+- The chapter page names its lesson above the chapter title. The home
+  screen's "Neu" card opens a chapter directly, past the lesson page, and
+  nothing said which lesson it was.
+- "Versuch's nochmal": a missed question comes back once at the end of the
+  round, under that label, instead of three questions later. The progress
+  bar has a state per question: right, missed (faint wrong colour), being
+  retried (ringed), right on the second try (dimmed accent), wrong twice.
+  Pure logic in `app/run.js` (`retryLater`, `retrying`, `segments`,
+  `retryCount`), tested in `tools/test-run.mjs`.
+- Bookmarks on single questions. Stored in `reminders` under
+  `<lessonId>:<itemKey>`, so `clean` and the merge rules are unchanged. Listed
+  per lesson under "Vorgemerkt" on the lesson page, with a round of all of
+  them (`#/lesson/<id>/marked/run`, `markedRound` in `app/run.js`).
+- "Was ist neu" (`#/account/changes`, from `app/changes.js`) and "So
+  funktioniert's" (`#/account/help`), both under Konto → Mehr. The version
+  line in Konto opens "Was ist neu".
+- This file, and the check in `tools/release.mjs` that both changelogs have
+  an entry for the version being released.
+
+### Changed
+- The home screen's lesson filters are hidden below five lessons
+  (`FILTERS_FROM` in `app/views/lesson-list.js`).
+
+### Removed
+- Bookmarks on whole exercises: the bookmark button, the flag on the exercise
+  list and the "Vorgemerkt" list in Konto. Saved exercise bookmarks
+  (`"3083:u7"`) stay in the stored state and still merge, but match no
+  question and are not shown.
+
+## 0.3.1 — 2026-12-08
+
+### Changed
+- The installed app shows its full name under the icon.
+
+## 0.3.0 — 2026-12-08
+
+The first version served from `main`. (0.2.4 was set on `scaffold` and never
+released.)
+
+### Added
+- Lesson 1032, Zweiteilige Präpositionen.
+- A gap can hold more than one blank; every blank must be right.
+- Avatars: 22 pictures to choose from, shown beside the name and in place of
+  the person glyph.
+- "Automatisch prüfen" checks tapped answers by themselves; "Automatisch
+  weiter" moves on after a right answer (off, instant, 3, 5 or 10 seconds).
+
+### Changed
+- The profile (name, avatar, colour) is locked while signed out on a device
+  that belongs to an account. The account screen says an account is optional.
+- App icons: the figure is centred; the browser tab has its own icon.
+
+### Fixed
+- An app opened offline connects to Firebase once it is back online.
+
+## 0.2.3 — 2026-12-01
+
+### Changed
+- The checkmark at the end of a plain round is larger and heavier.
+
+## 0.2.2 — 2026-12-01
+
+### Changed
+- A plain round end shows a quiet checkmark instead of a star.
+
+## 0.2.1 — 2026-12-01
+
+### Changed
+- Shorter round-end buttons, and a shorter note on an exercise that is not
+  open yet.
+
+## 0.2.0 — 2026-12-01
+
+### Changed
+- Only the first answer of a day moves a question up the schedule.
+- The day is counted per device, and the streak is read from the day log.
+- The daily goal is celebrated only in the round that reached it.
+- Badges are for the whole lesson; a second try pays half.
+- Reviewed German wording throughout; all interface strings in `app/text.js`.
+
+### Fixed
+- Progress is never written to the cloud before the remote copy was read.
+- A folded group in a chapter ends at any heading, tip or rule box.
+- Focus survives redraws; sheets and the verdict work with a screen reader;
+  the verdict scrolls into view after Prüfen.
+- Text on and in the accent colour meets AA contrast.
+
+## 0.1.2 — 2026-12-01
+
+### Fixed
+- Progress is not written up before the remote copy has been read.
+- Unselected filters carry `aria-pressed="false"`.
+
+## 0.1.1 — 2026-12-01
+
+### Changed
+- A waiting update shows on whatever screen is open, except during a round.
+
+## 0.1.0 — 2026-11-30
+
+The first numbered version.
+
+### Added
+- Lesson 3083 with its chapters and exercises: gaps, choices and sentences
+  built from cards.
+- Spaced repetition with levels of 1, 2, 4, 7, 14 and 30 days; a missed
+  question comes back once in the same round.
+- Home screen with the day's round (Wiederholen, then something new), lesson
+  page, chapter list and sheet, exercise list, the focus run and the round
+  end.
+- History with calendar and list; account screen with the glossary and the
+  colour choice; "Meine Fragen".
+- Sign-in with Firebase, progress mirrored to Firestore and merged across
+  devices.
+- Installable, starts without a network, says when an update is waiting;
+  kill switch in `sw.js`.

@@ -39,6 +39,19 @@ if (was && (i === -1 || now[i] < was[i])) {
   process.exit(1);
 }
 
+// Both changelogs have to say what this version is: the developers' list and
+// the learner's. A release without them is the one nobody can explain later.
+const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
+const changes = readFileSync(join(root, "app/changes.js"), "utf8");
+const missing = [
+  !new RegExp(`^## ${next.replace(/\./g, "\\.")} `, "m").test(changelog) && `CHANGELOG.md has no "## ${next} — <date>" entry`,
+  !changes.includes(`version: "${next}"`) && `app/changes.js has no entry with version: "${next}"`
+].filter(Boolean);
+if (missing.length) {
+  for (const line of missing) console.error(line);
+  process.exit(1);
+}
+
 const eol = sw.includes("\r\n") ? "\r\n" : "\n";
 sw = sw.replace(/const VERSION = "[^"]+";/, `const VERSION = "${next}";`);
 writeFileSync(swPath, sw);

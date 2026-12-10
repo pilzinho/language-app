@@ -49,6 +49,7 @@ const PRECACHE = [
   "styles/app.css",
   "app/answers.js",
   "app/avatars.js",
+  "app/changes.js",
   "app/firebase-config.js",
   "app/firebase.js",
   "app/history.js",
