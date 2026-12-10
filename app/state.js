@@ -33,7 +33,8 @@ export const empty = () => ({
   device: newDevice(),
   questions: {},      // item key -> { level, seen, wrong, dueAt, lastAt }
   chaptersRead: {},   // "3083:g1" -> day it was read
-  reminders: {},      // "3083:u7" -> { at: day | null, changedAt, deletedAt }
+  reminders: {},      // "3083:u1-tpk2" (lesson:item) -> { at: day | null, changedAt, deletedAt }
+                      // before 0.4.0, "3083:u7" (lesson:exercise): kept, no longer shown
   myQuestions: [],    // { id, lessonId, where, text, at } or { id, lessonId, at, deletedAt }
   points: 0,          // derived: pointsBase plus every day in the log
   pointsBase: 0,      // points from before the log counted them per device

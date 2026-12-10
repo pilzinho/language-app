@@ -8,10 +8,10 @@ import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleR
          setAutoCheck, setAutoNext, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
-import { dayRound, lessonStatus, hasRead } from "./progress.js";
+import { dayRound, lessonStatus, hasRead, markKey, markedItems } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
-import { lessonPage, questionList } from "./views/lesson.js";
+import { lessonPage, questionList, markedList } from "./views/lesson.js";
 import { chapterList, chapterPage, chapterSheet, behindQuestion } from "./views/chapters.js";
 import { exerciseList } from "./views/exercises.js";
 import { runScreen, askSheet } from "./views/run.js";
@@ -22,7 +22,7 @@ import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
-import { exerciseRound, dueRound, record, retryLater, retrying, retryCount, segments, finish,
+import { exerciseRound, dueRound, markedRound, record, retryLater, retrying, retryCount, segments, finish,
          advanceDelay } from "./run.js";
 
 const root = document.getElementById("app");
@@ -82,7 +82,6 @@ function render() {
     root.append(account({
       state: app.state,
       lessons: app.lessons,
-      marked: markedExercises(),
       cloud: cloud.state,
       form: app.form,
       // Signed out, the progress on this device still belongs to the account
@@ -172,7 +171,24 @@ function lessonRoute(lesson, rest) {
     return lessonPage({
       lesson,
       status: status(),
-      myQuestions: liveQuestions(app.state).filter(q => String(q.lessonId) === String(lesson.id)).length
+      myQuestions: liveQuestions(app.state).filter(q => String(q.lessonId) === String(lesson.id)).length,
+      marked: markedItems(app.state, lesson).length
+    });
+  }
+
+  if (part === "marked" && arg === "run") {
+    startRun(() => markedRound(app.state, lesson), `#/lesson/${lesson.id}/marked`, { mixed: true });
+    return runView();
+  }
+
+  if (part === "marked") {
+    return markedList({
+      lesson,
+      marked: markedItems(app.state, lesson),
+      onUnmark: item => {
+        update(state => toggleReminder(state, markKey(lesson.id, item.key)));
+        render();
+      }
     });
   }
 
@@ -266,19 +282,6 @@ async function enter(call, failedLabel) {
   render();
 }
 
-/** The exercises a learner has bookmarked, as lesson and exercise. */
-function markedExercises() {
-  const out = [];
-  for (const key of Object.keys(app.state.reminders)) {
-    if (!isReminded(app.state, key)) continue;
-    const [lessonId, exerciseId] = key.split(":");
-    const lesson = app.lessons.find(l => String(l.id) === lessonId);
-    const exercise = lesson?.exercises.find(e => e.id === exerciseId);
-    if (lesson && exercise) out.push({ lesson, exercise });
-  }
-  return out;
-}
-
 /**
  * The progress as a file. Not a feature of the app so much as a way out of
  * it: a browser can drop its storage without asking, and until there is an
@@ -304,7 +307,7 @@ function nextExerciseAfter(lesson, exercise) {
 }
 
 /** Opens a round unless one is already running for this very screen. */
-function startRun(draw, back) {
+function startRun(draw, back, { mixed = false } = {}) {
   // A round in progress survives a detour to a chapter and back, but opening
   // a different exercise has to start a different round.
   if (app.run && app.run.href === location.hash && app.run.at < app.run.queue.length) return;
@@ -317,7 +320,10 @@ function startRun(draw, back) {
         attempts: new Map(),                     // index -> how often asked
         outcomes: new Map(),                     // index -> [right?, right?]
         response: null, result: null, earned: 0, right: 0,
-        href: location.hash, back
+        href: location.hash, back,
+        // A round of bookmarked questions may come from one exercise, but it
+        // is not a round of that exercise: no best round, no "next exercise".
+        mixed
       }
     : null;
 }
@@ -347,7 +353,7 @@ function runView() {
   const run = app.run;
   const index = run.queue[run.at];
   const { lesson, exercise, item } = run.items[index];
-  const reminderKey = `${lesson.id}:${exercise.id}`;
+  const reminderKey = markKey(lesson.id, item.key);
 
   const check = () => {
     const attempt = (run.attempts.get(index) ?? 0) + 1;
@@ -414,7 +420,7 @@ function runView() {
       const share = total ? right / total : 0;
       // One exercise can have a best round; a mixed round is not comparable
       // to anything, so it never claims one.
-      const single = new Set(run.items.map(e => e.exercise)).size === 1
+      const single = !run.mixed && new Set(run.items.map(e => e.exercise)).size === 1
         ? run.items[0].exercise : null;
       let isBest = false;
 

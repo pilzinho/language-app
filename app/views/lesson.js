@@ -85,7 +85,48 @@ export function questionList({ lesson, questions, onDelete }) {
       : el("p", { class: "block-note" }, t.noQuestionsYet));
 }
 
-export function lessonPage({ lesson, status, myQuestions }) {
+/**
+ * How a question reads in a list: the sentence with its blanks left open, or
+ * for a sentence to build, the sentence itself — there is nothing else to show.
+ */
+function questionLine(exercise, item) {
+  if (exercise.type === "build") return `${(item.accepted ?? [])[0] ?? ""}${item.question ? "?" : "."}`;
+  return String(item.text ?? "").replace(/\{[^}]*\}/g, "___");
+}
+
+/**
+ * The questions bookmarked in a round, kept with their lesson like the
+ * questions written down. One button practises all of them; each can be
+ * taken off the list on its own.
+ */
+export function markedList({ lesson, marked, onUnmark }) {
+  return el("div", { class: "screen" },
+    el("header", { class: "topbar" },
+      el("a", { class: "back", href: `#/lesson/${lesson.id}` },
+        icon("back", 16), displayTitle(lesson)),
+      homeLink()),
+    el("h1", { class: "page-title" }, t.markedSection),
+
+    marked.length
+      ? [
+          el("a", { class: "card card--accent jump", href: `#/lesson/${lesson.id}/marked/run` },
+            el("span", { class: "jump-body" },
+              el("h2", {}, t.practiseMarked),
+              el("p", {}, t.questionCount(marked.length))),
+            icon("forward", 19)),
+          el("div", { class: "list" },
+            ...marked.map(({ exercise, item }) => el("div", { class: "row row--question" },
+              el("span", { class: "row-body" },
+                el("p", { class: "question-text" }, questionLine(exercise, item)),
+                el("p", { class: "row-note" }, exercise.shortTitle || exercise.title)),
+              el("button", { class: "tool-round", type: "button", "aria-label": t.unmark,
+                             onclick: () => onUnmark(item) },
+                icon("close", 16)))))
+        ]
+      : el("p", { class: "block-note" }, t.nothingMarked));
+}
+
+export function lessonPage({ lesson, status, myQuestions, marked = 0 }) {
   return el("div", { class: "screen screen--lesson" },
     el("header", { class: "topbar" },
       el("a", { class: "back", href: "#/" }, icon("back", 16), t.lessons),
@@ -128,7 +169,10 @@ export function lessonPage({ lesson, status, myQuestions }) {
       el("a", { class: "tool", href: `#/lesson/${lesson.id}/questions` },
         icon("question", 15),
         // At zero the number would only say that there is nothing to see.
-        myQuestions > 0 ? `${t.myQuestions} ${myQuestions}` : t.myQuestions)),
+        myQuestions > 0 ? `${t.myQuestions} ${myQuestions}` : t.myQuestions),
+      el("a", { class: "tool", href: `#/lesson/${lesson.id}/marked` },
+        icon("bookmark", 15),
+        marked > 0 ? `${t.markedSection} ${marked}` : t.markedSection)),
 
     el("p", { class: "lesson-code" }, lesson.code));
 }

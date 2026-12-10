@@ -5,7 +5,24 @@ import { dayOf, isDue, hasOpenMistake, isSettled } from "./scheduler.js";
 import { isReminded } from "./state.js";
 
 const chapterKey = (lessonId, chapterId) => `${lessonId}:${chapterId}`;
-const exerciseKey = (lessonId, exerciseId) => `${lessonId}:${exerciseId}`;
+
+/**
+ * A bookmark is on one question: the lesson and the item's key. Until 0.4.0 a
+ * bookmark was on a whole exercise ("3083:u7"); those entries are still in
+ * saved states but match no question, so they are simply not shown.
+ */
+export const markKey = (lessonId, itemKey) => `${lessonId}:${itemKey}`;
+
+/** The bookmarked questions of a lesson, in the order of the lesson. */
+export function markedItems(state, lesson) {
+  const out = [];
+  for (const exercise of lesson.exercises) {
+    for (const item of exercise.items) {
+      if (isReminded(state, markKey(lesson.id, item.key))) out.push({ exercise, item });
+    }
+  }
+  return out;
+}
 
 export const hasRead = (state, lessonId, chapterId) =>
   !!state.chaptersRead[chapterKey(lessonId, chapterId)];
@@ -41,8 +58,6 @@ export function exerciseStatus(state, lesson, exercise, today = dayOf()) {
 
   return {
     seen, settled, due, open, share, secure, available,
-    reminder: isReminded(state, exerciseKey(lesson.id, exercise.id))
-      ? state.reminders[exerciseKey(lesson.id, exercise.id)] : null,
     unseen: exercise.items.length - seen
   };
 }

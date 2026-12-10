@@ -304,7 +304,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    a flag the learner set, the fact that something is done, and the chevron
    that only says the row leads somewhere. */
 .row .icon { flex: none; }
-.row-flag { display: flex; color: var(--celebrate); }
 .row-done { display: flex; color: var(--accent); }
 .row-go { display: flex; color: var(--faint); }
 

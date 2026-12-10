@@ -6,7 +6,7 @@
 import { drawRound, answer as reschedule, blank, dayOf, isDue, DAILY_GOAL } from "./scheduler.js";
 import { scoreAnswer, logDay } from "./state.js";
 import { currentStreak } from "./history.js";
-import { badgeFor, hasRead } from "./progress.js";
+import { badgeFor, hasRead, markedItems } from "./progress.js";
 import { check, same } from "./answers.js";
 
 /**
@@ -53,6 +53,16 @@ export function exerciseRound(state, lesson, exercise, today = dayOf()) {
     allowNew: available(state, lesson, exercise)
   });
   return entries(lesson, exercise, items);
+}
+
+/**
+ * The bookmarked questions of one lesson, all of them, in lesson order. A
+ * question is bookmarked because it kept going wrong; practising it on demand
+ * is the point, so it is asked whether it is due or not.
+ */
+export function markedRound(state, lesson) {
+  return markedItems(state, lesson)
+    .flatMap(({ exercise, item }) => entries(lesson, exercise, [item]));
 }
 
 /**

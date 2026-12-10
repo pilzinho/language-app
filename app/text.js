@@ -59,6 +59,8 @@ export const t = {
   noQuestionsYet: "Mit dem Fragezeichen in einer Übung schreibst du eine Frage auf. Sie erscheint dann hier.",
   toTheExercise: "Zur Übung",
   deleteQuestion: "Frage löschen",
+  practiseMarked: "Vorgemerkte üben",
+  unmark: "Nicht mehr vormerken",
 
   // chapters and exercises
   exercises: "Übungen",
@@ -194,7 +196,7 @@ export const t = {
   autoNextNote: "Nur bei richtiger Antwort",
   autoNextName: { off: "Aus", instant: "Sofort", 3: "3 s", 5: "5 s", 10: "10 s" },
   markedSection: "Vorgemerkt",
-  nothingMarked: "Mit dem Lesezeichen-Symbol legst du eine Übung hier ab.",
+  nothingMarked: "Mit dem Lesezeichen in einer Übung merkst du dir eine Frage vor. Sie erscheint dann hier, und du kannst alle vorgemerkten Fragen auf einmal üben.",
   more: "Mehr",
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
@@ -214,7 +216,7 @@ export const t = {
   explainRepeat: "Fragen, die heute wieder dran sind. Was du heute beantwortest, kommt frühestens morgen zurück.",
   explainBasics: "Die Kapitel zum Lesen. Sie schalten die Übungen frei, die darauf aufbauen.",
   explainPractise: "Die Übungen der Lektion.",
-  explainRemind: "Legt eine Übung auf die Liste im Konto, damit du sie wiederfindest.",
+  explainRemind: "Merkt die Frage vor, die gerade gestellt ist. Du findest sie auf der Lektionsseite unter „Vorgemerkt“ und kannst dort alle vorgemerkten Fragen üben.",
   explainAsk: "Schreibt eine Frage auf, die du später stellen willst.",
   explainHistory: "Der Kalender: an welchen Tagen du geübt hast.",
   barWord: "Der Balken",

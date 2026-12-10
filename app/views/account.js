@@ -9,7 +9,6 @@ import { el, icon, medal, avatar, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { ACCENTS, AUTO_NEXT } from "../state.js";
 import { AVATARS } from "../avatars.js";
-import { displayTitle } from "../lessons.js";
 import { VERSION } from "../version.js";
 
 function section(title, ...children) {
@@ -182,7 +181,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
                      disabled: form.busy ? "" : null, onclick: onSignIn }, t.signInNow)));
 }
 
-export function account({ state, lessons, marked, cloud, form, profileLocked = false,
+export function account({ state, lessons, cloud, form, profileLocked = false,
                           onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onBackup, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
@@ -228,19 +227,6 @@ export function account({ state, lessons, marked, cloud, form, profileLocked = f
 
     section(t.practiceSettings,
       practiceSettings(state.settings, onAutoCheck, onAutoNext, profileLocked)),
-
-    section(t.markedSection,
-      marked.length
-        ? el("div", { class: "list" },
-            ...marked.map(({ lesson, exercise }) => el("a", {
-              class: "row", href: `#/lesson/${lesson.id}/run/${exercise.id}`
-            },
-              el("span", { class: "tool-mark" }, icon("bookmark", 19)),
-              el("span", { class: "row-body" },
-                el("p", { class: "row-title" }, exercise.shortTitle || exercise.title),
-                el("p", { class: "row-note" }, displayTitle(lesson))),
-              el("span", { class: "row-go" }, icon("forward", 16)))))
-        : el("p", { class: "block-note" }, t.nothingMarked)),
 
     section(t.more,
       el("div", { class: "list" },
