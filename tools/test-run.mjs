@@ -3,7 +3,8 @@
 // tapping left to right answers the question, and a round so full of due
 // questions that nothing new ever gets in.
 
-import { shuffleCards, dueRound, advanceDelay, INSTANT_MS } from "../app/run.js";
+import { shuffleCards, dueRound, advanceDelay, INSTANT_MS, retryLater, retrying, retryCount,
+         segments } from "../app/run.js";
 import { same } from "../app/answers.js";
 import { drawRound, answer, isDue, addDays } from "../app/scheduler.js";
 import lesson from "../lessons/3083.js";
@@ -148,6 +149,45 @@ const total = builds.flatMap(e => e.items).length;
   is(advanceDelay({ autoNext: "instant" }, why, right), INSTANT_MS, "instant is just the verdict");
   is(advanceDelay({ autoNext: 10 }, {}, right), INSTANT_MS, "nothing to read, so no waiting");
   is(advanceDelay({}, why, right), null, "an old copy without the setting waits");
+}
+
+// --- missed questions come back at the end, once ----------------------------
+// Played the way main.js plays it: answer, then move on, a miss going to the
+// back of the queue on its first try only.
+{
+  const play = answers => {
+    const run = { items: [0, 1, 2, 3], queue: [0, 1, 2, 3], at: 0,
+                  attempts: new Map(), outcomes: new Map() };
+    const seen = [];
+    const bars = [];
+    for (const correct of answers) {
+      const index = run.queue[run.at];
+      seen.push(index);
+      const attempt = (run.attempts.get(index) ?? 0) + 1;
+      run.attempts.set(index, attempt);
+      run.outcomes.set(index, [...(run.outcomes.get(index) ?? []), correct]);
+      bars.push(segments(run).join(" "));
+      if (!correct && attempt === 1) run.queue = retryLater(run.queue, index);
+      run.at += 1;
+    }
+    return { run, seen, bars };
+  };
+
+  const { run, seen, bars } = play([true, false, true, false, true, false]);
+  is(seen, [0, 1, 2, 3, 1, 3], "every question once, then the two missed ones, in order");
+  is(run.at, run.queue.length, "and then the round is over: a second miss does not come back");
+  is(bars[1], "right missed open open", "a miss fills its segment at once");
+  is(bars[4], "right fixed right missed", "right on the second try");
+  is(bars[5], "right fixed right wrong", "wrong on the second try");
+
+  const half = { ...run, at: 4 };
+  ok(retrying(half) && !retrying({ ...run, at: 3 }), "the second part starts after the first pass");
+  half.outcomes = new Map([[0, [true]], [1, [false]], [2, [true]], [3, [false]]]);
+  is(segments(half), ["right", "current", "right", "missed"], "the question tried again is marked");
+  is(retryCount(half), { at: 1, of: 2 }, "first of two tries again");
+
+  const clean = play([true, true, true, true]);
+  is(clean.seen, [0, 1, 2, 3], "a round without a miss has no second part");
 }
 
 if (failed) { console.error(`\n${failed} of ${ran} checks failed`); process.exit(1); }

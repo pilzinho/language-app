@@ -8,14 +8,16 @@ import { el, icon } from "../ui.js";
 import { t } from "../text.js";
 import { modeOf, gapParts, gapAnswers, gapMarks, tapBank, optionsOf, same, solutionOf, checksItself } from "../answers.js";
 
-/** The segmented bar: one segment per question, so progress is countable. */
-function steps(total, done) {
-  const bar = el("div", { class: "steps", role: "img",
-                          "aria-label": t.answeredOf(done, total) });
-  for (let i = 0; i < total; i += 1) {
-    bar.append(el("span", { class: i < done ? "step step--done" : "step" }));
-  }
-  return bar;
+/**
+ * The segmented bar: one segment per question, so progress is countable. A
+ * segment fills as soon as its question is answered, right or wrong, so the
+ * bar always moves on; a wrong answer fills it faintly in the colour for
+ * wrong. In the second part the question being tried again is ringed, and its
+ * segment takes the colour of how the second try went.
+ */
+function steps(states, label) {
+  return el("div", { class: "steps", role: "img", "aria-label": label },
+    ...states.map(state => el("span", { class: `step step--${state}` })));
 }
 
 /**
@@ -192,7 +194,7 @@ function countdown(button, ms, onDone) {
   };
 }
 
-export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded,
+export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded,
                             autoCheck = false, countdownMs = null, onStopCountdown = () => {} }) {
   const { items, queue, at, response, result } = run;
   const index = queue[at];
@@ -201,7 +203,7 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
   const comesBack = result && !result.correct && run.attempts.get(index) === 1;
   // The bar has one segment per question, not per answer: a question that
   // comes back does not make the round look longer than it is.
-  const done = run.finished.size;
+  const answered = bar.filter(state => state !== "open").length;
   const mode = modeOf(exercise, item);
   // Prüfen wakes up only once every blank has something in it.
   const blanks = mode === "pick" || mode === "type" ? gapAnswers(item).length : 0;
@@ -298,12 +300,16 @@ export function runScreen({ run, onRespond, onType, onCheck, onNext, onLeave, on
     el("header", { class: "run-top" },
       el("button", { class: "tool-round tool-round--solid", type: "button",
                      "aria-label": t.leaveExercise, onclick: onLeave }, icon("close", 17)),
-      steps(items.length, done),
-      el("span", { class: "run-count" }, `${done}/${items.length}`)),
+      steps(bar, retry ? t.retryOf(retry.at, retry.of) : t.answeredOf(answered, items.length)),
+      el("span", { class: "run-count" },
+        retry ? `${retry.at}/${retry.of}` : `${answered}/${items.length}`)),
 
     // Which exercise this is. In a mixed day's round it changes from question
     // to question, and that is the point: it says what kind of thing is asked.
     el("div", { class: "run-head" },
+      // Said on every question of the second part, so a question seen before
+      // is never taken for a mistake in the round.
+      retry ? el("p", { class: "run-retry" }, icon("repeat", 15), t.tryAgain) : null,
       el("p", { class: "run-title" }, exercise.shortTitle || exercise.title),
       el("p", { class: "run-instruction" }, exercise.instruction)),
 

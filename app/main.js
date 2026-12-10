@@ -22,7 +22,8 @@ import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
 import { monthOf } from "./history.js";
-import { exerciseRound, dueRound, record, reinsert, finish, advanceDelay } from "./run.js";
+import { exerciseRound, dueRound, record, retryLater, retrying, retryCount, segments, finish,
+         advanceDelay } from "./run.js";
 
 const root = document.getElementById("app");
 
@@ -314,7 +315,7 @@ function startRun(draw, back) {
         queue: items.map((_, i) => i),           // the order to ask them in
         at: 0,
         attempts: new Map(),                     // index -> how often asked
-        finished: new Set(),                     // index -> done with for today
+        outcomes: new Map(),                     // index -> [right?, right?]
         response: null, result: null, earned: 0, right: 0,
         href: location.hash, back
       }
@@ -355,6 +356,8 @@ function runView() {
       run.result = record(state, run.items[index], run.response, undefined,
                           { schedule: attempt === 1 });
       run.countdown = advanceDelay(state.settings, item, run.result);
+      // Inside the update, which redraws: set afterwards, the bar lagged a step.
+      run.outcomes.set(index, [...(run.outcomes.get(index) ?? []), run.result.correct]);
     });
     run.earned += run.result.earned;
     if (run.result.correct && attempt === 1) run.right += 1;
@@ -367,6 +370,8 @@ function runView() {
 
   return runScreen({
     run,
+    bar: segments(run),
+    retry: retrying(run) ? retryCount(run) : null,
     reminded: isReminded(app.state, reminderKey),
     autoCheck: app.state.settings.autoCheck,
     countdownMs: run.result ? run.countdown ?? null : null,
@@ -391,12 +396,10 @@ function runView() {
     onType: value => { run.response = value; },
     onCheck: check,
     onNext: () => {
-      // A miss comes back once, a few questions later. After that the question
-      // is done for today whatever happened, so nobody gets stuck on one.
+      // A miss comes back once, at the end of the round. After that the
+      // question is done for today whatever happened, so nobody gets stuck.
       if (!run.result.correct && run.attempts.get(index) === 1) {
-        run.queue = reinsert(run.queue, run.at, index);
-      } else {
-        run.finished.add(index);
+        run.queue = retryLater(run.queue, index);
       }
 
       run.countdown = null;

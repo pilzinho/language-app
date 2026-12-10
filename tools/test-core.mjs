@@ -6,7 +6,7 @@ import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
 import { empty, clean, startDay, scoreAnswer, logDay, VERSION } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound, badgeFor } from "../app/progress.js";
-import { reinsert, finish } from "../app/run.js";
+import { retryLater, finish } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
 
 let failed = 0, ran = 0;
@@ -232,10 +232,10 @@ for (const level of [0, 1, 2, 3, 4, 5, 6]) {
   }
 }
 
-// --- a missed question comes back inside the round --------------------------
-is(reinsert([0, 1, 2, 3, 4], 0, 0), [0, 1, 2, 0, 3, 4], "three questions later, not straight away");
-is(reinsert([0, 1, 2], 2, 2), [0, 1, 2, 2], "near the end it simply goes last");
-is(reinsert([0], 0, 0), [0, 0], "a round of one still repeats once");
+// --- a missed question comes back inside the round, at its end ---------------
+// The whole second part is played through in test-run.mjs.
+is(retryLater([0, 1, 2, 3, 4], 0), [0, 1, 2, 3, 4, 0], "after every other question");
+is(retryLater([0], 0), [0, 0], "a round of one still repeats once");
 
 // --- the day's round --------------------------------------------------------
 const round = dayRound(p, [lesson], TODAY);

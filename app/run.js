@@ -107,14 +107,45 @@ export function record(state, { lesson, exercise, item }, response, today = dayO
 }
 
 /**
- * Where a missed question goes back into the round: a few questions later,
- * never straight away. Asked again immediately it only tests whether the
- * answer is still on the screen.
+ * Where a missed question goes back into the round: to the end, after every
+ * question has had its first turn. The round then has two parts that can be
+ * told apart — the first pass, which says what was known, and "Versuch's
+ * nochmal", which is plainly a second try. Slipped back in a few questions
+ * later, a missed question looked like a new one asked twice by mistake.
  */
-export function reinsert(queue, at, index, gap = 3) {
-  const next = [...queue];
-  next.splice(Math.min(at + gap, next.length), 0, index);
-  return next;
+export const retryLater = (queue, index) => [...queue, index];
+
+/**
+ * Whether the round is in its second part. The first pass asks every question
+ * once, in order, so it is exactly as long as the round has questions.
+ */
+export const retrying = run => run.at >= run.items.length;
+
+/**
+ * One state per question, for the segmented bar, in the order of the first
+ * pass. `outcomes` maps a question to its answers so far, right or wrong.
+ *
+ *   open      not answered yet
+ *   right     right the first time
+ *   missed    wrong the first time, its second try still to come
+ *   current   the second try being asked now
+ *   fixed     wrong, then right on the second try
+ *   wrong     wrong both times
+ */
+export function segments(run) {
+  const now = retrying(run) ? run.queue[run.at] : null;
+  return run.items.map((_, index) => {
+    const [first, second] = run.outcomes.get(index) ?? [];
+    if (first === undefined) return "open";
+    if (first) return "right";
+    if (second === undefined) return index === now ? "current" : "missed";
+    return second ? "fixed" : "wrong";
+  });
+}
+
+/** Where the second part stands: the how-manyth try this is, of how many. */
+export function retryCount(run) {
+  return { at: run.at - run.items.length + 1, of: run.queue.length - run.items.length };
 }
 
 /**

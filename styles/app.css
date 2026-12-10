@@ -534,7 +534,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .steps { flex-grow: 1; display: flex; gap: 3px; }
 .step { flex: 1 1 0; height: 5px; border-radius: var(--r-round); background: var(--surface-2); }
-.step--done { background: var(--accent); }
+/* Right fills in the working colour; right only on the second try is the
+   same colour, dimmer, as it pays half. A miss fills faintly in the colour for
+   wrong until its second try, which is ringed while it is asked. Wrong twice
+   stays wrong at full strength. */
+.step--right { background: var(--accent); }
+.step--fixed { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+.step--missed, .step--current { background: color-mix(in srgb, var(--wrong) 60%, var(--surface-2)); }
+.step--current { outline: 1.5px solid var(--ink); outline-offset: 1.5px; }
+.step--wrong { background: var(--wrong); }
+
+/* The second part of a round, named above the exercise on every question. */
+.run-retry {
+  display: flex; align-items: center; gap: 6px; margin-bottom: var(--gap-2);
+  color: var(--accent-ink); font-size: var(--t-small); font-weight: 700;
+}
 .run-count { color: var(--muted); font-size: var(--t-small); font-weight: 700; }
 
 .run-head { padding: 22px 6px 0; }
