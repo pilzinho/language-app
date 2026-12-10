@@ -13,28 +13,36 @@ const FILTERS = [
   { id: "mistakes", label: t.withMistakes, keep: s => s.withMistakes > 0 }
 ];
 
+/**
+ * Below this many lessons the filters are not shown. With two lessons they
+ * hardly ever leave anything out, and they cost the space under the day's
+ * cards. They come back by themselves once the list is long enough to search.
+ */
+export const FILTERS_FROM = 5;
+
 export function lessonList({ state, lessons, filter = "all", onFilter, updateReady = false }) {
   const round = dayRound(state, lessons);
   const statuses = new Map(lessons.map(l => [l.id, lessonStatus(state, l)]));
-  const active = FILTERS.find(f => f.id === filter) ?? FILTERS[0];
+  const filtering = lessons.length >= FILTERS_FROM;
+  const active = (filtering && FILTERS.find(f => f.id === filter)) || FILTERS[0];
   const shown = lessons.filter(l => active.keep(statuses.get(l.id)));
 
   return el("div", { class: "screen" },
     statusBar(state, updateReady),
     dailyRound(round, state),
-    el("nav", { class: "chips", "aria-label": t.lessons },
+    filtering ? el("nav", { class: "chips", "aria-label": t.lessons },
       FILTERS.map(f => el("button", {
-        class: `chip${f.id === filter ? " chip--on" : ""}`,
+        class: `chip${f.id === active.id ? " chip--on" : ""}`,
         type: "button",
         // A string: el() drops a plain `false`, which would leave the other
         // filters without any pressed state for a screen reader to announce.
-        "aria-pressed": String(f.id === filter),
+        "aria-pressed": String(f.id === active.id),
         // The label is repeated in a data attribute so the CSS can reserve the
         // width of its bold form: selecting a filter must not widen the pill
         // and push the next one sideways.
         "data-label": f.label,
         onclick: () => onFilter(f.id)
-      }, el("span", {}, f.label)))),
+      }, el("span", {}, f.label)))) : null,
     el("ul", { class: "lessons" },
       shown.length
         ? shown.map(l => el("li", {}, lessonCard(l, statuses.get(l.id))))
