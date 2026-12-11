@@ -80,7 +80,6 @@ export const t = {
   close: "Schließen",
   theRule: "Die Regel",
   understood: "Verstanden",
-  nextChapter: i => `Weiter zu Kapitel ${i}`,
   backToQuestion: "Zurück zur Aufgabe",
   // On a greyed exercise: what to read first. Tapping the row opens it.
   opensWith: chapters => chapters.length === 1

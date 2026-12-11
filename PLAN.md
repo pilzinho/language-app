@@ -702,6 +702,13 @@ Ferdis Handy geprüft. Die Tastatur deckt den Fuß weiter zu (siehe „Tippen un
 Tastatur“). In Lektion 1032 ist die Aufgabe zu „Wo oder wohin?“ kürzer, und
 „Artikel nach Präpositionen“ spricht nicht mehr von Klammern.
 
+**0.4.3 (noch nicht auf `main`):** Der Knopf unter jedem Kapitel ist ruhiger:
+grau statt violett, mit violettem Haken, „Verstanden“ fett und danach grau
+„· Kapitel 3“. Vorher stand dort „Verstanden · Weiter zu Kapitel 3“ auf
+Violett; das brach auf Ferdis Handy (größere Systemschrift) mitten im Text um.
+Ferdi hat aus vier Entwürfen diesen gewählt: Der Knopf steht unter jedem
+Kapitel und soll nicht mehr auffallen als der Text.
+
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
 ein oder zwei Testerinnen und Tester. Von hier an bekommt jede Änderung, die bei

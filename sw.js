@@ -17,8 +17,8 @@
 // unregisters. The next load comes straight from the network, as before there
 // was a worker. Set the flag back to false once a fixed worker is ready.
 
-const VERSION = "0.4.2";
-// Fingerprint: 7f6f6447e5a2454c
+const VERSION = "0.4.3";
+// Fingerprint: 19ef7baba87b1338
 
 // GitHub Pages serves every repository of an account from one origin, and the
 // Cache API is per origin, not per path. So every cache carries this prefix,

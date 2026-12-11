@@ -7,6 +7,11 @@
 
 export const CHANGES = [
   {
+    version: "0.4.3",
+    date: "2026-12-11",
+    lines: ["Der Knopf „Verstanden“ unter jedem Kapitel ist ruhiger und kürzer. Er passt jetzt auch auf kleine Handys in eine Zeile."]
+  },
+  {
     version: "0.4.2",
     date: "2026-12-11",
     lines: ["Über der Tastatur erscheint beim Tippen keine Leiste für Passwörter, Karten und Adressen mehr."]

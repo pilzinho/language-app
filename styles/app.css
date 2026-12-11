@@ -911,10 +911,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .chapter-foot { position: sticky; bottom: 0; padding-bottom: var(--gap-2); background: var(--ground); }
 .chapter-foot-row { display: flex; align-items: center; gap: var(--gap-3); }
-/* The question mark takes room from the button, whose label is long
-   ("Verstanden · Weiter zu Kapitel 4"): less side padding keeps it on one
-   line at 390 px. Narrower than that it wraps rather than being cut off. */
+/* The question mark takes room from the button: less side padding keeps
+   "✓ Verstanden · Kapitel 3" on one line, with room for a larger phone font.
+   Narrower than that it wraps rather than being cut off. */
 .chapter-foot-row .button--wide { flex: 1; min-width: 0; padding: 0 var(--gap-3); text-align: center; }
+.chapter-go { gap: var(--gap-2); font-weight: 700; }
+.chapter-go svg { flex: none; color: var(--accent-ink); }
+.chapter-go-note { color: var(--muted); font-weight: 400; }
 .chapter-foot-row .tool-round { width: 54px; height: 54px; }
 .chapter-foot::before {
   content: ""; display: block; height: 18px; margin-top: -18px;

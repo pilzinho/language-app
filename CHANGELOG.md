@@ -11,6 +11,18 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.4.3 — 2026-12-11
+
+### Changed
+- The button under each chapter is quieter: the plain surface of a wide
+  button instead of the accent fill, with an accent tick, "Verstanden" in
+  bold and the next chapter after it in muted text ("✓ Verstanden ·
+  Kapitel 3"). It was "Verstanden · Weiter zu Kapitel 3" on the accent fill,
+  which broke inside its words on a phone with a larger system font once the
+  question mark took room beside it. The shorter label stays on one line at
+  390 px up to a 125 % font. `t.nextChapter` is gone; the label uses
+  `t.chapterNo`.
+
 ## 0.4.2 — 2026-12-11
 
 ### Fixed

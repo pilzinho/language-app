@@ -356,7 +356,10 @@ function lessonRoute(lesson, rest) {
       asked: !!asked,
       backHref: `#/lesson/${lesson.id}/chapters`,
       action: {
-        label: after ? `${t.understood} · ${t.nextChapter(index + 1)}` : t.understood,
+        label: t.understood,
+        // Quieter, after the label: where the button goes next.
+        note: after ? t.chapterNo(index + 1) : null,
+        tick: true,
         // Always the next chapter in order, never the next unread one: the
         // button says where it goes, and a jump backwards would be a lie.
         run: () => {

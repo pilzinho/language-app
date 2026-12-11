@@ -125,8 +125,14 @@ export function chapterPage({ lesson, chapter, action, backHref, backLabel = t.b
                       "aria-label": asked ? t.yourQuestion : t.askAboutThis },
               icon("question", 19))
           : null,
-        el("button", { class: "button button--wide button--primary", type: "button",
-                       onclick: action.run }, action.label))));
+        // A plain surface rather than the accent fill: the button sits under
+        // every chapter, and the text is what the page is for. The tick and
+        // the chapter it leads to keep it reading as the way on.
+        el("button", { class: "button button--wide chapter-go", type: "button",
+                       onclick: action.run },
+          action.tick ? icon("check", 18) : null,
+          action.label,
+          action.note ? el("span", { class: "chapter-go-note" }, `· ${action.note}`) : null))));
 }
 
 /**
