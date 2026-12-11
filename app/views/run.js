@@ -44,14 +44,22 @@ function perBlank(response, blanks) {
 
 function gapSlot({ mode, value, mark, exercise, item, width, n }) {
   if (mode === "type") {
-    const field = el("input", {
-      class: "gap-field", type: "text", value: value ?? "",
+    // An editable span, not an <input>: Chrome on Android puts its autofill
+    // strip (passwords, cards, addresses) over the keyboard for every form
+    // field, autocomplete="off" or not, and an answer is never any of those.
+    const field = el("span", {
+      class: "gap-field", role: "textbox",
       style: { width },
-      autocomplete: "off", autocapitalize: "off", autocorrect: "off",
-      spellcheck: "false", "aria-label": t.yourAnswer,
-      "data-blank": String(n),
-      disabled: mark == null ? null : ""
-    });
+      contenteditable: mark == null ? "plaintext-only" : null,
+      inputmode: "text", enterkeyhint: "go",
+      autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+      "aria-label": t.yourAnswer,
+      "aria-disabled": mark == null ? null : "true",
+      // Named, so a redraw after Prüfen looks for this field (no longer
+      // editable, so it takes no focus) instead of the control at its index.
+      "data-focus": `answer-${n}`,
+      "data-blank": String(n)
+    }, value ?? "");
     if (mark != null) field.classList.add(mark ? "is-right" : "is-wrong");
     return field;
   }
@@ -278,21 +286,36 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
   // Typing has to keep the caret, so it reports the value without a redraw and
   // switches the button here rather than rebuilding the screen on every letter.
   const fields = mode === "type" && !result ? [...middle.querySelectorAll(".gap-field")] : [];
+  const valueOf = f => f.textContent;
+  // Enter checks once every blank is filled, and otherwise moves on to the
+  // next empty one.
+  const enter = () => {
+    if (!action.disabled) { onCheck(); return; }
+    const empty = fields.find(f => valueOf(f).trim() === "");
+    if (empty) empty.focus();
+  };
   for (const field of fields) {
     field.oninput = () => {
-      const values = fields.map(f => f.value);
+      // A field is one line. A line break pasted in becomes a space.
+      if (/[\r\n]/.test(field.textContent)) {
+        field.textContent = field.textContent.replace(/[\r\n]+/g, " ");
+        getSelection()?.collapse(field, field.childNodes.length);
+      }
+      const values = fields.map(valueOf);
       onType(values);
       action.disabled = !filled(values);
     };
-    // Enter checks once every blank is filled, and otherwise moves on to the
-    // next empty one.
     field.onkeydown = event => {
       if (event.key !== "Enter") return;
       event.preventDefault();
-      if (!action.disabled) { onCheck(); return; }
-      const empty = fields.find(f => f.value.trim() === "");
-      if (empty) empty.focus();
+      enter();
     };
+    // Some Android keyboards send Enter only as an input, never as a key.
+    field.addEventListener("beforeinput", event => {
+      if (event.inputType !== "insertParagraph" && event.inputType !== "insertLineBreak") return;
+      event.preventDefault();
+      enter();
+    });
     // Once the keyboard is up it covers the lower half of the screen, so the
     // field is brought into what is left of it.
     field.onfocus = () => setTimeout(() => field.scrollIntoView({ block: "center" }), 300);

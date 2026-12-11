@@ -60,7 +60,7 @@ export default {
         "g2",
         "g3"
       ],
-      "instruction": "Schreib den richtigen Artikel. In Klammern steht das Nomen im Nominativ.",
+      "instruction": "Schreib den richtigen Artikel. Unter dem Satz steht das Nomen im Nominativ.",
       "shortTitle": "Artikel nach Präpositionen",
       "items": [
         {
@@ -284,7 +284,7 @@ export default {
       "needs": [
         "g4"
       ],
-      "instruction": "Wo? (keine Bewegung) → Dativ. Wohin? (Bewegung) → Akkusativ. Schreib den Artikel. Steht in Klammern eine Präposition mit + (zum Beispiel in + das Kino), schreib die Kurzform (ins).",
+      "instruction": "Wo? → Dativ. Wohin? → Akkusativ. Schreib den Artikel oder die Kurzform (ins, im).",
       "shortTitle": "Wo oder wohin?",
       "items": [
         {

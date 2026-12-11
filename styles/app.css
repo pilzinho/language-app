@@ -644,10 +644,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   /* The width comes from the view: the longest word that could land here.
      A field that grows as you type would move the rest of the sentence. */
   display: inline-block;
+  /* One line tall whether empty or not, aligned to the top of the line, so
+     the first letter typed moves nothing. */
+  height: 1lh; vertical-align: top;
+  overflow: hidden; white-space: nowrap;
   padding: 0 4px;
   border: 0; border-bottom: 2px solid var(--accent); border-radius: 0;
   background: transparent; color: var(--accent-ink);
   font: inherit; text-align: center;
+  caret-color: var(--accent-ink);
 }
 .gap-field:focus { outline: none; background: var(--accent-soft); }
 .gap-slot.is-right, .gap-field.is-right { color: var(--right); border-bottom-color: var(--right); }

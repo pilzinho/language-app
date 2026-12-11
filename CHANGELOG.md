@@ -11,6 +11,29 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.4.2 — 2026-12-11
+
+### Fixed
+- The answer field of a typing question is an editable span
+  (`contenteditable="plaintext-only"`, `role="textbox"`) instead of an
+  `<input>`. Chrome on Android put its autofill strip (key, card, location)
+  over the keyboard for every form field, `autocomplete="off"` or not. Enter
+  is also caught as `beforeinput`, for keyboards that send no key event, and
+  a pasted line break becomes a space. The field carries `data-focus`, so the
+  redraw after Prüfen no longer moves the focus to the first tool.
+
+Tried during 0.4.2 and taken out again before release: shrinking the page
+above the keyboard (`interactive-widget=resizes-content`) with a one-row foot
+on short screens. The foot jumped each time the keyboard opened and closed;
+the keyboard's own Enter key checks the answer anyway. The keyboard covers the
+foot, as in 0.4.1.
+
+### Changed
+- Lesson 1032, "Wo oder wohin?": the instruction is cut from 180 to 82
+  characters. It also no longer mentions brackets, which the app never shows.
+- Lesson 1032, "Artikel nach Präpositionen": the instruction says the noun
+  stands under the sentence, where the app shows it, instead of in brackets.
+
 ## 0.4.1 — 2026-12-10
 
 ### Changed

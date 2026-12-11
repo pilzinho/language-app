@@ -697,7 +697,7 @@ function boot() {
 
 /** The scrolling boxes inside a screen, which a redraw would put back to the top. */
 const SCROLLERS = ".run-middle, .sheet-body";
-const FOCUSABLE = "a[href], button, input, textarea, select, summary, [tabindex]";
+const FOCUSABLE = "a[href], button, input, textarea, select, summary, [tabindex], [contenteditable]";
 
 /**
  * Notes, before a redraw, where the learner was: which screen, how far its

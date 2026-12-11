@@ -114,6 +114,10 @@ Die Tastatur lässt sich **nicht** von sich aus öffnen: Mobile Browser tun das 
 
 Ob iOS sich daran hält, zeigt sich erst auf einem echten Gerät. Das gehört zum Ersten, was auszuprobieren ist.
 
+**Die Tastatur deckt den Fuß zu, und das bleibt so** (Entscheidung vom 11.12.2026). Geprüft wird mit der Eingabetaste der Tastatur („Los“/„Go“); danach geht die Tastatur weg und „Weiter“ steht wieder da. Ausprobiert wurde in 0.4.2 die Gegenrichtung: Chrome verkleinert die Seite (`interactive-widget=resizes-content`), und auf niedrigen Bildschirmen rücken die drei runden Knöpfe in eine Reihe neben „Prüfen“. Auf dem Handy wirkte das unruhig, weil der Fuß beim Öffnen und Schließen der Tastatur jedes Mal umspringt, und gebraucht wird er beim Tippen ohnehin nicht. Deshalb wieder heraus.
+
+Das Antwortfeld ist kein `<input>`, sondern ein bearbeitbares `<span>`: Chrome auf Android legt über jedes Formularfeld eine Leiste mit Schlüssel, Karte und Ort, auch mit `autocomplete="off"`.
+
 ### Am Ende einer Runde
 
 Ergebnis, Punkte und Tagesziel — mehr nicht. Was der Wiederholungsplan aus den Antworten gemacht hat, ist Buchhaltung und gehört in die Statistik, nicht in eine Gratulation. Ein großer Ring füllt sich auf das Ergebnis, die Punkte zählen hoch, das Tagesziel schließt sich als zweiter kleiner Ring; Bewegung sparsam und abgeschaltet, wenn das Gerät weniger Bewegung verlangt. Eine Zeile wechselt zwischen den Runden, damit der Bildschirm beim zwanzigsten Mal nicht gleich aussieht.
@@ -690,6 +694,13 @@ ausgeblendet, und im Konto „So funktioniert’s“ und „Was ist neu“. Dazu
 Die Datei-Sicherung im Konto ist weg (siehe „Daten“). „Meine Fragen“ zeigt die Aufgabe zu jeder Frage, eine Frage lässt sich ändern und löschen, und der Knopf daneben übt genau diese Aufgabe (siehe „Fragen stellen“). Neu ist der Willkommensbildschirm, den jeder einmal sieht, auch wer die App schon benutzt (siehe „Die App um die Lektionen herum“). Rückmeldungen kommen vorerst über Ferdi; GitHub-Issues wären sein Werkzeug, nicht
 das der Lernenden. Ein Feedback-Formular im Konto (wie „Ich habe eine Frage“,
 gespeichert in Firestore) ist eine Option für später.
+
+**11. Dezember 2026: Version 0.4.2, auf `main` veröffentlicht.** Das
+Antwortfeld bei Tipp-Aufgaben ist kein Formularfeld mehr, damit Chrome auf
+Android keine Leiste mit Schlüssel, Karte und Ort über die Tastatur legt; auf
+Ferdis Handy geprüft. Die Tastatur deckt den Fuß weiter zu (siehe „Tippen und
+Tastatur“). In Lektion 1032 ist die Aufgabe zu „Wo oder wohin?“ kürzer, und
+„Artikel nach Präpositionen“ spricht nicht mehr von Klammern.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
