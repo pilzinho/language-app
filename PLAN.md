@@ -702,7 +702,7 @@ Ferdis Handy geprüft. Die Tastatur deckt den Fuß weiter zu (siehe „Tippen un
 Tastatur“). In Lektion 1032 ist die Aufgabe zu „Wo oder wohin?“ kürzer, und
 „Artikel nach Präpositionen“ spricht nicht mehr von Klammern.
 
-**0.4.3 (noch nicht auf `main`):** Der Knopf unter jedem Kapitel ist ruhiger:
+**0.4.3, am 11. Dezember 2026 auf `main` veröffentlicht:** Der Knopf unter jedem Kapitel ist ruhiger:
 grau statt violett, mit violettem Haken, „Verstanden“ fett und danach grau
 „· Kapitel 3“. Vorher stand dort „Verstanden · Weiter zu Kapitel 3“ auf
 Violett; das brach auf Ferdis Handy (größere Systemschrift) mitten im Text um.
