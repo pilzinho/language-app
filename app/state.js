@@ -46,7 +46,11 @@ export const empty = () => ({
   best: {},           // exercise id -> best share of a round, 0..1
   settings: { name: "", accent: "violett", avatar: DEFAULT_AVATAR,
               autoCheck: true, autoNext: "off",
+              // The English meaning of a lesson's list word, on tap. Off: the
+              // other testers are German-speaking children.
+              showEnglish: false,
               nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0,
+              showEnglishAt: 0,
               // When the welcome screen was first closed; 0 = not yet. Not a
               // choice but a fact, so it is never set back: once seen on any
               // device, it is seen on all of them.
@@ -195,11 +199,13 @@ export function clean(raw) {
       // A copy from before these two existed gets the defaults.
       autoCheck: typeof raw.settings.autoCheck === "boolean" ? raw.settings.autoCheck : true,
       autoNext: AUTO_NEXT.includes(raw.settings.autoNext) ? raw.settings.autoNext : "off",
+      showEnglish: raw.settings.showEnglish === true,
       nameAt: stamp(raw.settings.nameAt),
       accentAt: stamp(raw.settings.accentAt),
       avatarAt: stamp(raw.settings.avatarAt),
       autoCheckAt: stamp(raw.settings.autoCheckAt),
       autoNextAt: stamp(raw.settings.autoNextAt),
+      showEnglishAt: stamp(raw.settings.showEnglishAt),
       // A copy from before 0.4.0 has none, so everyone sees the welcome once.
       welcomedAt: stamp(raw.settings.welcomedAt)
     };
@@ -413,6 +419,12 @@ export function setAutoNext(state, value, now = Date.now()) {
   if (!AUTO_NEXT.includes(value)) return state;
   state.settings.autoNext = value;
   state.settings.autoNextAt = now;
+  return state;
+}
+
+export function setShowEnglish(state, on, now = Date.now()) {
+  state.settings.showEnglish = !!on;
+  state.settings.showEnglishAt = now;
   return state;
 }
 

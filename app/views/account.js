@@ -49,15 +49,16 @@ function accentPicker(current, onAccent, locked) {
  * How a round behaves: checking by itself, and moving on by itself. Locked
  * with the profile, for the same reason: they are the account's settings.
  */
-function practiceSettings(settings, onAutoCheck, onAutoNext, locked) {
+function practiceSettings(settings, onAutoCheck, onAutoNext, onShowEnglish, locked) {
   const describedBy = locked ? "profile-locked" : null;
-  const toggle = el("button", {
-    class: `switch${settings.autoCheck ? " is-on" : ""}`, type: "button", role: "switch",
-    "aria-checked": String(settings.autoCheck), "aria-labelledby": "auto-check-title",
-    "aria-describedby": describedBy, "data-focus": "auto-check",
+  const toggleFor = (on, id, onChange) => el("button", {
+    class: `switch${on ? " is-on" : ""}`, type: "button", role: "switch",
+    "aria-checked": String(on), "aria-labelledby": `${id}-title`,
+    "aria-describedby": describedBy, "data-focus": id,
     disabled: locked ? "" : null,
-    onclick: locked ? null : () => onAutoCheck(!settings.autoCheck)
+    onclick: locked ? null : () => onChange(!on)
   }, el("span", { class: "switch-knob" }));
+  const toggle = toggleFor(settings.autoCheck, "auto-check", onAutoCheck);
 
   const segments = el("div", { class: "segments", role: "radiogroup",
                                "aria-labelledby": "auto-next-title", "aria-describedby": describedBy },
@@ -79,7 +80,12 @@ function practiceSettings(settings, onAutoCheck, onAutoNext, locked) {
       el("span", { class: "row-body" },
         el("p", { class: "row-title", id: "auto-next-title" }, t.autoNext),
         el("p", { class: "row-note" }, t.autoNextNote)),
-      segments));
+      segments),
+    el("div", { class: "row setting" },
+      el("span", { class: "row-body" },
+        el("p", { class: "row-title", id: "show-english-title" }, t.showEnglish),
+        el("p", { class: "row-note" }, t.showEnglishNote)),
+      toggleFor(settings.showEnglish, "show-english", onShowEnglish)));
 }
 
 /**
@@ -182,7 +188,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 }
 
 export function account({ state, lessons, cloud, form, profileLocked = false,
-                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onForm,
+                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onShowEnglish, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
   const name = state.settings.name;
 
@@ -226,7 +232,7 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
       accentPicker(state.settings.accent, onAccent, profileLocked)),
 
     section(t.practiceSettings,
-      practiceSettings(state.settings, onAutoCheck, onAutoNext, profileLocked)),
+      practiceSettings(state.settings, onAutoCheck, onAutoNext, onShowEnglish, profileLocked)),
 
     section(t.more,
       el("div", { class: "list" },
@@ -298,7 +304,8 @@ export function glossary() {
       entry(el("span", { class: "entry-word" }, "⟳"), t.dueWord, t.explainDue),
       entry(el("span", { class: "entry-word" }, "150"), t.dailyGoalWord, t.explainDailyGoal),
       entry(icon("flame", 22), t.streak, t.explainStreak),
-      entry(el("span", { class: "entry-word" }, "+10"), t.pointsLabel, t.explainPoints)),
+      entry(el("span", { class: "entry-word" }, "+10"), t.pointsLabel, t.explainPoints),
+      entry(el("span", { class: "entry-word" }, "DE"), t.germanyWord, t.explainGermany)),
 
     section(t.badges,
       entry(medal("bronze", 22), t.badge.bronze, t.explainBronze),

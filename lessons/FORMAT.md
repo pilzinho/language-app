@@ -109,6 +109,14 @@ rules grow as each chapter is reviewed; follow them from the first draft.
 `needs` is what gates new questions: an exercise only contributes unseen
 questions once every chapter it names has been read. It never blocks practice.
 
+**The order of the items is the order a learner meets them.** Unseen
+questions are drawn in file order, and a round is not shuffled. Mix the
+answers: never group the items by answer, or the first rounds are all one
+answer and can be tapped through without reading. The checker refuses five
+items in a row with the same answer. Reordering never touches a key.
+Where items carry their own `options`, put the right one in no fixed cycle
+(0, 1, 0, 1 …) and not four times running in the same place.
+
 ## Items
 
 Every item carries a `key` that is **stable forever**. Progress is stored
@@ -140,6 +148,38 @@ word once — case is ignored when comparing, so `Von` and `von` would be two
 chips that are both right.
 
 `why` is shown as the explanation, and next to the example in the chapter sheet.
+
+`gloss` is optional: the one word of the learner's word list that the item is
+built around, with its English meaning. New items name their list word here,
+so `node tools/wordlist.mjs coverage` can count it.
+
+```js
+{ key: "u1-wxeb", text: "Der Hund achtet {auf} jedes Geräusch.", hint: "achten",
+  why: "achten auf + Akkusativ", gloss: { word: "achten", en: "to pay attention" } }
+```
+
+- `word` is the list's own form (`achten`, `Ankunft`, `sich beschweren`), and
+  it must appear in the text, the cards or the hint, where the learner can tap it.
+- It never includes the preposition, and `en` never names one that maps onto
+  the answer ("to think about" → *über*): the meaning must not give the blank away.
+- Items without a list word have no `gloss`.
+
+**Austrian words.** The learner lives in Austria, so a sentence uses the word
+said there: *Topfen*, not *Quark*; *Jänner*, not *Januar*. Where Germany says
+it differently, `inGermany` names the German word, and the app marks the word
+with a small DE and shows "in Deutschland: Quark" on a tap, for everyone,
+English switched on or not. Keys are the words as written in the text, cards
+or hint; values the German word in the same form.
+
+```js
+{ key: "u5-1lyq", text: "{Bis} {auf} den Topfen hat Tim alles gegessen.",
+  gloss: { word: "Topfen", en: "curd cheese" }, inGermany: { "Topfen": "Quark" } }
+```
+
+When the list word is the German one (the list is German), `gloss.word` is
+the Austrian word in the text and `inGermany` leads `coverage` to the list
+entry. Words that are only a little more usual in Germany (*Tschüss*) stay.
+Chapters have no tap: write the Austrian word and leave it at that.
 `question: true` marks a build item whose sentence ends in a question mark.
 
 ## Before committing

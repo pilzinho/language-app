@@ -31,10 +31,10 @@ is(modeOf(ex("u3")), "choice", "a choice is chosen");
 is(modeOf(ex("u8")), "build", "cards are built");
 
 // --- reading a gap ----------------------------------------------------------
-is(gapAnswers(item("u1")), [["über"]], "one spelling");
+is(gapAnswers(item("u1")), [["auf"]], "one spelling");
 is(gapAnswers(item("u7")), [["darauf", "drauf"]], "two spellings, both accepted");
-is(gapParts(item("u1")), ["Er ärgert sich ", " den Stau."], "the sentence around the gap");
-is(gapParts(item("u5")), ["", " wartet ihr schon lange?"], "a gap at the start leaves nothing before it");
+is(gapParts(item("u1")), ["Der Hund achtet ", " jedes Geräusch."], "the sentence around the gap");
+is(gapParts(item("u5")), ["", " wartet ihr?"], "a gap at the start leaves nothing before it");
 
 // --- comparing ---------------------------------------------------------------
 ok(same("über", " Über "), "case and outer spaces do not matter");
@@ -44,30 +44,30 @@ ok(!same("uber", "über"), "but an umlaut does: that is the lesson");
 ok(!same("drauf", "darauf"), "and two different words are two different words");
 
 // --- answering, through the one entry point ---------------------------------
-ok(check(ex("u1"), item("u1"), ex("u1").bank.indexOf("über")), "picking the right word from the bank");
-ok(!check(ex("u1"), item("u1"), ex("u1").bank.indexOf("auf")), "picking a wrong one");
-ok(check(ex("u4"), item("u4"), "den"), "typing the right article");
-ok(check(ex("u4"), item("u4"), "DEN "), "typed sloppily, still right");
-ok(!check(ex("u4"), item("u4"), "dem"), "typing a wrong one");
+ok(check(ex("u1"), item("u1"), ex("u1").bank.indexOf("auf")), "picking the right word from the bank");
+ok(!check(ex("u1"), item("u1"), ex("u1").bank.indexOf("über")), "picking a wrong one");
+ok(check(ex("u4"), item("u4"), "die"), "typing the right article");
+ok(check(ex("u4"), item("u4"), "DIE "), "typed sloppily, still right");
+ok(!check(ex("u4"), item("u4"), "der"), "typing a wrong one");
 ok(check(ex("u7"), item("u7"), "drauf"), "the spoken form counts too");
 ok(check(ex("u3"), item("u3"), 0), "choosing the right option");
 ok(!check(ex("u3"), item("u3"), 1), "choosing the wrong one");
-ok(check(ex("u6"), item("u6"), 1), "a choice with its own options");
-ok(check(ex("u8"), item("u8"), ["Ich", "freue", "mich", "auf den Urlaub"]), "building the first accepted sentence");
-ok(check(ex("u8"), item("u8"), ["Auf den Urlaub", "freue", "ich", "mich"]), "and the other accepted order");
-ok(!check(ex("u8"), item("u8"), ["freue", "ich", "mich", "auf den Urlaub"]), "a wrong order is wrong");
+ok(check(ex("u6"), item("u6"), item("u6").answer), "a choice with its own options");
+ok(check(ex("u8"), item("u8"), ["Ich", "warte", "auf die Nachspeise"]), "building the first accepted sentence");
+ok(check(ex("u8"), item("u8"), ["Auf die Nachspeise", "warte", "ich"]), "and the other accepted order");
+ok(!check(ex("u8"), item("u8"), ["warte", "ich", "auf die Nachspeise"]), "a wrong order is wrong");
 ok(!check(ex("u1"), item("u1"), null), "no answer is not an answer");
 ok(!check(ex("u8"), item("u8"), []), "nor is an empty sentence");
 
 // --- a gap with two blanks ---------------------------------------------------
 // Lesson 1032 u5: both parts of a two-part preposition, from one bank.
 const u5 = twoPart.exercises.find(e => e.id === "u5");
-const apart = u5.items.find(it => it.key === "u5-8w27");    // {Von} nächster Woche {an} …
-const together = u5.items.find(it => it.key === "u5-asj4"); // {Bis} {auf} den Nachtisch …
+const apart = u5.items.find(it => it.text.startsWith("{Von} morgen {an}"));
+const together = u5.items.find(it => it.text.startsWith("{Bis} {auf} den Topfen"));
 const word = w => u5.bank.indexOf(w);
 is(gapAnswers(apart), [["Von"], ["an"]], "one list of spellings per blank");
-is(gapParts(apart), ["", " nächster Woche ", " arbeite ich im Homeoffice."], "n + 1 pieces around n blanks");
-is(gapParts(together), ["", " ", " den Nachtisch hat mir alles geschmeckt."], "blanks side by side");
+is(gapParts(apart), ["", " morgen ", " gibt es mittags eine warme Mahlzeit."], "n + 1 pieces around n blanks");
+is(gapParts(together), ["", " ", " den Topfen hat Tim alles gegessen."], "blanks side by side");
 ok(check(u5, apart, [word("von"), word("an")]), "both blanks right");
 ok(!check(u5, apart, [word("bis"), word("an")]), "first blank wrong");
 ok(!check(u5, apart, [word("von"), word("aus")]), "second blank wrong");
@@ -96,9 +96,9 @@ is(placed, [word("bis"), word("an")], "a freed first blank is the first free one
 is(tapBank(null, 1, 3), [3], "one blank is the same rule with n = 1");
 
 // --- the solution shown after a mistake -------------------------------------
-is(solutionOf(ex("u1"), item("u1")), "über", "the word for a gap");
+is(solutionOf(ex("u1"), item("u1")), "auf", "the word for a gap");
 is(solutionOf(ex("u3"), item("u3")), "Akkusativ", "the option for a choice");
-is(solutionOf(ex("u8"), item("u8")), "Ich freue mich auf den Urlaub", "the sentence for a build");
+is(solutionOf(ex("u8"), item("u8")), "Ich warte auf die Nachspeise", "the sentence for a build");
 
 // --- every item in the lesson can be answered correctly ---------------------
 // The real guard: if any item has no reachable right answer, it is broken data

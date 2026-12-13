@@ -34,13 +34,13 @@ export default {
       "id": "g4",
       "title": "Wechselpräpositionen: Akkusativ oder Dativ",
       "difficulty": "medium",
-      "html": "<p>Schau dir diese zwei Sätze an:</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">Wo?</div><div><p>Das Buch liegt <b>auf dem</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">Wohin?</div><div><p>Ich lege das Buch <b>auf den</b> Tisch.</p></div></div>\n</div>\n<p>Dieselbe Präposition, aber einmal <span class=\"k dat\">Dativ</span> und einmal <span class=\"k akk\">Akkusativ</span>. Das gibt es bei neun Präpositionen: <b>an, auf, hinter, in, neben, über, unter, vor, zwischen</b>. Sie heißen <b>Wechselpräpositionen</b>.</p>\n<div class=\"rule\">\n  <p><b>Wo?</b> Etwas ist an einem Ort → <span class=\"k dat\">Dativ</span></p>\n  <p><b>Wohin?</b> Etwas kommt an einen Ort → <span class=\"k akk\">Akkusativ</span></p>\n</div>\n<h3>Alle neun</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">an</div><div><p><span class=\"lab show\">Wo?</span>Das Bild hängt <b>an der</b> Wand.</p><p><span class=\"lab show\">Wohin?</span>Ich hänge das Bild <b>an die</b> Wand.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">auf</div><div><p><span class=\"lab show\">Wo?</span>Die Tasse steht <b>auf dem</b> Tisch.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle die Tasse <b>auf den</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">hinter</div><div><p><span class=\"lab show\">Wo?</span>Der Garten ist <b>hinter dem</b> Haus.</p><p><span class=\"lab show\">Wohin?</span>Die Katze läuft <b>hinter das</b> Haus.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">in</div><div><p><span class=\"lab show\">Wo?</span>Die Milch ist <b>in der</b> Küche.</p><p><span class=\"lab show\">Wohin?</span>Ich bringe die Milch <b>in die</b> Küche.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">neben</div><div><p><span class=\"lab show\">Wo?</span>Der Stuhl steht <b>neben dem</b> Schrank.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle den Stuhl <b>neben den</b> Schrank.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">über</div><div><p><span class=\"lab show\">Wo?</span>Die Lampe hängt <b>über dem</b> Tisch.</p><p><span class=\"lab show\">Wohin?</span>Ich hänge die Lampe <b>über den</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">unter</div><div><p><span class=\"lab show\">Wo?</span>Der Hund schläft <b>unter dem</b> Bett.</p><p><span class=\"lab show\">Wohin?</span>Der Hund kriecht <b>unter das</b> Bett.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">vor</div><div><p><span class=\"lab show\">Wo?</span>Das Auto steht <b>vor der</b> Tür.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle das Auto <b>vor die</b> Tür.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zwischen</div><div><p><span class=\"lab show\">Wo?</span>Die Bank steht <b>zwischen den</b> Bäumen.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle die Bank <b>zwischen die</b> Bäume.</p></div></div>\n</div>\n<h3>Die Verben helfen</h3>\n<p>Mia kommt nach Hause. Sie <b>legt</b> ihr Handy auf den Tisch, <b>stellt</b> die Tasche neben den Schrank und <b>setzt</b> sich auf das Sofa.</p>\n<p>Jetzt <b>liegt</b> das Handy auf dem Tisch, die Tasche <b>steht</b> neben dem Schrank, und Mia <b>sitzt</b> auf dem Sofa.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">Wohin?</div><div><p>legen, stellen, setzen, hängen <span class=\"k akk\">Akkusativ</span></p><p class=\"m\">Jemand bringt etwas an einen Ort.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">Wo?</div><div><p>liegen, stehen, sitzen, hängen <span class=\"k dat\">Dativ</span></p><p class=\"m\">Etwas ist schon dort.</p></div></div>\n</div>\n<p><em>hängen</em> gibt es zweimal: <em>Ich hänge das Bild <b>an die</b> Wand.</em> – <em>Das Bild hängt <b>an der</b> Wand.</em></p>\n<p class=\"tip\"><b>Schau genau hin:</b> <em>Der Hund rennt <b>auf der</b> Wiese hin und her.</em> Er bewegt sich, aber er bleibt auf der Wiese. Er kommt nicht an einen neuen Ort. Darum fragst du <b>Wo?</b> → Dativ.</p>"
+      "html": "<p>Schau dir diese zwei Sätze an:</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">Wo?</div><div><p>Das Buch liegt <b>auf dem</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">Wohin?</div><div><p>Ich lege das Buch <b>auf den</b> Tisch.</p></div></div>\n</div>\n<p>Dieselbe Präposition, aber einmal <span class=\"k dat\">Dativ</span> und einmal <span class=\"k akk\">Akkusativ</span>. Das gibt es bei neun Präpositionen: <b>an, auf, hinter, in, neben, über, unter, vor, zwischen</b>. Sie heißen <b>Wechselpräpositionen</b>.</p>\n<div class=\"rule\">\n  <p><b>Wo?</b> Etwas ist an einem Ort → <span class=\"k dat\">Dativ</span></p>\n  <p><b>Wohin?</b> Etwas kommt an einen Ort → <span class=\"k akk\">Akkusativ</span></p>\n</div>\n<h3>Alle neun</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">an</div><div><p><span class=\"lab show\">Wo?</span>Das Bild hängt <b>an der</b> Wand.</p><p><span class=\"lab show\">Wohin?</span>Ich hänge das Bild <b>an die</b> Wand.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">auf</div><div><p><span class=\"lab show\">Wo?</span>Die Tasse steht <b>auf dem</b> Tisch.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle die Tasse <b>auf den</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">hinter</div><div><p><span class=\"lab show\">Wo?</span>Der Garten ist <b>hinter dem</b> Haus.</p><p><span class=\"lab show\">Wohin?</span>Die Katze läuft <b>hinter das</b> Haus.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">in</div><div><p><span class=\"lab show\">Wo?</span>Die Milch ist <b>in der</b> Küche.</p><p><span class=\"lab show\">Wohin?</span>Ich bringe die Milch <b>in die</b> Küche.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">neben</div><div><p><span class=\"lab show\">Wo?</span>Der Sessel steht <b>neben dem</b> Kasten.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle den Sessel <b>neben den</b> Kasten.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">über</div><div><p><span class=\"lab show\">Wo?</span>Die Lampe hängt <b>über dem</b> Tisch.</p><p><span class=\"lab show\">Wohin?</span>Ich hänge die Lampe <b>über den</b> Tisch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">unter</div><div><p><span class=\"lab show\">Wo?</span>Der Hund schläft <b>unter dem</b> Bett.</p><p><span class=\"lab show\">Wohin?</span>Der Hund kriecht <b>unter das</b> Bett.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">vor</div><div><p><span class=\"lab show\">Wo?</span>Das Auto steht <b>vor der</b> Tür.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle das Auto <b>vor die</b> Tür.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zwischen</div><div><p><span class=\"lab show\">Wo?</span>Die Bank steht <b>zwischen den</b> Bäumen.</p><p><span class=\"lab show\">Wohin?</span>Ich stelle die Bank <b>zwischen die</b> Bäume.</p></div></div>\n</div>\n<h3>Die Verben helfen</h3>\n<p>Mia kommt nach Hause. Sie <b>legt</b> ihr Handy auf den Tisch, <b>stellt</b> die Tasche neben den Kasten und <b>setzt</b> sich auf das Sofa.</p>\n<p>Jetzt <b>liegt</b> das Handy auf dem Tisch, die Tasche <b>steht</b> neben dem Kasten, und Mia <b>sitzt</b> auf dem Sofa.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">Wohin?</div><div><p>legen, stellen, setzen, hängen <span class=\"k akk\">Akkusativ</span></p><p class=\"m\">Jemand bringt etwas an einen Ort.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">Wo?</div><div><p>liegen, stehen, sitzen, hängen <span class=\"k dat\">Dativ</span></p><p class=\"m\">Etwas ist schon dort.</p></div></div>\n</div>\n<p><em>hängen</em> gibt es zweimal: <em>Ich hänge das Bild <b>an die</b> Wand.</em> – <em>Das Bild hängt <b>an der</b> Wand.</em></p>\n<p class=\"tip\"><b>Schau genau hin:</b> <em>Der Hund rennt <b>auf der</b> Wiese hin und her.</em> Er bewegt sich, aber er bleibt auf der Wiese. Er kommt nicht an einen neuen Ort. Darum fragst du <b>Wo?</b> → Dativ.</p>"
     },
     {
       "id": "g7",
       "title": "Kurzformen: zum, im, ins …",
       "difficulty": "easy",
-      "html": "<p>Präposition und Artikel werden oft <b>ein Wort</b>: <em>zu dem Arzt</em> → <em><b>zum</b> Arzt</em>, <em>in das Kino</em> → <em><b>ins</b> Kino</em>.</p>\n<p>Diese Kurzformen sind ganz normal, beim Sprechen und beim Schreiben.</p>\n<h3>Die wichtigsten</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">zum</div><div><p class=\"m\">zu + dem</p><p>Ich gehe <b>zum</b> Arzt.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zur</div><div><p class=\"m\">zu + der</p><p>Ich fahre <b>zur</b> Arbeit.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">im</div><div><p class=\"m\">in + dem</p><p>Ich bin <b>im</b> Büro.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ins</div><div><p class=\"m\">in + das</p><p>Ich gehe <b>ins</b> Büro.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">am</div><div><p class=\"m\">an + dem</p><p>Wir sind <b>am</b> See.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ans</div><div><p class=\"m\">an + das</p><p>Wir fahren <b>ans</b> Meer.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">vom</div><div><p class=\"m\">von + dem</p><p>Ich komme <b>vom</b> Sport.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">beim</div><div><p class=\"m\">bei + dem</p><p>Ich bin <b>beim</b> Arzt.</p></div></div>\n</div>\n<h3>Feste Ausdrücke</h3>\n<p>Viele Ausdrücke gibt es nur mit Kurzform:</p>\n<p><b>Am</b> Wochenende schlafe ich lange. <b>Zum</b> Frühstück gibt es Brötchen. <b>Am</b> Nachmittag gehen wir <b>ins</b> Kino, und <b>am</b> Abend gehe ich früh <b>ins</b> Bett. <b>Zum</b> Glück ist morgen auch frei.</p>\n<h3>Noch mehr mit das</h3>\n<p>Beim Sprechen hört man noch mehr Kurzformen mit <em>das</em>: <b>aufs, fürs, ums, durchs, übers, unters</b>.</p>\n<p><em>Die Katze springt <b>aufs</b> Dach.</em> (auf das)</p>\n<h3>Wann keine Kurzform?</h3>\n<p>Wenn du ein bestimmtes Ding meinst und danach sagst, welches:</p>\n<p><em>Ich wohne <b>in dem</b> Haus, das am Ende der Straße steht.</em></p>\n<p class=\"tip\"><b>Schau genau hin:</b> Der letzte Buchstabe zeigt den Artikel. zu de<b>m</b> → zu<b>m</b>, zu de<b>r</b> → zu<b>r</b>, in da<b>s</b> → in<b>s</b>. Darum ist <em>im</em> ein <b>Wo?</b> (<span class=\"k dat\">Dativ</span>) und <em>ins</em> ein <b>Wohin?</b> (<span class=\"k akk\">Akkusativ</span>).</p>"
+      "html": "<p>Präposition und Artikel werden oft <b>ein Wort</b>: <em>zu dem Arzt</em> → <em><b>zum</b> Arzt</em>, <em>in das Kino</em> → <em><b>ins</b> Kino</em>.</p>\n<p>Diese Kurzformen sind ganz normal, beim Sprechen und beim Schreiben.</p>\n<h3>Die wichtigsten</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">zum</div><div><p class=\"m\">zu + dem</p><p>Ich gehe <b>zum</b> Arzt.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zur</div><div><p class=\"m\">zu + der</p><p>Ich fahre <b>zur</b> Arbeit.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">im</div><div><p class=\"m\">in + dem</p><p>Ich bin <b>im</b> Büro.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ins</div><div><p class=\"m\">in + das</p><p>Ich gehe <b>ins</b> Büro.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">am</div><div><p class=\"m\">an + dem</p><p>Wir sind <b>am</b> See.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ans</div><div><p class=\"m\">an + das</p><p>Wir fahren <b>ans</b> Meer.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">vom</div><div><p class=\"m\">von + dem</p><p>Ich komme <b>vom</b> Sport.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">beim</div><div><p class=\"m\">bei + dem</p><p>Ich bin <b>beim</b> Arzt.</p></div></div>\n</div>\n<h3>Feste Ausdrücke</h3>\n<p>Viele Ausdrücke gibt es nur mit Kurzform:</p>\n<p><b>Am</b> Wochenende schlafe ich lange. <b>Zum</b> Frühstück gibt es Semmeln. <b>Am</b> Nachmittag gehen wir <b>ins</b> Kino, und <b>am</b> Abend gehe ich früh <b>ins</b> Bett. <b>Zum</b> Glück ist morgen auch frei.</p>\n<h3>Noch mehr mit das</h3>\n<p>Beim Sprechen hört man noch mehr Kurzformen mit <em>das</em>: <b>aufs, fürs, ums, durchs, übers, unters</b>.</p>\n<p><em>Die Katze springt <b>aufs</b> Dach.</em> (auf das)</p>\n<h3>Wann keine Kurzform?</h3>\n<p>Wenn du ein bestimmtes Ding meinst und danach sagst, welches:</p>\n<p><em>Ich wohne <b>in dem</b> Haus, das am Ende der Straße steht.</em></p>\n<p class=\"tip\"><b>Schau genau hin:</b> Der letzte Buchstabe zeigt den Artikel. zu de<b>m</b> → zu<b>m</b>, zu de<b>r</b> → zu<b>r</b>, in da<b>s</b> → in<b>s</b>. Darum ist <em>im</em> ein <b>Wo?</b> (<span class=\"k dat\">Dativ</span>) und <em>ins</em> ein <b>Wohin?</b> (<span class=\"k akk\">Akkusativ</span>).</p>"
     },
     {
       "id": "g5",
@@ -70,214 +70,357 @@ export default {
       "shortTitle": "Artikel nach Präpositionen",
       "items": [
         {
-          "key": "u1-ez7o",
-          "text": "Ich gehe ohne {den} Regenschirm raus.",
-          "hint": "der Regenschirm",
-          "why": "ohne + Akkusativ"
+          "key": "u1-p3we",
+          "text": "Opa geht ohne {seinen} Hut spazieren.",
+          "hint": "sein Hut",
+          "why": "ohne + Akkusativ, maskulin: sein → seinen",
+          "gloss": {
+            "word": "Hut",
+            "en": "hat"
+          }
         },
         {
-          "key": "u1-8xa1",
-          "text": "Wir fahren mit {dem} Zug.",
-          "hint": "der Zug",
-          "why": "mit + Dativ"
+          "key": "u1-rnah",
+          "text": "Opa fährt gern mit {der} Eisenbahn.",
+          "hint": "die Eisenbahn",
+          "why": "mit + Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Eisenbahn",
+            "en": "railway, train"
+          }
         },
         {
-          "key": "u1-m13j",
-          "text": "Wegen {des} Streiks kommt der Bus nicht.",
-          "hint": "der Streik",
-          "why": "wegen + Genitiv"
+          "key": "u1-qbqr",
+          "text": "Wegen {des} Sturms bleiben wir heute zu Hause.",
+          "hint": "der Sturm",
+          "why": "wegen + Genitiv: der → des, das Nomen bekommt -s",
+          "gloss": {
+            "word": "Sturm",
+            "en": "storm"
+          }
         },
         {
-          "key": "u1-9rnc",
-          "text": "Das Geschenk ist für {die} Kinder.",
-          "hint": "die Kinder",
-          "why": "für + Akkusativ"
+          "key": "u1-5tf7",
+          "text": "Mama backt einen Kuchen für {den} Elternabend.",
+          "hint": "der Elternabend",
+          "why": "für + Akkusativ, maskulin: der → den",
+          "gloss": {
+            "word": "Elternabend",
+            "en": "parents' evening"
+          }
         },
         {
-          "key": "u1-5jjb",
-          "text": "Sie wohnt bei {der} Oma.",
-          "hint": "die Oma",
-          "why": "bei + Dativ"
+          "key": "u1-jofe",
+          "text": "Mein Onkel arbeitet bei {der} Müllabfuhr.",
+          "hint": "die Müllabfuhr",
+          "why": "bei + Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Müllabfuhr",
+            "en": "rubbish collection"
+          }
         },
         {
-          "key": "u1-lws2",
-          "text": "Während {der} Pause trinke ich Kaffee.",
-          "hint": "die Pause",
-          "why": "während + Genitiv"
+          "key": "u1-qsdo",
+          "text": "Während {der} Sendung essen wir Popcorn.",
+          "hint": "die Sendung",
+          "why": "während + Genitiv, feminin: die → der",
+          "gloss": {
+            "word": "Sendung",
+            "en": "TV programme"
+          }
         },
         {
-          "key": "u1-lh5q",
-          "text": "Er läuft durch {den} Wald.",
-          "hint": "der Wald",
-          "why": "durch + Akkusativ"
+          "key": "u1-25zh",
+          "text": "Die Katze läuft durch {das} Gras.",
+          "hint": "das Gras",
+          "why": "durch + Akkusativ, neutral bleibt gleich",
+          "gloss": {
+            "word": "Gras",
+            "en": "grass"
+          }
         },
         {
-          "key": "u1-ztma",
-          "text": "Ich lerne seit {einem} Jahr Deutsch.",
-          "hint": "ein Jahr",
-          "why": "seit + Dativ"
+          "key": "u1-s2fp",
+          "text": "Seit {dem} Unfall fährt Papa sehr vorsichtig.",
+          "hint": "der Unfall",
+          "why": "seit + Dativ, maskulin: der → dem",
+          "gloss": {
+            "word": "Unfall",
+            "en": "accident"
+          }
         },
         {
-          "key": "u1-ebiq",
-          "text": "Ich komme gerade aus {dem} Büro.",
-          "hint": "das Büro",
-          "why": "aus + Dativ"
+          "key": "u1-w3ry",
+          "text": "Die Kinder kommen gerade aus {der} Bücherei.",
+          "hint": "die Bücherei",
+          "why": "aus + Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Bücherei",
+            "en": "library"
+          }
         },
         {
-          "key": "u1-vn7x",
-          "text": "Viele Leute protestieren gegen {den} Lärm.",
-          "hint": "der Lärm",
-          "why": "gegen + Akkusativ"
+          "key": "u1-5c5l",
+          "text": "Der Ball fliegt gegen {die} Mauer.",
+          "hint": "die Mauer",
+          "why": "gegen + Akkusativ, feminin bleibt gleich",
+          "gloss": {
+            "word": "Mauer",
+            "en": "wall"
+          }
         },
         {
-          "key": "u1-1rn0",
-          "text": "Nach {der} Arbeit gehe ich einkaufen.",
-          "hint": "die Arbeit",
-          "why": "nach + Dativ"
+          "key": "u1-eshi",
+          "text": "Nach {dem} Feierabend spielt Papa mit uns.",
+          "hint": "der Feierabend",
+          "why": "nach + Dativ, maskulin: der → dem",
+          "gloss": {
+            "word": "Feierabend",
+            "en": "end of the working day"
+          }
         },
         {
-          "key": "u1-43y1",
-          "text": "Trotz {des} schlechten Wetters machen wir ein Picknick.",
-          "hint": "das schlechte Wetter",
-          "why": "trotz + Genitiv"
+          "key": "u1-sjs5",
+          "text": "Trotz {des} Nebels fährt der Bus pünktlich.",
+          "hint": "der Nebel",
+          "why": "trotz + Genitiv: der → des, das Nomen bekommt -s",
+          "gloss": {
+            "word": "Nebel",
+            "en": "fog"
+          }
         },
         {
-          "key": "u1-v2pd",
-          "text": "Ich fahre mit {meiner} Freundin nach Hamburg.",
-          "hint": "meine Freundin",
-          "why": "mit + Dativ, feminin: meine → meiner"
+          "key": "u1-5inh",
+          "text": "Lisa schreibt mit {ihrem} Bleistift.",
+          "hint": "ihr Bleistift",
+          "why": "mit + Dativ, maskulin: ihr → ihrem",
+          "gloss": {
+            "word": "Bleistift",
+            "en": "pencil"
+          }
         },
         {
-          "key": "u1-lg4t",
-          "text": "Wir spazieren um {den} See.",
-          "hint": "der See",
-          "why": "um + Akkusativ"
+          "key": "u1-ue9a",
+          "text": "Die Kinder laufen um {den} Turm.",
+          "hint": "der Turm",
+          "why": "um + Akkusativ, maskulin: der → den",
+          "gloss": {
+            "word": "Turm",
+            "en": "tower"
+          }
         },
         {
-          "key": "u1-ni57",
-          "text": "Ich habe ein Geschenk für {meinen} Vater.",
-          "hint": "mein Vater",
-          "why": "für + Akkusativ, maskulin: mein → meinen"
+          "key": "u1-9fae",
+          "text": "Der Tee ist gut für {deinen} Magen.",
+          "hint": "dein Magen",
+          "why": "für + Akkusativ, maskulin: dein → deinen",
+          "gloss": {
+            "word": "Magen",
+            "en": "stomach"
+          }
         },
         {
-          "key": "u1-2lx0",
-          "text": "Wir sprechen mit {dem} Lehrer.",
-          "hint": "der Lehrer",
-          "why": "mit + Dativ"
+          "key": "u1-1ow6",
+          "text": "Mama spricht mit {dem} Makler.",
+          "hint": "der Makler",
+          "why": "mit + Dativ, maskulin: der → dem",
+          "gloss": {
+            "word": "Makler",
+            "en": "estate agent"
+          }
         },
         {
-          "key": "u1-jvri",
-          "text": "Das Café ist gegenüber {dem} Museum.",
-          "hint": "das Museum",
-          "why": "gegenüber + Dativ"
+          "key": "u1-5n2u",
+          "text": "Die Apotheke ist gegenüber {dem} Kaufhaus.",
+          "hint": "das Kaufhaus",
+          "why": "gegenüber + Dativ, neutral: das → dem",
+          "gloss": {
+            "word": "Kaufhaus",
+            "en": "department store"
+          }
         },
         {
-          "key": "u1-so5g",
-          "text": "Statt {des} Kuchens esse ich einen Apfel.",
-          "hint": "der Kuchen",
-          "why": "statt + Genitiv"
+          "key": "u1-2knp",
+          "text": "Statt {der} Nachspeise essen wir Obst.",
+          "hint": "die Nachspeise",
+          "why": "statt + Genitiv: die → der",
+          "gloss": {
+            "word": "Nachspeise",
+            "en": "dessert"
+          },
+          "inGermany": {
+            "Nachspeise": "Nachtisch"
+          }
         },
         {
-          "key": "u1-2wj6",
-          "text": "Ohne {meine} Brille kann ich nichts sehen.",
-          "hint": "meine Brille",
-          "why": "ohne + Akkusativ, feminin bleibt gleich"
+          "key": "u1-3yzg",
+          "text": "Ohne {meine} Zahnbürste fahre ich nicht weg.",
+          "hint": "meine Zahnbürste",
+          "why": "ohne + Akkusativ, feminin bleibt gleich",
+          "gloss": {
+            "word": "Zahnbürste",
+            "en": "toothbrush"
+          }
         },
         {
-          "key": "u1-p0mu",
-          "text": "Der Zug fährt durch {den} Tunnel.",
-          "hint": "der Tunnel",
-          "why": "durch + Akkusativ"
+          "key": "u1-fqlf",
+          "text": "Der Zug fährt durch {das} Tal.",
+          "hint": "das Tal",
+          "why": "durch + Akkusativ, neutral bleibt gleich",
+          "gloss": {
+            "word": "Tal",
+            "en": "valley"
+          }
         },
         {
-          "key": "u1-r1rq",
-          "text": "Seit {der} Party ist er sehr müde.",
-          "hint": "die Party",
-          "why": "seit + Dativ"
+          "key": "u1-zx4q",
+          "text": "Seit {der} Ankunft von Oma ist es bei uns lustig.",
+          "hint": "die Ankunft",
+          "why": "seit + Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Ankunft",
+            "en": "arrival"
+          }
         },
         {
-          "key": "u1-3ag2",
-          "text": "Ich bekomme eine Nachricht von {meiner} Schwester.",
-          "hint": "meine Schwester",
-          "why": "von + Dativ, feminin: meine → meiner"
+          "key": "u1-4u3s",
+          "text": "Das Rezept ist von {meiner} Tagesmutter.",
+          "hint": "meine Tagesmutter",
+          "why": "von + Dativ, feminin: meine → meiner",
+          "gloss": {
+            "word": "Tagesmutter",
+            "en": "childminder"
+          }
         },
         {
-          "key": "u1-dcss",
-          "text": "Während {des} Unterrichts ist das Handy aus.",
-          "hint": "der Unterricht",
-          "why": "während + Genitiv"
+          "key": "u1-a23h",
+          "text": "Während {des} Gewitters bleiben wir im Haus.",
+          "hint": "das Gewitter",
+          "why": "während + Genitiv: das → des, das Nomen bekommt -s",
+          "gloss": {
+            "word": "Gewitter",
+            "en": "thunderstorm"
+          }
         },
         {
-          "key": "u1-abdw",
-          "text": "Er arbeitet bei {einer} Bank.",
-          "hint": "eine Bank",
-          "why": "bei + Dativ, feminin: eine → einer"
+          "key": "u1-ip7o",
+          "text": "Meine Tante arbeitet bei {einer} Agentur.",
+          "hint": "eine Agentur",
+          "why": "bei + Dativ, feminin: eine → einer",
+          "gloss": {
+            "word": "Agentur",
+            "en": "agency"
+          }
         },
         {
-          "key": "u1-oisj",
-          "text": "Wir fahren mit dem Fahrrad gegen {den} Wind.",
-          "hint": "der Wind",
-          "why": "gegen + Akkusativ"
+          "key": "u1-ds74",
+          "text": "Unsere Mannschaft spielt heute gegen {den} Meister.",
+          "hint": "der Meister",
+          "why": "gegen + Akkusativ, maskulin: der → den",
+          "gloss": {
+            "word": "Meister",
+            "en": "champion"
+          }
         },
         {
-          "key": "u1-sx48",
-          "text": "Nach {dem} Film gehen wir essen.",
-          "hint": "der Film",
-          "why": "nach + Dativ"
+          "key": "u1-eibq",
+          "text": "Nach {der} Mahlzeit putzen wir die Zähne.",
+          "hint": "die Mahlzeit",
+          "why": "nach + Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Mahlzeit",
+            "en": "meal"
+          }
         },
         {
-          "key": "u1-hcf4",
-          "text": "Außerhalb {der} Stadt ist es ruhig.",
-          "hint": "die Stadt",
-          "why": "außerhalb + Genitiv"
+          "key": "u1-rctu",
+          "text": "Außerhalb {der} Innenstadt gibt es viele Parkplätze.",
+          "hint": "die Innenstadt",
+          "why": "außerhalb + Genitiv, feminin: die → der",
+          "gloss": {
+            "word": "Innenstadt",
+            "en": "city centre"
+          }
         },
         {
-          "key": "u1-2wug",
-          "text": "Die Kinder spielen mit {den} Hunden.",
-          "hint": "die Hunde",
-          "why": "mit + Dativ Plural: den Hunden"
+          "key": "u1-051d",
+          "text": "Die Kinder spielen mit {den} Steinen.",
+          "hint": "die Steine",
+          "why": "mit + Dativ Plural: die → den, das Nomen bekommt -n",
+          "gloss": {
+            "word": "Stein",
+            "en": "stone"
+          }
         },
         {
-          "key": "u1-nb3o",
-          "text": "Ich kaufe Blumen für {die} Nachbarin.",
-          "hint": "die Nachbarin",
-          "why": "für + Akkusativ, feminin bleibt gleich"
+          "key": "u1-ojyl",
+          "text": "Papa kauft Schrauben für {das} Regal.",
+          "hint": "das Regal",
+          "why": "für + Akkusativ, neutral bleibt gleich",
+          "gloss": {
+            "word": "Regal",
+            "en": "shelf"
+          }
         },
         {
-          "key": "u1-cdqz",
-          "text": "Ab {dem} ersten Mai habe ich einen neuen Job.",
-          "hint": "der erste Mai",
-          "why": "ab + Dativ"
+          "key": "u1-56o2",
+          "text": "Ab {dem} Start ist Max der Schnellste.",
+          "hint": "der Start",
+          "why": "ab + Dativ, maskulin: der → dem",
+          "gloss": {
+            "word": "Start",
+            "en": "start"
+          }
         },
         {
-          "key": "u1-al7p",
-          "text": "Trotz {der} Probleme ist sie fröhlich.",
-          "hint": "die Probleme",
-          "why": "trotz + Genitiv Plural: der"
+          "key": "u1-byn2",
+          "text": "Trotz {der} Verletzung spielt Ben mit.",
+          "hint": "die Verletzung",
+          "why": "trotz + Genitiv, feminin: die → der",
+          "gloss": {
+            "word": "Verletzung",
+            "en": "injury"
+          }
         },
         {
-          "key": "u1-lj4i",
-          "text": "Ich gehe mit {einem} Freund ins Kino.",
-          "hint": "ein Freund",
-          "why": "mit + Dativ, maskulin: ein → einem"
+          "key": "u1-uhow",
+          "text": "Wir fahren mit {einem} Boot über den See.",
+          "hint": "ein Boot",
+          "why": "mit + Dativ, neutral: ein → einem",
+          "gloss": {
+            "word": "Boot",
+            "en": "boat"
+          }
         },
         {
-          "key": "u1-pvz0",
-          "text": "Alle außer {meinem} Bruder sind da.",
-          "hint": "mein Bruder",
-          "why": "außer + Dativ"
+          "key": "u1-vl57",
+          "text": "Außer {dem} Wecker ist alles still.",
+          "hint": "der Wecker",
+          "why": "außer + Dativ, maskulin: der → dem",
+          "gloss": {
+            "word": "Wecker",
+            "en": "alarm clock"
+          }
         },
         {
-          "key": "u1-rnv5",
-          "text": "Wir gehen {den} Fluss entlang.",
-          "hint": "der Fluss",
-          "why": "entlang (hinter dem Nomen) + Akkusativ"
+          "key": "u1-c3kp",
+          "text": "Wir fahren {die} Küste entlang.",
+          "hint": "die Küste",
+          "why": "entlang (hinter dem Nomen) + Akkusativ, feminin bleibt gleich",
+          "gloss": {
+            "word": "Küste",
+            "en": "coast"
+          }
         },
         {
-          "key": "u1-u9yz",
-          "text": "Anstatt {eines} Briefes schreibe ich eine E-Mail.",
-          "hint": "ein Brief",
-          "why": "anstatt + Genitiv"
+          "key": "u1-2hm0",
+          "text": "Statt {einer} Kerze nehmen wir eine Taschenlampe.",
+          "hint": "eine Kerze",
+          "why": "statt + Genitiv, feminin: eine → einer",
+          "gloss": {
+            "word": "Kerze",
+            "en": "candle"
+          }
         }
       ]
     },
@@ -295,184 +438,314 @@ export default {
       "shortTitle": "Wo oder wohin?",
       "items": [
         {
-          "key": "u2-sq1c",
-          "text": "Ich lege das Handy auf {den} Tisch.",
+          "key": "u2-qpzd",
+          "text": "Lisa legt ihr Heft auf {den} Tisch.",
           "hint": "der Tisch",
-          "why": "Wohin? → Akkusativ"
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Heft",
+            "en": "exercise book"
+          }
         },
         {
-          "key": "u2-s4in",
-          "text": "Das Handy liegt auf {dem} Tisch.",
-          "hint": "der Tisch",
-          "why": "Wo? → Dativ"
+          "key": "u2-rk0u",
+          "text": "Die Briefe liegen auf {dem} Regal.",
+          "hint": "das Regal",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Regal",
+            "en": "shelf"
+          }
         },
         {
-          "key": "u2-3sm0",
-          "text": "Die Kinder spielen {im} Garten.",
-          "hint": "in + der Garten",
-          "why": "Wo? → Dativ: in dem = im"
+          "key": "u2-tl6a",
+          "text": "Die Kinder spielen {im} Hof.",
+          "hint": "in + der Hof",
+          "why": "Wo? → Dativ: in dem = im",
+          "gloss": {
+            "word": "Hof",
+            "en": "yard"
+          }
         },
         {
-          "key": "u2-kxl2",
-          "text": "Wir gehen heute {ins} Theater.",
-          "hint": "in + das Theater",
-          "why": "Wohin? → Akkusativ: in das = ins"
+          "key": "u2-azo7",
+          "text": "Wir gehen heute {ins} Kaufhaus.",
+          "hint": "in + das Kaufhaus",
+          "why": "Wohin? → Akkusativ: in das = ins",
+          "gloss": {
+            "word": "Kaufhaus",
+            "en": "department store"
+          }
         },
         {
-          "key": "u2-z7m0",
-          "text": "Ich hänge die Uhr an {die} Wand.",
-          "hint": "die Wand",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-v7hx",
-          "text": "Die Katze sitzt unter {dem} Stuhl.",
-          "hint": "der Stuhl",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-9mod",
-          "text": "Ich stelle die Flasche in {den} Kühlschrank.",
-          "hint": "der Kühlschrank",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-znqj",
-          "text": "Die Milch steht {im} Kühlschrank.",
-          "hint": "in + der Kühlschrank",
-          "why": "Wo? → Dativ: in dem = im"
-        },
-        {
-          "key": "u2-00sy",
-          "text": "Er setzt sich neben {das} Fenster.",
-          "hint": "das Fenster",
-          "why": "sich setzen = Bewegung → Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-pi9v",
-          "text": "Das Auto steht vor {dem} Haus.",
-          "hint": "das Haus",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-2b3n",
-          "text": "Ich hänge die Lampe über {das} Sofa.",
-          "hint": "das Sofa",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-kqn2",
-          "text": "Die Schuhe stehen zwischen {den} Taschen.",
-          "hint": "die Taschen",
-          "why": "Wo? → Dativ Plural: den"
-        },
-        {
-          "key": "u2-61t2",
-          "text": "Ich setze mich auf {das} Sofa.",
-          "hint": "das Sofa",
-          "why": "sich setzen = Bewegung → Akkusativ"
-        },
-        {
-          "key": "u2-yj12",
-          "text": "Das Kind sitzt auf {dem} Sofa.",
-          "hint": "das Sofa",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-jron",
-          "text": "Wir fahren morgen in {die} Stadt.",
-          "hint": "die Stadt",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-reeq",
-          "text": "Wir wohnen in {der} Stadt.",
-          "hint": "die Stadt",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-7kbk",
-          "text": "Der Kalender hängt an {der} Tür.",
+          "key": "u2-2crk",
+          "text": "Ich hänge den Zettel an {die} Tür.",
           "hint": "die Tür",
-          "why": "Wo? → Dativ"
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Zettel",
+            "en": "note"
+          }
         },
         {
-          "key": "u2-8g45",
-          "text": "Ich stelle die Vase auf {den} Tisch.",
-          "hint": "der Tisch",
-          "why": "Wohin? → Akkusativ"
+          "key": "u2-lwjl",
+          "text": "Die Katze schläft unter {dem} Sessel.",
+          "hint": "der Sessel",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Sessel",
+            "en": "armchair"
+          }
         },
         {
-          "key": "u2-dth3",
-          "text": "Ich schiebe die Kiste unter {das} Bett.",
-          "hint": "das Bett",
-          "why": "Wohin? → Akkusativ"
+          "key": "u2-wtj4",
+          "text": "Papa bringt die Flaschen in {den} Keller.",
+          "hint": "der Keller",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Flasche",
+            "en": "bottle"
+          }
         },
         {
-          "key": "u2-qln3",
-          "text": "Hinter {dem} Haus ist ein kleiner Garten.",
-          "hint": "das Haus",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-sc83",
-          "text": "Ich lege den Brief neben {den} Computer.",
-          "hint": "der Computer",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-cyy4",
-          "text": "Der Brief liegt neben {dem} Computer.",
-          "hint": "der Computer",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-fhv9",
-          "text": "Wir treffen uns vor {dem} Kino.",
-          "hint": "das Kino",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-a7hi",
-          "text": "Die Kinder gehen in {den} Park.",
-          "hint": "der Park",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-y94r",
-          "text": "Das Bild hängt über {dem} Bett.",
-          "hint": "das Bett",
-          "why": "Wo? → Dativ"
-        },
-        {
-          "key": "u2-ogye",
-          "text": "Ich stelle das Fahrrad hinter {die} Garage.",
-          "hint": "die Garage",
-          "why": "Wohin? → Akkusativ"
-        },
-        {
-          "key": "u2-xzaz",
-          "text": "Heute Abend gehen wir {ins} Kino.",
-          "hint": "in + das Kino",
-          "why": "Wohin? → Akkusativ: in das = ins"
-        },
-        {
-          "key": "u2-cn35",
-          "text": "Ich warte {am} Bahnhof auf dich.",
-          "hint": "an + der Bahnhof",
-          "why": "Wo? → Dativ: an dem = am"
-        },
-        {
-          "key": "u2-i69q",
-          "text": "Mein Bruder ist gerade {im} Bad.",
+          "key": "u2-yyae",
+          "text": "Die Seife liegt {im} Bad.",
           "hint": "in + das Bad",
-          "why": "Wo? → Dativ: in dem = im"
+          "why": "Wo? → Dativ: in dem = im",
+          "gloss": {
+            "word": "Seife",
+            "en": "soap"
+          }
         },
         {
-          "key": "u2-bgjd",
-          "text": "Im Sommer fahren wir {ans} Meer.",
-          "hint": "an + das Meer",
-          "why": "Wohin? → Akkusativ: an das = ans"
+          "key": "u2-tnjs",
+          "text": "Die Taube fliegt auf {das} Dach.",
+          "hint": "das Dach",
+          "why": "fliegen = Bewegung → Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Dach",
+            "en": "roof"
+          }
+        },
+        {
+          "key": "u2-v2ob",
+          "text": "Der Laster parkt vor {dem} Haus.",
+          "hint": "das Haus",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Laster",
+            "en": "lorry, truck"
+          }
+        },
+        {
+          "key": "u2-w99c",
+          "text": "Mama hängt die Wäsche über {die} Badewanne.",
+          "hint": "die Badewanne",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Badewanne",
+            "en": "bathtub"
+          }
+        },
+        {
+          "key": "u2-scwa",
+          "text": "Die Brille liegt zwischen {den} Heften.",
+          "hint": "die Hefte",
+          "why": "Wo? → Dativ Plural: den, das Nomen bekommt -n",
+          "gloss": {
+            "word": "Heft",
+            "en": "exercise book"
+          }
+        },
+        {
+          "key": "u2-t3hc",
+          "text": "Wir legen uns auf {die} Wiese.",
+          "hint": "die Wiese",
+          "why": "sich legen = Bewegung → Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Wiese",
+            "en": "meadow"
+          }
+        },
+        {
+          "key": "u2-f5di",
+          "text": "Die Kinder sitzen auf {der} Mauer.",
+          "hint": "die Mauer",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Mauer",
+            "en": "wall"
+          }
+        },
+        {
+          "key": "u2-ffx6",
+          "text": "Morgen fahren wir in {die} Innenstadt.",
+          "hint": "die Innenstadt",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Innenstadt",
+            "en": "city centre"
+          }
+        },
+        {
+          "key": "u2-c2ja",
+          "text": "Oma wohnt in {einem} Altersheim.",
+          "hint": "ein Altersheim",
+          "why": "Wo? → Dativ: ein → einem",
+          "gloss": {
+            "word": "Altersheim",
+            "en": "old people's home"
+          }
+        },
+        {
+          "key": "u2-xbt8",
+          "text": "Das Schild hängt an {der} Tür.",
+          "hint": "die Tür",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Schild",
+            "en": "sign"
+          }
+        },
+        {
+          "key": "u2-zqdx",
+          "text": "Ich lege das Messer in {die} Schublade.",
+          "hint": "die Schublade",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Messer",
+            "en": "knife"
+          }
+        },
+        {
+          "key": "u2-1tei",
+          "text": "Die Katze kriecht unter {die} Decke.",
+          "hint": "die Decke",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Decke",
+            "en": "blanket"
+          }
+        },
+        {
+          "key": "u2-amin",
+          "text": "Hinter {dem} Zelt ist ein kleiner Bach.",
+          "hint": "das Zelt",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Zelt",
+            "en": "tent"
+          }
+        },
+        {
+          "key": "u2-zcas",
+          "text": "Ich lege den Stift neben {den} Rechner.",
+          "hint": "der Rechner",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Rechner",
+            "en": "computer"
+          }
+        },
+        {
+          "key": "u2-50dj",
+          "text": "Der Schlüssel liegt neben {dem} Wörterbuch.",
+          "hint": "das Wörterbuch",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Wörterbuch",
+            "en": "dictionary"
+          }
+        },
+        {
+          "key": "u2-y7zt",
+          "text": "Wir treffen uns vor {der} Buchhandlung.",
+          "hint": "die Buchhandlung",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Buchhandlung",
+            "en": "bookshop"
+          }
+        },
+        {
+          "key": "u2-k5r6",
+          "text": "Die Kinder gehen in {den} Tierpark.",
+          "hint": "der Tierpark",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Tierpark",
+            "en": "zoo"
+          }
+        },
+        {
+          "key": "u2-x1qy",
+          "text": "Die Lampe hängt an {der} Decke.",
+          "hint": "die Decke",
+          "why": "Wo? → Dativ",
+          "gloss": {
+            "word": "Decke",
+            "en": "ceiling"
+          }
+        },
+        {
+          "key": "u2-50mg",
+          "text": "Papa fährt das Auto in {die} Werkstatt.",
+          "hint": "die Werkstatt",
+          "why": "Wohin? → Akkusativ",
+          "gloss": {
+            "word": "Werkstatt",
+            "en": "garage, workshop"
+          }
+        },
+        {
+          "key": "u2-o2lq",
+          "text": "Heute gehen wir {ins} Fundbüro.",
+          "hint": "in + das Fundbüro",
+          "why": "Wohin? → Akkusativ: in das = ins",
+          "gloss": {
+            "word": "Fundbüro",
+            "en": "lost property office"
+          }
+        },
+        {
+          "key": "u2-o1ys",
+          "text": "Ich warte {am} Schalter.",
+          "hint": "an + der Schalter",
+          "why": "Wo? → Dativ: an dem = am",
+          "gloss": {
+            "word": "Schalter",
+            "en": "counter"
+          }
+        },
+        {
+          "key": "u2-shp4",
+          "text": "Wir übernachten {im} Zelt.",
+          "hint": "in + das Zelt",
+          "why": "Wo? → Dativ: in dem = im",
+          "gloss": {
+            "word": "Zelt",
+            "en": "tent"
+          }
+        },
+        {
+          "key": "u2-io8e",
+          "text": "Wir gehen {ans} Gleis.",
+          "hint": "an + das Gleis",
+          "why": "Wohin? → Akkusativ: an das = ans",
+          "gloss": {
+            "word": "Gleis",
+            "en": "platform, track"
+          }
+        },
+        {
+          "key": "u2-95s8",
+          "text": "Wir picknicken {am} Kanal.",
+          "hint": "an + der Kanal",
+          "why": "Wo? → Dativ: an dem = am",
+          "gloss": {
+            "word": "Kanal",
+            "en": "canal"
+          }
         }
       ]
     },
@@ -500,10 +773,10 @@ export default {
           "why": "durch, für, gegen, ohne, um → immer Akkusativ"
         },
         {
-          "key": "u3-h6nu",
-          "text": "mit",
+          "key": "u3-g4eb",
+          "text": "seit",
           "answer": 1,
-          "why": "aus, bei, mit, nach, seit, von, zu → immer Dativ"
+          "why": "seit + Dativ"
         },
         {
           "key": "u3-ntv6",
@@ -512,28 +785,16 @@ export default {
           "why": "wegen + Genitiv (im Alltag oft auch Dativ)"
         },
         {
+          "key": "u3-h6nu",
+          "text": "mit",
+          "answer": 1,
+          "why": "aus, bei, mit, nach, seit, von, zu → immer Dativ"
+        },
+        {
           "key": "u3-wc6r",
           "text": "für",
           "answer": 0,
           "why": "für + Akkusativ"
-        },
-        {
-          "key": "u3-g4eb",
-          "text": "seit",
-          "answer": 1,
-          "why": "seit + Dativ"
-        },
-        {
-          "key": "u3-rgem",
-          "text": "trotz",
-          "answer": 2,
-          "why": "trotz + Genitiv"
-        },
-        {
-          "key": "u3-sv01",
-          "text": "zu",
-          "answer": 1,
-          "why": "zu + Dativ"
         },
         {
           "key": "u3-gfum",
@@ -542,10 +803,10 @@ export default {
           "why": "ohne + Akkusativ"
         },
         {
-          "key": "u3-c14z",
-          "text": "innerhalb",
-          "answer": 2,
-          "why": "innerhalb allein + Genitiv: innerhalb einer Woche"
+          "key": "u3-sv01",
+          "text": "zu",
+          "answer": 1,
+          "why": "zu + Dativ"
         },
         {
           "key": "u3-7hhi",
@@ -554,10 +815,10 @@ export default {
           "why": "von steht näher am Nomen → Dativ"
         },
         {
-          "key": "u3-7p8m",
-          "text": "bis zu",
+          "key": "u3-tgzq",
+          "text": "von … an",
           "answer": 1,
-          "why": "zu steht näher am Nomen → Dativ"
+          "why": "von steht vor dem Nomen → Dativ"
         },
         {
           "key": "u3-c6lk",
@@ -566,10 +827,22 @@ export default {
           "why": "auf steht näher am Nomen → hier Akkusativ"
         },
         {
-          "key": "u3-tgzq",
-          "text": "von … an",
+          "key": "u3-rgem",
+          "text": "trotz",
+          "answer": 2,
+          "why": "trotz + Genitiv"
+        },
+        {
+          "key": "u3-7p8m",
+          "text": "bis zu",
           "answer": 1,
-          "why": "von steht vor dem Nomen → Dativ"
+          "why": "zu steht näher am Nomen → Dativ"
+        },
+        {
+          "key": "u3-c14z",
+          "text": "innerhalb",
+          "answer": 2,
+          "why": "innerhalb allein + Genitiv: innerhalb einer Woche"
         },
         {
           "key": "u3-z4gl",
@@ -596,12 +869,6 @@ export default {
           "why": "gegen + Akkusativ"
         },
         {
-          "key": "u3-zlkb",
-          "text": "nach",
-          "answer": 1,
-          "why": "nach + Dativ"
-        },
-        {
           "key": "u3-59uz",
           "text": "aus",
           "answer": 1,
@@ -614,46 +881,10 @@ export default {
           "why": "während + Genitiv"
         },
         {
-          "key": "u3-xcva",
-          "text": "um",
-          "answer": 0,
-          "why": "um + Akkusativ"
-        },
-        {
-          "key": "u3-77qc",
-          "text": "von",
+          "key": "u3-zlkb",
+          "text": "nach",
           "answer": 1,
-          "why": "von + Dativ"
-        },
-        {
-          "key": "u3-inzv",
-          "text": "statt",
-          "answer": 2,
-          "why": "statt + Genitiv"
-        },
-        {
-          "key": "u3-pb6y",
-          "text": "ab",
-          "answer": 1,
-          "why": "ab + Dativ (bei Zeitangaben auch Akkusativ: ab nächsten Montag)"
-        },
-        {
-          "key": "u3-jl6e",
-          "text": "gegenüber",
-          "answer": 1,
-          "why": "gegenüber + Dativ"
-        },
-        {
-          "key": "u3-6sp7",
-          "text": "außerhalb",
-          "answer": 2,
-          "why": "außerhalb allein + Genitiv"
-        },
-        {
-          "key": "u3-5u5x",
-          "text": "außerhalb von",
-          "answer": 1,
-          "why": "von steht näher am Nomen → Dativ"
+          "why": "nach + Dativ"
         },
         {
           "key": "u3-fyqf",
@@ -662,10 +893,22 @@ export default {
           "why": "bis + Akkusativ: bis nächsten Freitag"
         },
         {
-          "key": "u3-gany",
-          "text": "außer",
+          "key": "u3-inzv",
+          "text": "statt",
+          "answer": 2,
+          "why": "statt + Genitiv"
+        },
+        {
+          "key": "u3-77qc",
+          "text": "von",
           "answer": 1,
-          "why": "außer + Dativ: alle außer mir"
+          "why": "von + Dativ"
+        },
+        {
+          "key": "u3-xcva",
+          "text": "um",
+          "answer": 0,
+          "why": "um + Akkusativ"
         },
         {
           "key": "u3-9wbn",
@@ -674,10 +917,40 @@ export default {
           "why": "um steht vor dem Nomen → Akkusativ"
         },
         {
+          "key": "u3-pb6y",
+          "text": "ab",
+          "answer": 1,
+          "why": "ab + Dativ (bei Zeitangaben auch Akkusativ: ab nächsten Montag)"
+        },
+        {
+          "key": "u3-5u5x",
+          "text": "außerhalb von",
+          "answer": 1,
+          "why": "von steht näher am Nomen → Dativ"
+        },
+        {
+          "key": "u3-jl6e",
+          "text": "gegenüber",
+          "answer": 1,
+          "why": "gegenüber + Dativ"
+        },
+        {
           "key": "u3-0b6u",
           "text": "bis in",
           "answer": 0,
           "why": "bis in + Akkusativ: Es geht immer um einen Endpunkt, wie bei Wohin? (bis in die Nacht)"
+        },
+        {
+          "key": "u3-gany",
+          "text": "außer",
+          "answer": 1,
+          "why": "außer + Dativ: alle außer mir"
+        },
+        {
+          "key": "u3-6sp7",
+          "text": "außerhalb",
+          "answer": 2,
+          "why": "außerhalb allein + Genitiv"
         }
       ]
     },
@@ -697,160 +970,290 @@ export default {
       ],
       "items": [
         {
-          "key": "u4-xbd4",
-          "text": "Ich fahre mit dem Fahrrad.",
-          "answer": 0,
-          "why": "mit = einfach"
-        },
-        {
-          "key": "u4-153c",
-          "text": "Von heute an esse ich weniger Zucker.",
+          "key": "u4-chs8",
+          "text": "Bis auf die Quittung habe ich alles.",
           "answer": 1,
-          "why": "von … an = zweiteilig"
+          "why": "bis auf = zweiteilig",
+          "gloss": {
+            "word": "Quittung",
+            "en": "receipt"
+          }
         },
         {
-          "key": "u4-faw7",
-          "text": "Wir warten auf den Bus.",
+          "key": "u4-psub",
+          "text": "Der Hund wartet auf den Briefträger.",
           "answer": 0,
-          "why": "auf = einfach"
+          "why": "auf = einfach",
+          "gloss": {
+            "word": "Briefträger",
+            "en": "postman"
+          }
         },
         {
-          "key": "u4-73n8",
-          "text": "Bis auf Anna haben alle die Prüfung bestanden.",
+          "key": "u4-ia0n",
+          "text": "Von morgen an haben wir einen neuen Fahrplan.",
           "answer": 1,
-          "why": "bis auf = zweiteilig"
+          "why": "von … an = zweiteilig",
+          "gloss": {
+            "word": "Fahrplan",
+            "en": "timetable"
+          }
         },
         {
-          "key": "u4-r92f",
-          "text": "Trotz des Regens gehen wir spazieren.",
+          "key": "u4-og9h",
+          "text": "Wir fahren mit dem Wagen von Opa.",
           "answer": 0,
-          "why": "trotz = einfach"
+          "why": "mit = einfach (von Opa: auch einfach)",
+          "gloss": {
+            "word": "Wagen",
+            "en": "car"
+          }
         },
         {
-          "key": "u4-02tc",
-          "text": "Vom Turm aus sieht man die ganze Stadt.",
+          "key": "u4-l4u4",
+          "text": "Vom Balkon aus sieht man die Küste.",
           "answer": 1,
-          "why": "von … aus = zweiteilig (vom = von dem)"
+          "why": "von … aus = zweiteilig (vom = von dem)",
+          "gloss": {
+            "word": "Küste",
+            "en": "coast"
+          }
         },
         {
-          "key": "u4-u1bo",
-          "text": "Das Paket kommt innerhalb von zwei Tagen.",
-          "answer": 1,
-          "why": "innerhalb von = zweiteilig"
-        },
-        {
-          "key": "u4-y6h6",
-          "text": "Seit dem Sommer wohne ich hier.",
+          "key": "u4-37i5",
+          "text": "Seit dem Unfall hat Papa ein neues Fahrrad.",
           "answer": 0,
-          "why": "seit = einfach"
+          "why": "seit = einfach",
+          "gloss": {
+            "word": "Unfall",
+            "en": "accident"
+          }
         },
         {
-          "key": "u4-s6ox",
-          "text": "Auf seine E-Mail hin habe ich sofort angerufen.",
-          "answer": 1,
-          "why": "auf … hin = zweiteilig"
-        },
-        {
-          "key": "u4-z0ci",
-          "text": "Ich wohne noch bei meinen Eltern.",
+          "key": "u4-zf3y",
+          "text": "Trotz des Gewitters spielen die Kinder draußen.",
           "answer": 0,
-          "why": "bei = einfach"
+          "why": "trotz = einfach",
+          "gloss": {
+            "word": "Gewitter",
+            "en": "thunderstorm"
+          }
         },
         {
-          "key": "u4-qb9d",
-          "text": "Bis zur Grenze sind es noch 20 Kilometer.",
+          "key": "u4-m8v9",
+          "text": "Die Werkstatt repariert das Auto innerhalb von zwei Tagen.",
           "answer": 1,
-          "why": "bis zu = zweiteilig (zur = zu der)"
+          "why": "innerhalb von = zweiteilig",
+          "gloss": {
+            "word": "Werkstatt",
+            "en": "garage, workshop"
+          }
         },
         {
-          "key": "u4-6d7c",
-          "text": "Das Buch liegt auf dem Tisch.",
-          "answer": 0,
-          "why": "auf = einfach"
-        },
-        {
-          "key": "u4-404a",
-          "text": "Von hier aus kann man das Meer sehen.",
+          "key": "u4-63mz",
+          "text": "Auf die Durchsage hin warten alle ruhig.",
           "answer": 1,
-          "why": "von … aus = zweiteilig"
+          "why": "auf … hin = zweiteilig",
+          "gloss": {
+            "word": "Durchsage",
+            "en": "announcement"
+          }
         },
         {
-          "key": "u4-n4ue",
-          "text": "Ich gehe ohne Jacke raus.",
-          "answer": 0,
-          "why": "ohne = einfach"
-        },
-        {
-          "key": "u4-r99r",
-          "text": "Bis auf einen Fehler war der Test perfekt.",
+          "key": "u4-dv29",
+          "text": "Bis zur Ampel sind es noch fünf Minuten.",
           "answer": 1,
-          "why": "bis auf = zweiteilig"
+          "why": "bis zu = zweiteilig (zur = zu der)",
+          "gloss": {
+            "word": "Ampel",
+            "en": "traffic light"
+          }
         },
         {
-          "key": "u4-lb6j",
-          "text": "Wir treffen uns nach der Arbeit.",
+          "key": "u4-eqmt",
+          "text": "Die Seife liegt auf dem Waschbecken.",
           "answer": 0,
-          "why": "nach = einfach"
+          "why": "auf = einfach",
+          "gloss": {
+            "word": "Seife",
+            "en": "soap"
+          }
         },
         {
-          "key": "u4-kga7",
-          "text": "Auf ihren Wunsch hin haben wir den Termin verschoben.",
+          "key": "u4-tvla",
+          "text": "Nach der Schule bin ich bei der Tagesmutter.",
+          "answer": 0,
+          "why": "nach und bei = einfach",
+          "gloss": {
+            "word": "Tagesmutter",
+            "en": "childminder"
+          }
+        },
+        {
+          "key": "u4-sl8k",
+          "text": "Von der Terrasse aus sieht man den See.",
           "answer": 1,
-          "why": "auf … hin = zweiteilig"
+          "why": "von … aus = zweiteilig",
+          "gloss": {
+            "word": "Terrasse",
+            "en": "terrace"
+          }
         },
         {
-          "key": "u4-dmk4",
-          "text": "Innerhalb einer Stunde war das Essen fertig.",
+          "key": "u4-hkii",
+          "text": "Wir treffen uns nach dem Feierabend.",
           "answer": 0,
-          "why": "innerhalb ohne von = einfach (+ Genitiv)"
+          "why": "nach = einfach",
+          "gloss": {
+            "word": "Feierabend",
+            "en": "end of the working day"
+          }
         },
         {
-          "key": "u4-oxzo",
-          "text": "Von Januar an wohne ich in Berlin.",
+          "key": "u4-15mb",
+          "text": "Ich gehe ohne Schirm raus.",
+          "answer": 0,
+          "why": "ohne = einfach",
+          "gloss": {
+            "word": "Schirm",
+            "en": "umbrella"
+          }
+        },
+        {
+          "key": "u4-l1c3",
+          "text": "Bis auf eine Ausnahme sind alle gekommen.",
           "answer": 1,
-          "why": "von … an = zweiteilig"
+          "why": "bis auf = zweiteilig",
+          "gloss": {
+            "word": "Ausnahme",
+            "en": "exception"
+          }
         },
         {
-          "key": "u4-31vj",
-          "text": "Das Hotel liegt direkt am Meer.",
-          "answer": 0,
-          "why": "an = einfach (am = an dem)"
-        },
-        {
-          "key": "u4-domu",
-          "text": "Er kommt aus der Türkei.",
-          "answer": 0,
-          "why": "aus = einfach"
-        },
-        {
-          "key": "u4-p2y3",
-          "text": "Bis zum Wochenende muss ich fertig sein.",
+          "key": "u4-bp7i",
+          "text": "Von Jänner an hat Papa eine neue Arbeitsstelle.",
           "answer": 1,
-          "why": "bis zu = zweiteilig (zum = zu dem)"
+          "why": "von … an = zweiteilig",
+          "gloss": {
+            "word": "Arbeitsstelle",
+            "en": "job"
+          },
+          "inGermany": {
+            "Jänner": "Januar"
+          }
         },
         {
-          "key": "u4-zxv5",
-          "text": "Wegen der Hitze bleiben wir drinnen.",
+          "key": "u4-asef",
+          "text": "Das Hotel liegt direkt am Hafen.",
           "answer": 0,
-          "why": "wegen = einfach"
+          "why": "an = einfach (am = an dem)",
+          "gloss": {
+            "word": "Hafen",
+            "en": "harbour"
+          }
         },
         {
-          "key": "u4-n9qd",
-          "text": "Von der Küche aus höre ich die Kinder.",
-          "answer": 1,
-          "why": "von … aus = zweiteilig"
-        },
-        {
-          "key": "u4-g4m0",
-          "text": "Wir laufen um den See herum.",
-          "answer": 1,
-          "why": "um … herum = zweiteilig"
-        },
-        {
-          "key": "u4-k267",
-          "text": "Alle außer mir haben Hunger.",
+          "key": "u4-3buq",
+          "text": "Innerhalb einer Stunde war die Rettung da.",
           "answer": 0,
-          "why": "außer = einfach"
+          "why": "innerhalb ohne von = einfach (+ Genitiv)",
+          "gloss": {
+            "word": "Rettung",
+            "en": "ambulance"
+          },
+          "inGermany": {
+            "Rettung": "Krankenwagen"
+          }
+        },
+        {
+          "key": "u4-t590",
+          "text": "Auf ihren Ratschlag hin trinke ich mehr Wasser.",
+          "answer": 1,
+          "why": "auf … hin = zweiteilig",
+          "gloss": {
+            "word": "Ratschlag",
+            "en": "piece of advice"
+          }
+        },
+        {
+          "key": "u4-o7gj",
+          "text": "Wegen der Baustelle gibt es eine Umleitung.",
+          "answer": 0,
+          "why": "wegen = einfach",
+          "gloss": {
+            "word": "Umleitung",
+            "en": "detour"
+          }
+        },
+        {
+          "key": "u4-wft6",
+          "text": "Alle außer dem Wirt sind müde.",
+          "answer": 0,
+          "why": "außer = einfach",
+          "gloss": {
+            "word": "Wirt",
+            "en": "innkeeper"
+          }
+        },
+        {
+          "key": "u4-t67a",
+          "text": "Bis zum Start sind es noch zwei Minuten.",
+          "answer": 1,
+          "why": "bis zu = zweiteilig (zum = zu dem)",
+          "gloss": {
+            "word": "Start",
+            "en": "start"
+          }
+        },
+        {
+          "key": "u4-5qh7",
+          "text": "Die Kinder rennen um die Wiese herum.",
+          "answer": 1,
+          "why": "um … herum = zweiteilig",
+          "gloss": {
+            "word": "Wiese",
+            "en": "meadow"
+          }
+        },
+        {
+          "key": "u4-cw8o",
+          "text": "Ich antworte auf deine Nachricht.",
+          "answer": 0,
+          "why": "auf = einfach (ohne hin)",
+          "gloss": {
+            "word": "Nachricht",
+            "en": "message"
+          }
+        },
+        {
+          "key": "u4-uy4h",
+          "text": "Vom Sessel aus sieht Opa fern.",
+          "answer": 1,
+          "why": "von … aus = zweiteilig (vom = von dem)",
+          "gloss": {
+            "word": "Sessel",
+            "en": "armchair"
+          }
+        },
+        {
+          "key": "u4-gnyw",
+          "text": "Innerhalb von fünf Minuten war die Feuerwehr da.",
+          "answer": 1,
+          "why": "innerhalb von = zweiteilig",
+          "gloss": {
+            "word": "Feuerwehr",
+            "en": "fire department"
+          }
+        },
+        {
+          "key": "u4-7ccg",
+          "text": "Die Kinder laufen über die Kreuzung.",
+          "answer": 0,
+          "why": "über = einfach",
+          "gloss": {
+            "word": "Kreuzung",
+            "en": "crossroads"
+          }
         }
       ]
     },
@@ -878,124 +1281,226 @@ export default {
       ],
       "items": [
         {
-          "key": "u5-8w27",
-          "text": "{Von} nächster Woche {an} arbeite ich im Homeoffice.",
-          "why": "von … an = ab (Startpunkt in der Zeit)"
+          "key": "u5-z172",
+          "text": "{Von} morgen {an} gibt es mittags eine warme Mahlzeit.",
+          "why": "von … an = ab (Startpunkt in der Zeit)",
+          "gloss": {
+            "word": "Mahlzeit",
+            "en": "meal"
+          }
         },
         {
-          "key": "u5-49z9",
-          "text": "{Innerhalb} {von} drei Stunden war alles fertig.",
-          "why": "innerhalb von = nicht länger als"
+          "key": "u5-2dvx",
+          "text": "{Innerhalb} {von} einer Stunde kommt der Handwerker.",
+          "why": "innerhalb von = nicht länger als",
+          "gloss": {
+            "word": "Handwerker",
+            "en": "tradesman"
+          }
         },
         {
-          "key": "u5-29hq",
-          "text": "{Auf} ihre Bitte {hin} habe ich das Fenster geschlossen.",
-          "why": "auf … hin = als Reaktion auf"
+          "key": "u5-0kdi",
+          "text": "{Auf} den Notruf {hin} kommt sofort die Polizei.",
+          "why": "auf … hin = als Reaktion auf",
+          "gloss": {
+            "word": "Notruf",
+            "en": "emergency call"
+          }
         },
         {
-          "key": "u5-asj4",
-          "text": "{Bis} {auf} den Nachtisch hat mir alles geschmeckt.",
-          "why": "bis auf = außer"
+          "key": "u5-1lyq",
+          "text": "{Bis} {auf} den Topfen hat Tim alles gegessen.",
+          "why": "bis auf = außer",
+          "gloss": {
+            "word": "Topfen",
+            "en": "curd cheese"
+          },
+          "inGermany": {
+            "Topfen": "Quark"
+          }
         },
         {
-          "key": "u5-jzfr",
-          "text": "{Von} meinem Balkon {aus} sieht man die Berge.",
-          "why": "von … aus = Ausgangspunkt"
+          "key": "u5-4o8m",
+          "text": "{Von} der Brücke {aus} sehen wir den Hafen.",
+          "why": "von … aus = Ausgangspunkt",
+          "gloss": {
+            "word": "Hafen",
+            "en": "harbour"
+          }
         },
         {
-          "key": "u5-c8ko",
-          "text": "{Bis} {zum} Bahnhof sind es nur fünf Minuten.",
-          "why": "bis zu + dem = bis zum (Endpunkt)"
+          "key": "u5-6lzj",
+          "text": "{Bis} {zum} Briefkasten sind es nur zwei Minuten.",
+          "why": "bis zu + dem = bis zum (Endpunkt)",
+          "gloss": {
+            "word": "Briefkasten",
+            "en": "mailbox"
+          }
         },
         {
-          "key": "u5-pad6",
-          "text": "{Von} mir {aus} kann das Meeting jetzt stattfinden.",
-          "why": "von mir aus = ich bin einverstanden"
+          "key": "u5-mw2u",
+          "text": "{Von} mir {aus} kannst du die Kerze anmachen.",
+          "why": "von mir aus = ich bin einverstanden",
+          "gloss": {
+            "word": "Kerze",
+            "en": "candle"
+          }
         },
         {
-          "key": "u5-9tj6",
-          "text": "{Von} Montag {an} arbeite ich in eurem Team.",
-          "why": "von … an = ab Montag"
+          "key": "u5-tliv",
+          "text": "{Von} Montag {an} hilft eine Aushilfe in der Bäckerei.",
+          "why": "von … an = ab Montag",
+          "gloss": {
+            "word": "Aushilfe",
+            "en": "temporary helper"
+          }
         },
         {
-          "key": "u5-w0r5",
-          "text": "{Bis} {auf} Jens sind heute alle anwesend.",
-          "why": "bis auf Jens = alle außer Jens"
+          "key": "u5-bhyu",
+          "text": "{Bis} {auf} den Lehrling sind alle schon nach Hause gegangen.",
+          "why": "bis auf = alle außer dem Lehrling",
+          "gloss": {
+            "word": "Lehrling",
+            "en": "apprentice"
+          }
         },
         {
-          "key": "u5-2ntn",
-          "text": "Bitte sag mir {innerhalb} {von} zwei Tagen Bescheid.",
-          "why": "innerhalb von = in maximal zwei Tagen"
+          "key": "u5-6cez",
+          "text": "Bitte gib mir {innerhalb} {von} zwei Tagen Bescheid.",
+          "why": "innerhalb von = in höchstens zwei Tagen",
+          "gloss": {
+            "word": "Bescheid",
+            "en": "word (Bescheid geben: to let someone know)"
+          }
         },
         {
-          "key": "u5-mb8e",
-          "text": "{Auf} deinen Rat {hin} verschieben wir die Deadline.",
-          "why": "auf … hin = weil du es geraten hast"
+          "key": "u5-i2np",
+          "text": "{Auf} die Mahnung {hin} bezahlt Papa die Rechnung.",
+          "why": "auf … hin = als Reaktion auf die Mahnung",
+          "gloss": {
+            "word": "Mahnung",
+            "en": "payment reminder"
+          }
         },
         {
-          "key": "u5-zl7f",
-          "text": "{Bis} {zur} nächsten Haltestelle gehe ich zu Fuß.",
-          "why": "bis zu + der = bis zur"
+          "key": "u5-gsum",
+          "text": "{Bis} {zur} Einfahrt sind es noch hundert Meter.",
+          "why": "bis zu + der = bis zur",
+          "gloss": {
+            "word": "Einfahrt",
+            "en": "entrance, driveway"
+          }
         },
         {
-          "key": "u5-x464",
-          "text": "{Von} hier {aus} sind es nur zwei Kilometer.",
-          "why": "von … aus = Ausgangspunkt"
+          "key": "u5-dv8h",
+          "text": "{Von} der Kreuzung {aus} sind es noch drei Kilometer.",
+          "why": "von … aus = Ausgangspunkt",
+          "gloss": {
+            "word": "Kreuzung",
+            "en": "crossroads"
+          }
         },
         {
-          "key": "u5-e4u4",
-          "text": "{Bis} {auf} einen kleinen Fehler war alles richtig.",
-          "why": "bis auf = außer"
+          "key": "u5-thzg",
+          "text": "{Bis} {auf} einen Kratzer ist der Bildschirm noch gut.",
+          "why": "bis auf = außer",
+          "gloss": {
+            "word": "Bildschirm",
+            "en": "screen"
+          }
         },
         {
-          "key": "u5-xxay",
-          "text": "{Auf} seine Frage {hin} habe ich ihm alles erklärt.",
-          "why": "auf … hin = als Reaktion auf die Frage"
+          "key": "u5-zc7u",
+          "text": "{Auf} die Umfrage {hin} plant die Schule ein Sommerfest.",
+          "why": "auf … hin = als Reaktion auf die Umfrage",
+          "gloss": {
+            "word": "Umfrage",
+            "en": "survey"
+          }
         },
         {
-          "key": "u5-u1xx",
-          "text": "{Von} Anfang {an} hat mir die Arbeit Spaß gemacht.",
-          "why": "von … an = seit dem Start"
+          "key": "u5-fzcm",
+          "text": "{Von} Beginn {an} war das Spiel spannend.",
+          "why": "von … an = seit dem Start",
+          "gloss": {
+            "word": "Beginn",
+            "en": "beginning"
+          }
         },
         {
-          "key": "u5-rhhr",
-          "text": "Der Techniker kommt {innerhalb} {von} 24 Stunden.",
-          "why": "innerhalb von = nicht später als"
+          "key": "u5-xwhm",
+          "text": "Das Ersatzteil kommt {innerhalb} {von} drei Tagen.",
+          "why": "innerhalb von = nicht später als",
+          "gloss": {
+            "word": "Ersatzteil",
+            "en": "spare part"
+          }
         },
         {
-          "key": "u5-0cn2",
-          "text": "{Bis} {zum} Wochenende muss der Bericht fertig sein.",
-          "why": "bis zu + dem = bis zum"
+          "key": "u5-6y6r",
+          "text": "{Bis} {zum} Ziel sind es noch zwei Runden.",
+          "why": "bis zu + dem = bis zum",
+          "gloss": {
+            "word": "Ziel",
+            "en": "finish, goal"
+          }
         },
         {
-          "key": "u5-p26p",
-          "text": "{Von} jetzt {an} trinke ich keinen Kaffee mehr.",
-          "why": "von … an = ab jetzt"
+          "key": "u5-71kz",
+          "text": "{Von} jetzt {an} benutze ich ein Wörterbuch.",
+          "why": "von … an = ab jetzt",
+          "gloss": {
+            "word": "Wörterbuch",
+            "en": "dictionary"
+          }
         },
         {
-          "key": "u5-xw53",
-          "text": "{Bis} {auf} meine Mutter mögen alle Fisch.",
-          "why": "bis auf = alle außer meiner Mutter"
+          "key": "u5-pllb",
+          "text": "{Bis} {auf} die Nachspeise war das Essen gut.",
+          "why": "bis auf = außer",
+          "gloss": {
+            "word": "Nachspeise",
+            "en": "dessert"
+          },
+          "inGermany": {
+            "Nachspeise": "Nachtisch"
+          }
         },
         {
-          "key": "u5-xxju",
-          "text": "{Von} unserem Hotel {aus} kann man zum Strand laufen.",
-          "why": "von … aus = Ausgangspunkt"
+          "key": "u5-l4gv",
+          "text": "{Von} der Ausfahrt {aus} fahren wir noch zehn Minuten.",
+          "why": "von … aus = Ausgangspunkt",
+          "gloss": {
+            "word": "Ausfahrt",
+            "en": "exit"
+          }
         },
         {
-          "key": "u5-dzi2",
-          "text": "{Auf} Wunsch der Kunden {hin} öffnet der Laden jetzt früher.",
-          "why": "auf … hin = als Reaktion auf den Wunsch"
+          "key": "u5-k5py",
+          "text": "{Auf} ihren Wunsch {hin} bekommt Oma ein Zimmer mit Balkon.",
+          "why": "auf … hin = weil sie es sich wünscht",
+          "gloss": {
+            "word": "Wunsch",
+            "en": "wish"
+          }
         },
         {
-          "key": "u5-mfxr",
-          "text": "Wir müssen {innerhalb} {von} einer Woche umziehen.",
-          "why": "innerhalb von = in maximal einer Woche"
+          "key": "u5-yr9w",
+          "text": "Wir müssen das Formular {innerhalb} {von} einer Woche zurückschicken.",
+          "why": "innerhalb von = in höchstens einer Woche",
+          "gloss": {
+            "word": "Formular",
+            "en": "form"
+          }
         },
         {
-          "key": "u5-reos",
-          "text": "Ich laufe {bis} {zur} Ecke und warte dort.",
-          "why": "bis zu + der = bis zur"
+          "key": "u5-tkgz",
+          "text": "Wir gehen {bis} {zur} Querstraße und dann links.",
+          "why": "bis zu + der = bis zur",
+          "gloss": {
+            "word": "Querstraße",
+            "en": "side street"
+          }
         }
       ]
     },
@@ -1012,142 +1517,244 @@ export default {
       "shortTitle": "Artikel: zweiteilig",
       "items": [
         {
-          "key": "u6-gc0h",
-          "text": "bis auf {das} Wochenende",
-          "hint": "das Wochenende",
-          "why": "auf → Akkusativ"
+          "key": "u6-r2qe",
+          "text": "bis auf {das} Kennzeichen",
+          "hint": "das Kennzeichen",
+          "why": "auf → Akkusativ, neutral bleibt gleich",
+          "gloss": {
+            "word": "Kennzeichen",
+            "en": "number plate"
+          }
         },
         {
-          "key": "u6-g2vh",
-          "text": "innerhalb von {einem} Jahr",
-          "hint": "ein Jahr",
-          "why": "von → Dativ"
+          "key": "u6-6u5f",
+          "text": "innerhalb von {einem} Augenblick",
+          "hint": "ein Augenblick",
+          "why": "von → Dativ, maskulin: ein → einem",
+          "gloss": {
+            "word": "Augenblick",
+            "en": "moment"
+          }
         },
         {
-          "key": "u6-291n",
-          "text": "von {der} Brücke aus",
-          "hint": "die Brücke",
-          "why": "von → Dativ"
+          "key": "u6-aiaf",
+          "text": "von {der} Mauer aus",
+          "hint": "die Mauer",
+          "why": "von → Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Mauer",
+            "en": "wall"
+          }
         },
         {
-          "key": "u6-aid6",
-          "text": "auf {seinen} Anruf hin",
-          "hint": "sein Anruf",
-          "why": "auf → Akkusativ"
+          "key": "u6-5nmk",
+          "text": "auf {seinen} Ratschlag hin",
+          "hint": "sein Ratschlag",
+          "why": "auf → Akkusativ, maskulin: sein → seinen",
+          "gloss": {
+            "word": "Ratschlag",
+            "en": "piece of advice"
+          }
         },
         {
-          "key": "u6-hxrq",
-          "text": "bis {zur} Kreuzung",
-          "hint": "zu + die Kreuzung",
-          "why": "zu → Dativ: zu der = zur"
+          "key": "u6-8gc8",
+          "text": "bis {zur} Ampel",
+          "hint": "zu + die Ampel",
+          "why": "zu → Dativ: zu der = zur",
+          "gloss": {
+            "word": "Ampel",
+            "en": "traffic light"
+          }
         },
         {
-          "key": "u6-d49z",
-          "text": "{vom} ersten Tag an",
-          "hint": "von + der erste Tag",
-          "why": "von → Dativ: von dem = vom"
+          "key": "u6-mezd",
+          "text": "{vom} Beginn an",
+          "hint": "von + der Beginn",
+          "why": "von → Dativ: von dem = vom",
+          "gloss": {
+            "word": "Beginn",
+            "en": "beginning"
+          }
         },
         {
-          "key": "u6-4rgi",
-          "text": "bis auf {meine} Kollegin",
-          "hint": "meine Kollegin",
-          "why": "auf → Akkusativ, feminin bleibt gleich"
+          "key": "u6-88iv",
+          "text": "bis auf {meine} Verwandten",
+          "hint": "meine Verwandten",
+          "why": "auf → Akkusativ Plural: meine bleibt gleich",
+          "gloss": {
+            "word": "Verwandte",
+            "en": "relative"
+          }
         },
         {
-          "key": "u6-w2su",
-          "text": "innerhalb von {einer} Woche",
-          "hint": "eine Woche",
-          "why": "von → Dativ"
+          "key": "u6-yf9n",
+          "text": "innerhalb von {einer} Schicht",
+          "hint": "eine Schicht",
+          "why": "von → Dativ, feminin: eine → einer",
+          "gloss": {
+            "word": "Schicht",
+            "en": "shift"
+          }
         },
         {
-          "key": "u6-28uc",
-          "text": "auf {deine} Empfehlung hin",
-          "hint": "deine Empfehlung",
-          "why": "auf → Akkusativ, feminin bleibt gleich"
+          "key": "u6-bx5u",
+          "text": "auf {die} Durchsage hin",
+          "hint": "die Durchsage",
+          "why": "auf → Akkusativ, feminin bleibt gleich",
+          "gloss": {
+            "word": "Durchsage",
+            "en": "announcement"
+          }
         },
         {
-          "key": "u6-6l74",
-          "text": "{vom} Dach aus",
-          "hint": "von + das Dach",
-          "why": "von → Dativ: von dem = vom"
+          "key": "u6-j6lz",
+          "text": "{vom} Hof aus",
+          "hint": "von + der Hof",
+          "why": "von → Dativ: von dem = vom",
+          "gloss": {
+            "word": "Hof",
+            "en": "yard"
+          }
         },
         {
-          "key": "u6-mz5v",
-          "text": "bis {zum} Ende",
-          "hint": "zu + das Ende",
-          "why": "zu → Dativ: zu dem = zum"
+          "key": "u6-whw2",
+          "text": "bis {zum} Schluss",
+          "hint": "zu + der Schluss",
+          "why": "zu → Dativ: zu dem = zum",
+          "gloss": {
+            "word": "Schluss",
+            "en": "end"
+          }
         },
         {
-          "key": "u6-a9qq",
-          "text": "bis auf {den} letzten Satz",
-          "hint": "der letzte Satz",
-          "why": "auf → Akkusativ, maskulin: der → den"
+          "key": "u6-5b1h",
+          "text": "bis auf {den} letzten Tropfen",
+          "hint": "der letzte Tropfen",
+          "why": "auf → Akkusativ, maskulin: der → den",
+          "gloss": {
+            "word": "Tropfen",
+            "en": "drop"
+          }
         },
         {
-          "key": "u6-ut5h",
-          "text": "bis auf {den} Chef",
-          "hint": "der Chef",
-          "why": "auf → Akkusativ"
+          "key": "u6-7mcf",
+          "text": "bis auf {den} Richter",
+          "hint": "der Richter",
+          "why": "auf → Akkusativ, maskulin: der → den",
+          "gloss": {
+            "word": "Richter",
+            "en": "judge"
+          }
         },
         {
-          "key": "u6-8hoh",
-          "text": "von {der} Bühne aus",
-          "hint": "die Bühne",
-          "why": "von → Dativ"
+          "key": "u6-6o4o",
+          "text": "von {der} Fahrbahn aus",
+          "hint": "die Fahrbahn",
+          "why": "von → Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Fahrbahn",
+            "en": "road, carriageway"
+          }
         },
         {
-          "key": "u6-g2kc",
-          "text": "auf {ihren} Wunsch hin",
-          "hint": "ihr Wunsch",
-          "why": "auf → Akkusativ, maskulin: ihr → ihren"
+          "key": "u6-cz2v",
+          "text": "auf {ihren} Vorwurf hin",
+          "hint": "ihr Vorwurf",
+          "why": "auf → Akkusativ, maskulin: ihr → ihren",
+          "gloss": {
+            "word": "Vorwurf",
+            "en": "accusation"
+          }
         },
         {
-          "key": "u6-5g3z",
-          "text": "innerhalb von {einem} Monat",
-          "hint": "ein Monat",
-          "why": "von → Dativ"
+          "key": "u6-61rw",
+          "text": "bis {zum} Gleis",
+          "hint": "zu + das Gleis",
+          "why": "zu → Dativ: zu dem = zum",
+          "gloss": {
+            "word": "Gleis",
+            "en": "platform, track"
+          }
         },
         {
-          "key": "u6-saif",
-          "text": "bis {zum} Bahnhof",
-          "hint": "zu + der Bahnhof",
-          "why": "zu → Dativ: zu dem = zum"
+          "key": "u6-0zci",
+          "text": "bis {zum} Hafen",
+          "hint": "zu + der Hafen",
+          "why": "zu → Dativ: zu dem = zum",
+          "gloss": {
+            "word": "Hafen",
+            "en": "harbour"
+          }
         },
         {
-          "key": "u6-fwvj",
-          "text": "von {diesem} Moment an",
-          "hint": "dieser Moment",
-          "why": "von → Dativ: dieser → diesem"
+          "key": "u6-36u4",
+          "text": "von {diesem} Zeitpunkt an",
+          "hint": "dieser Zeitpunkt",
+          "why": "von → Dativ: dieser → diesem",
+          "gloss": {
+            "word": "Zeitpunkt",
+            "en": "point in time"
+          }
         },
         {
-          "key": "u6-651h",
-          "text": "bis auf {die} Kinder",
-          "hint": "die Kinder",
-          "why": "auf → Akkusativ Plural: die"
+          "key": "u6-g1qo",
+          "text": "bis auf {die} Lebensmittel",
+          "hint": "die Lebensmittel",
+          "why": "auf → Akkusativ Plural: die",
+          "gloss": {
+            "word": "Lebensmittel",
+            "en": "food, groceries"
+          }
         },
         {
-          "key": "u6-hvn6",
-          "text": "von {meinem} Platz aus",
-          "hint": "mein Platz",
-          "why": "von → Dativ"
+          "key": "u6-low2",
+          "text": "von {meinem} Wohnort aus",
+          "hint": "mein Wohnort",
+          "why": "von → Dativ, maskulin: mein → meinem",
+          "gloss": {
+            "word": "Wohnort",
+            "en": "place where you live"
+          }
         },
         {
-          "key": "u6-vaom",
-          "text": "auf {den} Rat des Arztes hin",
-          "hint": "der Rat",
-          "why": "auf → Akkusativ"
+          "key": "u6-jlx6",
+          "text": "auf {die} Mahnung hin",
+          "hint": "die Mahnung",
+          "why": "auf → Akkusativ, feminin bleibt gleich",
+          "gloss": {
+            "word": "Mahnung",
+            "en": "payment reminder"
+          }
         },
         {
-          "key": "u6-n9m2",
-          "text": "bis {zur} Grenze",
-          "hint": "zu + die Grenze",
-          "why": "zu → Dativ: zu der = zur"
+          "key": "u6-bjvo",
+          "text": "bis {zur} Notaufnahme",
+          "hint": "zu + die Notaufnahme",
+          "why": "zu → Dativ: zu der = zur",
+          "gloss": {
+            "word": "Notaufnahme",
+            "en": "emergency room"
+          }
         },
         {
-          "key": "u6-eix8",
-          "text": "von {der} ersten Minute an",
-          "hint": "die erste Minute",
-          "why": "von → Dativ"
+          "key": "u6-3fgc",
+          "text": "von {der} Eröffnung an",
+          "hint": "die Eröffnung",
+          "why": "von → Dativ, feminin: die → der",
+          "gloss": {
+            "word": "Eröffnung",
+            "en": "opening"
+          }
+        },
+        {
+          "key": "u6-8h8x",
+          "text": "um {das} Grundstück herum",
+          "hint": "das Grundstück",
+          "why": "um → Akkusativ, neutral bleibt gleich",
+          "gloss": {
+            "word": "Grundstück",
+            "en": "plot of land"
+          }
         }
       ]
     },
@@ -1164,214 +1771,321 @@ export default {
       "shortTitle": "Was passt in die Lücke?",
       "items": [
         {
-          "key": "u7-b6az",
-          "text": "___ Ihre Anfrage ___ schicken wir Ihnen ein Angebot.",
-          "options": [
-            "Von … an",
-            "Auf … hin"
-          ],
-          "answer": 1,
-          "why": "Reaktion auf die Anfrage → auf … hin"
-        },
-        {
-          "key": "u7-v611",
-          "text": "Das Buch liegt ___ dem Tisch.",
-          "options": [
-            "auf",
-            "bis auf"
-          ],
-          "answer": 0,
-          "why": "Ort → auf"
-        },
-        {
-          "key": "u7-6cic",
-          "text": "___ unserem Dach ___ hat man einen tollen Blick.",
+          "key": "u7-uxap",
+          "text": "___ die Kritik ___ ändert der Bäcker sein Rezept.",
           "options": [
             "Auf … hin",
-            "Von … aus"
-          ],
-          "answer": 1,
-          "why": "Ort, von dem man schaut → von … aus"
-        },
-        {
-          "key": "u7-rzcl",
-          "text": "Ich komme ___ Italien.",
-          "options": [
-            "aus",
-            "von … aus"
+            "Von … an"
           ],
           "answer": 0,
-          "why": "Herkunft → aus"
+          "why": "Reaktion auf die Kritik → auf … hin",
+          "gloss": {
+            "word": "Kritik",
+            "en": "criticism"
+          }
         },
         {
-          "key": "u7-iwvt",
-          "text": "___ meinen Bruder haben alle Hunger.",
+          "key": "u7-54zy",
+          "text": "Die Seife liegt ___ dem Waschbecken.",
+          "options": [
+            "bis auf",
+            "auf"
+          ],
+          "answer": 1,
+          "why": "Ort → auf",
+          "gloss": {
+            "word": "Seife",
+            "en": "soap"
+          }
+        },
+        {
+          "key": "u7-32uu",
+          "text": "___ der Brücke ___ sieht man den Hafen.",
+          "options": [
+            "Von … aus",
+            "Auf … hin"
+          ],
+          "answer": 0,
+          "why": "Ort, von dem man schaut → von … aus",
+          "gloss": {
+            "word": "Hafen",
+            "en": "harbour"
+          }
+        },
+        {
+          "key": "u7-8f11",
+          "text": "Der Händler kommt ___ der Türkei.",
+          "options": [
+            "von … aus",
+            "aus"
+          ],
+          "answer": 1,
+          "why": "Herkunft → aus",
+          "gloss": {
+            "word": "Händler",
+            "en": "dealer"
+          }
+        },
+        {
+          "key": "u7-rkb4",
+          "text": "___ den Lehrling haben alle Hunger.",
           "options": [
             "Auf",
             "Bis auf"
           ],
           "answer": 1,
-          "why": "alle außer meinem Bruder → bis auf"
+          "why": "alle außer dem Lehrling → bis auf",
+          "gloss": {
+            "word": "Lehrling",
+            "en": "apprentice"
+          }
         },
         {
-          "key": "u7-zz3e",
-          "text": "Ich warte ___ dich.",
+          "key": "u7-wihw",
+          "text": "Ich warte ___ die Rettung.",
           "options": [
             "auf",
             "auf … hin"
           ],
           "answer": 0,
-          "why": "warten auf + Akkusativ"
+          "why": "warten auf + Akkusativ",
+          "gloss": {
+            "word": "Rettung",
+            "en": "ambulance"
+          },
+          "inGermany": {
+            "Rettung": "Krankenwagen"
+          }
         },
         {
-          "key": "u7-w22s",
-          "text": "___ morgen ___ mache ich jeden Tag Sport.",
-          "options": [
-            "Von … aus",
-            "Von … an"
-          ],
-          "answer": 1,
-          "why": "Startpunkt in der Zeit → von … an"
-        },
-        {
-          "key": "u7-rtrj",
-          "text": "___ zwei Stunden war die Pizza da.",
-          "options": [
-            "Innerhalb",
-            "Innerhalb von"
-          ],
-          "answer": 1,
-          "why": "Ohne Artikel nimmt man innerhalb von"
-        },
-        {
-          "key": "u7-z93v",
-          "text": "Das Geschenk ist ___ dich.",
-          "options": [
-            "für",
-            "auf … hin"
-          ],
-          "answer": 0,
-          "why": "für + Akkusativ"
-        },
-        {
-          "key": "u7-wjck",
-          "text": "Die U-Bahn fährt ___ Hauptbahnhof.",
-          "options": [
-            "bis zum",
-            "bis auf den"
-          ],
-          "answer": 0,
-          "why": "Endpunkt → bis zu (zum = zu dem)"
-        },
-        {
-          "key": "u7-dsxa",
-          "text": "Wir fahren ___ dem Zug nach Wien.",
-          "options": [
-            "mit",
-            "von … aus"
-          ],
-          "answer": 0,
-          "why": "Verkehrsmittel → mit"
-        },
-        {
-          "key": "u7-dj1t",
-          "text": "___ der Brücke ___ sieht man den Fluss.",
-          "options": [
-            "Von … aus",
-            "Von … an"
-          ],
-          "answer": 0,
-          "why": "Ort, von dem man schaut → von … aus"
-        },
-        {
-          "key": "u7-wqbz",
-          "text": "___ einen Kollegen sind alle gekommen.",
-          "options": [
-            "Bis auf",
-            "Für"
-          ],
-          "answer": 0,
-          "why": "alle außer einem Kollegen → bis auf"
-        },
-        {
-          "key": "u7-cnlb",
-          "text": "Ich habe ___ deinen Tipp ___ das Restaurant ausprobiert.",
-          "options": [
-            "auf … hin",
-            "von … aus"
-          ],
-          "answer": 0,
-          "why": "als Reaktion auf deinen Tipp → auf … hin"
-        },
-        {
-          "key": "u7-19dq",
-          "text": "___ nächstem Jahr ___ arbeite ich in Teilzeit.",
+          "key": "u7-du0q",
+          "text": "___ Montag ___ gibt es in der Kantine Nachspeise.",
           "options": [
             "Von … an",
             "Von … aus"
           ],
           "answer": 0,
-          "why": "Start in der Zeit → von … an (von … aus ist für Orte)"
+          "why": "Startpunkt in der Zeit → von … an",
+          "gloss": {
+            "word": "Nachspeise",
+            "en": "dessert"
+          },
+          "inGermany": {
+            "Nachspeise": "Nachtisch"
+          }
         },
         {
-          "key": "u7-q76v",
-          "text": "Ich wohne ___ drei Jahren in München.",
+          "key": "u7-pjkm",
+          "text": "___ zwei Tagen war die Bewerbung fertig.",
           "options": [
-            "seit",
-            "von … an"
+            "Innerhalb",
+            "Innerhalb von"
           ],
-          "answer": 0,
-          "why": "von der Vergangenheit bis jetzt → seit"
+          "answer": 1,
+          "why": "Ohne Artikel nimmt man innerhalb von",
+          "gloss": {
+            "word": "Bewerbung",
+            "en": "job application"
+          }
         },
         {
-          "key": "u7-oduz",
-          "text": "Die Lieferung kommt ___ drei Tagen.",
+          "key": "u7-i169",
+          "text": "Die Salbe ist ___ dein Knie.",
           "options": [
-            "innerhalb von",
-            "bis auf"
+            "auf … hin",
+            "für"
           ],
-          "answer": 0,
-          "why": "nicht später als → innerhalb von"
+          "answer": 1,
+          "why": "für + Akkusativ",
+          "gloss": {
+            "word": "Salbe",
+            "en": "ointment"
+          }
         },
         {
-          "key": "u7-20tc",
-          "text": "Der Bus fährt nur ___ Marktplatz.",
+          "key": "u7-p1l4",
+          "text": "Die Straßenbahn fährt ___ Tierpark.",
           "options": [
             "bis zum",
             "bis auf den"
           ],
           "answer": 0,
-          "why": "Endpunkt → bis zu (zum = zu dem)"
+          "why": "Endpunkt → bis zu (zum = zu dem)",
+          "gloss": {
+            "word": "Tierpark",
+            "en": "zoo"
+          }
         },
         {
-          "key": "u7-p92q",
-          "text": "___ dich haben alle die Aufgabe verstanden.",
+          "key": "u7-9nd8",
+          "text": "Die Möbel kommen ___ einem Laster.",
+          "options": [
+            "von … aus",
+            "mit"
+          ],
+          "answer": 1,
+          "why": "Verkehrsmittel → mit",
+          "gloss": {
+            "word": "Laster",
+            "en": "lorry, truck"
+          }
+        },
+        {
+          "key": "u7-8dzw",
+          "text": "___ dem Balkon ___ sieht man den Biergarten.",
+          "options": [
+            "Von … aus",
+            "Von … an"
+          ],
+          "answer": 0,
+          "why": "Ort, von dem man schaut → von … aus",
+          "gloss": {
+            "word": "Biergarten",
+            "en": "beer garden"
+          }
+        },
+        {
+          "key": "u7-dgqq",
+          "text": "___ einen Zeugen hat niemand etwas gesehen.",
+          "options": [
+            "Für",
+            "Bis auf"
+          ],
+          "answer": 1,
+          "why": "alle außer einem Zeugen → bis auf",
+          "gloss": {
+            "word": "Zeuge",
+            "en": "witness"
+          }
+        },
+        {
+          "key": "u7-1p3x",
+          "text": "Ich habe ___ deine Empfehlung ___ das Wörterbuch gekauft.",
+          "options": [
+            "von … aus",
+            "auf … hin"
+          ],
+          "answer": 1,
+          "why": "als Reaktion auf deine Empfehlung → auf … hin",
+          "gloss": {
+            "word": "Wörterbuch",
+            "en": "dictionary"
+          }
+        },
+        {
+          "key": "u7-vmsc",
+          "text": "___ nächster Woche ___ hat der Kursleiter Urlaub.",
+          "options": [
+            "Von … an",
+            "Von … aus"
+          ],
+          "answer": 0,
+          "why": "Start in der Zeit → von … an (von … aus ist für Orte)",
+          "gloss": {
+            "word": "Kursleiter",
+            "en": "course instructor"
+          }
+        },
+        {
+          "key": "u7-duhb",
+          "text": "Oma wohnt ___ drei Jahren im Altersheim.",
+          "options": [
+            "seit",
+            "von … an"
+          ],
+          "answer": 0,
+          "why": "von der Vergangenheit bis jetzt → seit",
+          "gloss": {
+            "word": "Altersheim",
+            "en": "old people's home"
+          }
+        },
+        {
+          "key": "u7-of7q",
+          "text": "Die Ware kommt ___ drei Tagen.",
+          "options": [
+            "bis auf",
+            "innerhalb von"
+          ],
+          "answer": 1,
+          "why": "nicht später als → innerhalb von",
+          "gloss": {
+            "word": "Ware",
+            "en": "goods"
+          }
+        },
+        {
+          "key": "u7-bvfc",
+          "text": "Wir laufen nur ___ Einbahnstraße, dann nach links.",
+          "options": [
+            "bis zur",
+            "bis auf die"
+          ],
+          "answer": 0,
+          "why": "Endpunkt → bis zu (zur = zu der)",
+          "gloss": {
+            "word": "Einbahnstraße",
+            "en": "one-way street"
+          }
+        },
+        {
+          "key": "u7-v3kh",
+          "text": "___ den Pensionisten sind alle Gäste jung.",
           "options": [
             "Bis auf",
             "Für"
           ],
           "answer": 0,
-          "why": "alle außer dir → bis auf"
+          "why": "alle außer dem Pensionisten → bis auf",
+          "gloss": {
+            "word": "Pensionisten",
+            "en": "pensioner"
+          },
+          "inGermany": {
+            "Pensionisten": "Rentner"
+          }
         },
         {
-          "key": "u7-rmt7",
-          "text": "Ich fahre morgen ___ meinen Eltern.",
+          "key": "u7-cset",
+          "text": "Ich gehe morgen ___ dem Anwalt.",
           "options": [
-            "zu",
-            "von … an"
+            "von … an",
+            "zu"
           ],
-          "answer": 0,
-          "why": "Ziel ist eine Person → zu"
+          "answer": 1,
+          "why": "Ziel ist eine Person → zu",
+          "gloss": {
+            "word": "Anwalt",
+            "en": "lawyer"
+          }
         },
         {
-          "key": "u7-deq0",
-          "text": "Sie schaut ___ dem Fenster.",
+          "key": "u7-18t5",
+          "text": "Die Katze schaut ___ dem Schaufenster.",
           "options": [
-            "aus",
-            "bis auf"
+            "bis auf",
+            "aus"
+          ],
+          "answer": 1,
+          "why": "aus dem Fenster schauen → aus",
+          "gloss": {
+            "word": "Schaufenster",
+            "en": "shop window"
+          }
+        },
+        {
+          "key": "u7-nq7s",
+          "text": "___ die Werbung ___ kaufen viele Leute das neue Spiel.",
+          "options": [
+            "Auf … hin",
+            "Bis auf"
           ],
           "answer": 0,
-          "why": "aus dem Fenster schauen → aus"
+          "why": "als Reaktion auf die Werbung → auf … hin",
+          "gloss": {
+            "word": "Werbung",
+            "en": "advertising"
+          }
         }
       ]
     },
@@ -1387,280 +2101,374 @@ export default {
       "instruction": "Tippe die Wörter in der richtigen Reihenfolge an. Tippe ein Wort im Satz noch einmal an, um es zurückzulegen.",
       "items": [
         {
-          "key": "u8-nply",
+          "key": "u8-ll54",
           "cards": [
-            "beendet",
+            "repariert",
             "innerhalb",
-            "wir",
-            "das Projekt",
-            "haben",
+            "die Werkstatt",
+            "das Auto",
+            "hat",
             "von",
-            "einem Monat"
+            "einem Tag"
           ],
           "accepted": [
-            "Innerhalb von einem Monat haben wir das Projekt beendet",
-            "Wir haben das Projekt innerhalb von einem Monat beendet",
-            "Das Projekt haben wir innerhalb von einem Monat beendet",
-            "Wir haben innerhalb von einem Monat das Projekt beendet"
-          ]
+            "Innerhalb von einem Tag hat die Werkstatt das Auto repariert",
+            "Die Werkstatt hat das Auto innerhalb von einem Tag repariert",
+            "Das Auto hat die Werkstatt innerhalb von einem Tag repariert",
+            "Die Werkstatt hat innerhalb von einem Tag das Auto repariert"
+          ],
+          "gloss": {
+            "word": "Werkstatt",
+            "en": "garage, workshop"
+          }
         },
         {
-          "key": "u8-5nb5",
+          "key": "u8-ylv4",
           "cards": [
             "an",
-            "rauche",
+            "trinke",
             "ich",
-            "nicht mehr",
+            "weniger Limonade",
             "von",
             "heute"
           ],
           "accepted": [
-            "Von heute an rauche ich nicht mehr",
-            "Ich rauche von heute an nicht mehr"
-          ]
+            "Von heute an trinke ich weniger Limonade",
+            "Ich trinke von heute an weniger Limonade",
+            "Weniger Limonade trinke ich von heute an"
+          ],
+          "gloss": {
+            "word": "Limonade",
+            "en": "lemonade"
+          }
         },
         {
-          "key": "u8-w9ot",
+          "key": "u8-hlkq",
           "cards": [
             "bis",
-            "den Chef",
+            "den Kursleiter",
             "auf",
             "sind",
             "alle",
-            "im Urlaub"
+            "schon da"
           ],
           "accepted": [
-            "Bis auf den Chef sind alle im Urlaub",
-            "Alle sind bis auf den Chef im Urlaub",
-            "Alle bis auf den Chef sind im Urlaub",
-            "Im Urlaub sind alle bis auf den Chef",
-            "Alle sind im Urlaub bis auf den Chef"
-          ]
+            "Bis auf den Kursleiter sind alle schon da",
+            "Alle sind bis auf den Kursleiter schon da",
+            "Alle bis auf den Kursleiter sind schon da",
+            "Alle sind schon da bis auf den Kursleiter"
+          ],
+          "gloss": {
+            "word": "Kursleiter",
+            "en": "course instructor"
+          }
         },
         {
-          "key": "u8-3qmz",
+          "key": "u8-lkwf",
           "cards": [
             "muss",
             "ich",
-            "alles erledigen",
+            "den Antrag",
+            "schicken",
             "drei Tagen",
             "von",
             "innerhalb"
           ],
           "accepted": [
-            "Innerhalb von drei Tagen muss ich alles erledigen",
-            "Ich muss innerhalb von drei Tagen alles erledigen"
-          ]
+            "Innerhalb von drei Tagen muss ich den Antrag schicken",
+            "Ich muss innerhalb von drei Tagen den Antrag schicken",
+            "Ich muss den Antrag innerhalb von drei Tagen schicken",
+            "Den Antrag muss ich innerhalb von drei Tagen schicken"
+          ],
+          "gloss": {
+            "word": "Antrag",
+            "en": "application form"
+          }
         },
         {
-          "key": "u8-zwyg",
+          "key": "u8-ey1s",
           "cards": [
             "von",
             "können",
-            "Gustav und Ute",
+            "die Enkel",
             "mitkommen",
             "mir",
             "aus"
           ],
           "accepted": [
-            "Von mir aus können Gustav und Ute mitkommen",
-            "Gustav und Ute können von mir aus mitkommen"
-          ]
+            "Von mir aus können die Enkel mitkommen",
+            "Die Enkel können von mir aus mitkommen"
+          ],
+          "gloss": {
+            "word": "Enkel",
+            "en": "grandchild"
+          }
         },
         {
-          "key": "u8-yajd",
+          "key": "u8-zlmn",
           "cards": [
             "bis",
-            "Sommer",
+            "Feierabend",
             "zum",
-            "haben",
-            "noch viel zu tun",
-            "wir"
+            "hat",
+            "noch viel Arbeit",
+            "Papa"
           ],
           "accepted": [
-            "Bis zum Sommer haben wir noch viel zu tun",
-            "Wir haben bis zum Sommer noch viel zu tun",
-            "Wir haben noch viel zu tun bis zum Sommer"
-          ]
+            "Bis zum Feierabend hat Papa noch viel Arbeit",
+            "Papa hat bis zum Feierabend noch viel Arbeit",
+            "Papa hat noch viel Arbeit bis zum Feierabend"
+          ],
+          "gloss": {
+            "word": "Feierabend",
+            "en": "end of the working day"
+          }
         },
         {
-          "key": "u8-rqne",
+          "key": "u8-qecu",
           "cards": [
             "bis",
-            "mein Flugticket",
+            "den Fahrschein",
             "auf",
             "ist",
-            "mein Urlaub",
-            "komplett organisiert"
+            "die Reise",
+            "komplett geplant"
           ],
           "accepted": [
-            "Bis auf mein Flugticket ist mein Urlaub komplett organisiert",
-            "Mein Urlaub ist bis auf mein Flugticket komplett organisiert",
-            "Mein Urlaub ist komplett organisiert bis auf mein Flugticket"
-          ]
+            "Bis auf den Fahrschein ist die Reise komplett geplant",
+            "Die Reise ist bis auf den Fahrschein komplett geplant",
+            "Die Reise ist komplett geplant bis auf den Fahrschein"
+          ],
+          "gloss": {
+            "word": "Fahrschein",
+            "en": "ticket"
+          },
+          "inGermany": {
+            "Fahrschein": "Fahrkarte"
+          }
         },
         {
-          "key": "u8-jm6b",
+          "key": "u8-jdsh",
           "cards": [
-            "meinem Fenster",
+            "dem Hügel",
             "aus",
-            "sehe",
+            "sieht",
             "von",
-            "ich",
-            "den Park"
+            "man",
+            "den Tierpark"
           ],
           "accepted": [
-            "Von meinem Fenster aus sehe ich den Park",
-            "Ich sehe von meinem Fenster aus den Park",
-            "Ich sehe den Park von meinem Fenster aus",
-            "Den Park sehe ich von meinem Fenster aus"
-          ]
+            "Von dem Hügel aus sieht man den Tierpark",
+            "Man sieht von dem Hügel aus den Tierpark",
+            "Man sieht den Tierpark von dem Hügel aus",
+            "Den Tierpark sieht man von dem Hügel aus"
+          ],
+          "gloss": {
+            "word": "Tierpark",
+            "en": "zoo"
+          }
         },
         {
-          "key": "u8-vz5t",
+          "key": "u8-c8u4",
           "cards": [
-            "seinen Vorschlag",
+            "ihren Ratschlag",
             "hin",
             "auf",
-            "wir",
-            "haben",
-            "ein Hotel gebucht"
+            "ich",
+            "habe",
+            "einen Arzt angerufen"
           ],
           "accepted": [
-            "Auf seinen Vorschlag hin haben wir ein Hotel gebucht",
-            "Wir haben auf seinen Vorschlag hin ein Hotel gebucht"
-          ]
+            "Auf ihren Ratschlag hin habe ich einen Arzt angerufen",
+            "Ich habe auf ihren Ratschlag hin einen Arzt angerufen"
+          ],
+          "gloss": {
+            "word": "Ratschlag",
+            "en": "piece of advice"
+          }
         },
         {
-          "key": "u8-ld3y",
+          "key": "u8-xyax",
           "cards": [
-            "unserem Balkon",
+            "der Küste",
             "aus",
             "man",
             "von",
             "sieht",
-            "die Berge"
+            "die Insel"
           ],
           "accepted": [
-            "Von unserem Balkon aus sieht man die Berge",
-            "Man sieht von unserem Balkon aus die Berge",
-            "Man sieht die Berge von unserem Balkon aus",
-            "Die Berge sieht man von unserem Balkon aus"
-          ]
+            "Von der Küste aus sieht man die Insel",
+            "Man sieht von der Küste aus die Insel",
+            "Man sieht die Insel von der Küste aus",
+            "Die Insel sieht man von der Küste aus"
+          ],
+          "gloss": {
+            "word": "Küste",
+            "en": "coast"
+          }
         },
         {
-          "key": "u8-i51y",
+          "key": "u8-7trf",
           "cards": [
-            "morgen",
+            "nächster Woche",
             "an",
-            "ich",
-            "lerne",
+            "es",
+            "gibt",
             "von",
-            "jeden Tag"
+            "einen neuen Fahrplan"
           ],
           "accepted": [
-            "Von morgen an lerne ich jeden Tag",
-            "Ich lerne von morgen an jeden Tag"
-          ]
+            "Von nächster Woche an gibt es einen neuen Fahrplan",
+            "Es gibt von nächster Woche an einen neuen Fahrplan",
+            "Einen neuen Fahrplan gibt es von nächster Woche an"
+          ],
+          "gloss": {
+            "word": "Fahrplan",
+            "en": "timetable"
+          }
         },
         {
-          "key": "u8-9txd",
+          "key": "u8-09ns",
           "cards": [
             "auf",
-            "Anna",
+            "den Pensionisten",
             "bis",
             "alle",
-            "sind",
-            "pünktlich"
+            "tanzen"
           ],
           "accepted": [
-            "Bis auf Anna sind alle pünktlich",
-            "Alle sind bis auf Anna pünktlich",
-            "Alle bis auf Anna sind pünktlich",
-            "Alle sind pünktlich bis auf Anna",
-            "Pünktlich sind alle bis auf Anna"
-          ]
+            "Bis auf den Pensionisten tanzen alle",
+            "Alle tanzen bis auf den Pensionisten",
+            "Alle bis auf den Pensionisten tanzen"
+          ],
+          "gloss": {
+            "word": "Pensionisten",
+            "en": "pensioner"
+          },
+          "inGermany": {
+            "Pensionisten": "Rentner"
+          }
         },
         {
-          "key": "u8-n6bx",
+          "key": "u8-xyrl",
           "cards": [
             "innerhalb",
             "einer Stunde",
             "von",
             "ist",
-            "das Essen",
+            "die Mahlzeit",
             "fertig"
           ],
           "accepted": [
-            "Innerhalb von einer Stunde ist das Essen fertig",
-            "Das Essen ist innerhalb von einer Stunde fertig"
-          ]
+            "Innerhalb von einer Stunde ist die Mahlzeit fertig",
+            "Die Mahlzeit ist innerhalb von einer Stunde fertig"
+          ],
+          "gloss": {
+            "word": "Mahlzeit",
+            "en": "meal"
+          }
         },
         {
-          "key": "u8-gcwh",
+          "key": "u8-c0qn",
           "cards": [
-            "ihre Bitte",
+            "die Durchsage",
             "hin",
             "auf",
-            "ich",
-            "habe",
-            "das Licht ausgemacht"
+            "die Leute",
+            "sind",
+            "ausgestiegen"
           ],
           "accepted": [
-            "Auf ihre Bitte hin habe ich das Licht ausgemacht",
-            "Ich habe auf ihre Bitte hin das Licht ausgemacht"
-          ]
+            "Auf die Durchsage hin sind die Leute ausgestiegen",
+            "Die Leute sind auf die Durchsage hin ausgestiegen"
+          ],
+          "gloss": {
+            "word": "Durchsage",
+            "en": "announcement"
+          }
         },
         {
-          "key": "u8-mt1u",
+          "key": "u8-3nbx",
           "cards": [
             "bis",
-            "Ende",
+            "Schluss",
             "zum",
             "bleiben",
             "wir",
-            "im Kino"
+            "im Theater"
           ],
           "accepted": [
-            "Bis zum Ende bleiben wir im Kino",
-            "Wir bleiben bis zum Ende im Kino",
-            "Im Kino bleiben wir bis zum Ende",
-            "Wir bleiben im Kino bis zum Ende"
-          ]
+            "Bis zum Schluss bleiben wir im Theater",
+            "Wir bleiben bis zum Schluss im Theater",
+            "Im Theater bleiben wir bis zum Schluss",
+            "Wir bleiben im Theater bis zum Schluss"
+          ],
+          "gloss": {
+            "word": "Schluss",
+            "en": "end"
+          }
         },
         {
-          "key": "u8-x424",
+          "key": "u8-kmf4",
           "cards": [
             "mir",
             "von",
             "aus",
             "wir",
-            "gehen",
             "können",
-            "jetzt"
+            "jetzt",
+            "in den Biergarten",
+            "gehen"
           ],
           "accepted": [
-            "Von mir aus können wir jetzt gehen",
-            "Wir können von mir aus jetzt gehen",
-            "Wir können jetzt von mir aus gehen",
-            "Jetzt können wir von mir aus gehen"
-          ]
+            "Von mir aus können wir jetzt in den Biergarten gehen",
+            "Wir können von mir aus jetzt in den Biergarten gehen",
+            "Wir können jetzt von mir aus in den Biergarten gehen",
+            "Jetzt können wir von mir aus in den Biergarten gehen"
+          ],
+          "gloss": {
+            "word": "Biergarten",
+            "en": "beer garden"
+          }
         },
         {
-          "key": "u8-np4v",
+          "key": "u8-p3fp",
           "cards": [
             "mit",
-            "dem Bus",
-            "fahre",
-            "ich",
-            "zur Arbeit"
+            "der Eisenbahn",
+            "fahren",
+            "wir",
+            "zu Oma"
           ],
           "accepted": [
-            "Ich fahre mit dem Bus zur Arbeit",
-            "Mit dem Bus fahre ich zur Arbeit",
-            "Zur Arbeit fahre ich mit dem Bus",
-            "Ich fahre zur Arbeit mit dem Bus"
-          ]
+            "Wir fahren mit der Eisenbahn zu Oma",
+            "Mit der Eisenbahn fahren wir zu Oma",
+            "Zu Oma fahren wir mit der Eisenbahn",
+            "Wir fahren zu Oma mit der Eisenbahn"
+          ],
+          "gloss": {
+            "word": "Eisenbahn",
+            "en": "railway, train"
+          }
+        },
+        {
+          "key": "u8-wisd",
+          "cards": [
+            "um",
+            "den Turm",
+            "laufen",
+            "die Kinder",
+            "herum"
+          ],
+          "accepted": [
+            "Die Kinder laufen um den Turm herum",
+            "Um den Turm herum laufen die Kinder"
+          ],
+          "gloss": {
+            "word": "Turm",
+            "en": "tower"
+          }
         }
       ]
     }

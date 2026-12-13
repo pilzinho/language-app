@@ -307,8 +307,9 @@ is(back.log["2026-11"]["29"].right, 3, "and the day's line in the log");
 is(back.log["2026-11"]["20"].points, 90, "and every other day in it");
 is(Object.keys(back.questions).length, 1, "the questions themselves survive");
 is(back.settings, { name: "Sofia", accent: "teal", avatar: "girl-long-hair",
-                   autoCheck: true, autoNext: "off",
-                   nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0, welcomedAt: 0 },
+                   autoCheck: true, autoNext: "off", showEnglish: false,
+                   nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0,
+                   showEnglishAt: 0, welcomedAt: 0 },
    "and the settings, with the default avatar and practice settings");
 
 // A state written by the app must read back identically a second time.

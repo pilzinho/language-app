@@ -11,6 +11,80 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.5.0 — 2026-12-13
+
+### Added
+- Every exercise item of lessons 1032 and 3083 is rewritten around one word
+  from the learner's B1 word list, named with its English meaning in the new
+  optional item field `gloss: { word, en }` (`lessons/FORMAT.md`). 1032 has
+  213 items, 3083 has 234. All rewritten items have new keys, none reused
+  from any earlier commit, so their progress starts over; points and badges
+  stay. Exercise u3 of both lessons asks only for the case after a bare verb
+  or preposition: its questions and keys are unchanged, and 3083 u3 gains 19
+  verbs.
+- Konto → Üben has a switch "Wörter auf Englisch zeigen", off by default
+  (`settings.showEnglish`, merged like the other settings by its time). On,
+  the list word of an item with a `gloss` is underlined, dotted, where it
+  stands: in the sentence, else in the hint (a verb's base form is only
+  there). The whole written word is marked, so "Zeugen" for "Zeuge". A tap
+  opens a small bubble with the English above the word, or below it where the
+  top of the screen would cut it off. The bubble lets touches through and
+  closes on the next one, and the tap does not take the focus from a typing
+  field. A word that stands only on a card of a sentence to build gets a
+  pill under the cards instead, since a card is tapped to build; the pill
+  opens in place and stays open while building.
+- Austrian words. The learner lives in Austria, so sentences use the word
+  said there, and a new optional item field `inGermany: { "Topfen": "Quark" }`
+  names the German one. Such a word carries a small raised "DE" in the
+  accent and is tappable for everyone, English switched on or not; the
+  bubble says "in Deutschland: Quark", after the English where both apply.
+  Changed: Quark → Topfen, Januar → Jänner, Junge → Bub, Rentner →
+  Pensionist, Klassenarbeit → Schularbeit, Krankenwagen → Rettung,
+  Fahrkarte → Fahrschein, Nachtisch → Nachspeise; in chapters Brötchen →
+  Semmeln, Junge → Bub, Schrank → Kasten, Stuhl → Sessel; "lecker" → "gut".
+  Three questions got a new answer and so a new key: 3083 u4 "auf {die}
+  Rettung" (`u4-b547`), 1032 u1 "Statt {der} Nachspeise" (`u1-2knp`) and the
+  3083 u8 sentence "Ich warte auf die Nachspeise" (`u8-rkzx`). Where the list
+  word is the German one, `coverage` follows `inGermany` to it. The glossary
+  explains the DE.
+- A chapter can be bookmarked, with the same bookmark as a question, at the
+  foot of the chapter. Bookmarked chapters are listed under "Vorgemerkt"
+  above the questions and stored in `reminders` as
+  `<lesson>:chapter:<chapter id>`. Chapter ids are now as permanent as item
+  keys.
+- Every chapter page has the bookmark and the question mark at its foot,
+  whether opened from Grundlagen, Vorgemerkt or Meine Fragen; only the big
+  button and the way back depend on where it was opened (`chapterScreen` in
+  `app/main.js`). From Meine Fragen the question mark opens the question it
+  came from, and the question sheet closes back to the same chapter page.
+- Lesson 1032 has a chapter of its own for the short forms (zum, im, ins).
+- Long chapters have jump buttons to their sections after the introduction;
+  folding headings look like buttons, and a plain h3 is a non-folding
+  subheading. Genitiv has a colour of its own.
+
+### Changed
+- The chapters of both lessons were reviewed on a phone: nothing scrolls
+  sideways, each chapter opens with an example and closes with a "Schau
+  genau hin", and example sentences that were exercise items word for word
+  are replaced.
+- "Zurück zu Vorgemerkt" is now "Zu Vorgemerkt", like "Zu meinen Fragen".
+- With two round buttons beside it, the chapter button's "· Kapitel 3" drops
+  out when it no longer fits (a larger phone font) instead of wrapping: each
+  line of the button is as tall as the button, and a second line is clipped.
+- Items are mixed by answer in the file. Unseen items are drawn in file
+  order and a round is not shuffled, so 1032 u4 (all "einfach" first, as
+  rewritten) and 3083 u3 (all Akkusativ first, since the lesson was made)
+  gave first rounds with one answer throughout; 3083 u1 and u2 had long
+  stretches too. `check-lesson.mjs` now refuses five items in a row with the
+  same answer. Where items carry their own options, the right one moved
+  through the positions in a cycle (1032 u7: 0, 1, 0, 1 …; 3083 u6: 0, 1,
+  2 …); it is now placed irregularly, and the checker refuses a cycle or four
+  in the same place running. 1032 u3 is spread more evenly too. Keys are
+  unchanged.
+- `tools/wordlist.mjs` gains `coverage` and `suggest`; `check-lesson.mjs`
+  validates `gloss`. `test-run.mjs` checks the evenness of the due pile as
+  the mean over eight simulated runs instead of one.
+
 ## 0.4.3 — 2026-12-11
 
 ### Changed

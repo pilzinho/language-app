@@ -179,11 +179,13 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
   const avatar = pick(mine, theirs, "avatar", "avatarAt");
   const autoCheck = pick(mine, theirs, "autoCheck", "autoCheckAt", { chosen: true });
   const autoNext = pick(mine, theirs, "autoNext", "autoNextAt", { chosen: true });
+  const showEnglish = pick(mine, theirs, "showEnglish", "showEnglishAt", { chosen: true });
   out.settings = { name: name.name, nameAt: name.nameAt,
                    accent: accent.accent, accentAt: accent.accentAt,
                    avatar: avatar.avatar, avatarAt: avatar.avatarAt,
                    autoCheck: autoCheck.autoCheck, autoCheckAt: autoCheck.autoCheckAt,
                    autoNext: autoNext.autoNext, autoNextAt: autoNext.autoNextAt,
+                   showEnglish: showEnglish.showEnglish, showEnglishAt: showEnglish.showEnglishAt,
                    // Seen on either side is seen: the earliest real time, 0 only if neither.
                    welcomedAt: [mine.settings.welcomedAt, theirs.settings.welcomedAt]
                      .filter(Boolean).sort((x, y) => x - y)[0] ?? 0 };

@@ -5,7 +5,7 @@ import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, editQuestion, removeQuestion, setName, setAccent, setAvatar,
-         setAutoCheck, setAutoNext, setWelcomed, localStore } from "./state.js";
+         setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
 import { dayRound, lessonStatus, hasRead, markKey, markedItems, chapterMarkKey, markedChapters } from "./progress.js";
@@ -127,6 +127,7 @@ function render() {
       onAccent: id => update(state => setAccent(state, id)),
       onAutoCheck: on => update(state => setAutoCheck(state, on)),
       onAutoNext: value => update(state => setAutoNext(state, value)),
+      onShowEnglish: on => update(state => setShowEnglish(state, on)),
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
       onForm: patch => Object.assign(app.form, patch),
@@ -484,6 +485,10 @@ function runView() {
     reminded: isReminded(app.state, reminderKey),
     asked: !!asked,
     autoCheck: app.state.settings.autoCheck,
+    english: app.state.settings.showEnglish,
+    // Kept on the round, so tapping an answer does not close it again.
+    englishShown: run.english === index,
+    onEnglish: open => { run.english = open ? index : null; },
     countdownMs: run.result ? run.countdown ?? null : null,
     // Touched while counting: the learner is still looking, so it waits for Weiter.
     onStopCountdown: () => { run.countdown = null; },

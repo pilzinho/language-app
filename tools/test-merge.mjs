@@ -3,7 +3,7 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, editQuestion, removeQuestion,
-         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setWelcomed, isReminded, liveQuestions } from "../app/state.js";
+         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, isReminded, liveQuestions } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
@@ -272,6 +272,24 @@ const answerRight = (state, day, n, prefix) => {
      "without times the result still does not depend on the order");
   is(clean({ version: 2, settings: { autoCheck: "yes", autoNext: 7 } }).settings.autoNext, "off",
      "an unknown duration falls back to off");
+}
+
+// --- the English meanings: off by default, and the newer choice travels ----
+{
+  is(clean(old({})).settings.showEnglish, false, "an old copy shows no English");
+  is(clean({ version: 2, settings: { showEnglish: "yes" } }).settings.showEnglish, false,
+     "anything but true counts as off");
+  const mine = device("dA");
+  const theirs = device("dB");
+  setShowEnglish(theirs, true, 800);
+  setShowEnglish(mine, false, 600);
+  const merged = mergeStates(mine, theirs, TODAY).settings;
+  is([merged.showEnglish, merged.showEnglishAt], [true, 800], "the newer choice wins");
+  is(mergeStates(theirs, mine, TODAY).settings, merged, "from either side");
+  const a = old({ settings: { showEnglish: true } });
+  const b = old({ settings: { showEnglish: false } });
+  is(mergeStates(a, b, TODAY).settings, mergeStates(b, a, TODAY).settings,
+     "without times the result still does not depend on the order");
 }
 
 // --- the welcome screen, once seen anywhere, stays seen ----------------------

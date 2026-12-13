@@ -7,6 +7,19 @@
 
 export const CHANGES = [
   {
+    version: "0.5.0",
+    date: "2026-12-13",
+    lines: [
+      "Alle Übungen beider Lektionen sind neu, mit vielen neuen Wörtern. Darum fangen die meisten Fragen wieder von vorn an. Deine Punkte und Abzeichen bleiben.",
+      "Unter Konto → Üben gibt es „Wörter auf Englisch zeigen“. Ist es an, tippst du in der Übung auf das Wort und siehst, was es auf Englisch heißt.",
+      "Übungen und Kapitel sagen es jetzt wie in Österreich: Topfen, Jänner, Bub, Pensionist, Schularbeit, Rettung, Nachspeise, Semmel, Kasten, Sessel. Steht ein kleines DE hinter einem Wort, sagt man in Deutschland etwas anderes. Tippe darauf, dann siehst du, was.",
+      "Auch ein Kapitel kannst du jetzt vormerken, mit dem Lesezeichen unten im Kapitel. Du findest es in der Lektion unter „Vorgemerkt“.",
+      "Lesezeichen und Fragezeichen sind jetzt unten in jedem Kapitel, auch wenn du es aus „Vorgemerkt“ oder „Meine Fragen“ öffnest.",
+      "In den Übungen kommen die Antworten jetzt gemischt. Vorher war zum Beispiel bei „Akkusativ oder Dativ?“ am Anfang immer Akkusativ richtig, und manchmal stand die richtige Antwort immer abwechselnd vorne und hinten.",
+      "Die Grundlagen sind überarbeitet: Jedes Kapitel beginnt mit einem Beispiel, und lange Kapitel haben Knöpfe, die zu ihren Abschnitten springen. Lektion 1032 hat ein neues Kapitel „Kurzformen“, und der Genitiv hat eine eigene Farbe."
+    ]
+  },
+  {
     version: "0.4.3",
     date: "2026-12-11",
     lines: ["Der Knopf „Verstanden“ unter jedem Kapitel ist ruhiger und kürzer. Er passt jetzt auch auf kleine Handys in eine Zeile."]

@@ -73,6 +73,34 @@ for (const [i, e] of (lesson.exercises ?? []).entries()) {
   if (items.length < min) fail(at, `pool has ${items.length} items, wants at least ${min}`);
   if (e.pick > items.length) fail(at, `pick ${e.pick} is larger than the pool (${items.length})`);
 
+  // New questions are drawn in file order, and a round keeps that order. A
+  // stretch of one answer in the file is a round where the learner can stop
+  // reading and tap the same thing every time.
+  const answerOf = it => e.type === "choice" ? String(it.answer)
+    : e.type === "gap" ? (String(it.text ?? "").match(/\{[^}]*\}/g) ?? []).join("").toLowerCase()
+      : null;
+  const answers = items.map(answerOf);
+  if (e.type !== "build" && new Set(answers).size > 1) {
+    let run = 1;
+    for (let j = 1; j < answers.length; j++) {
+      run = answers[j] === answers[j - 1] ? run + 1 : 1;
+      if (run === 5) fail(at, `five items in a row from ${items[j - 4].key} have the same answer; mix the order`);
+    }
+  }
+  // With options on each item, where the right one sits is a pattern of its
+  // own: 0, 1, 0, 1 … is learnt in two rounds.
+  const own = items.filter(it => Array.isArray(it.options));
+  if (e.type === "choice" && own.length >= 6) {
+    const at3 = own.map(it => it.answer);
+    if ([2, 3, 4].some(k => at3.every((v, j) => v === at3[j % k])))
+      fail(at, "the right option moves through the positions in a fixed cycle; place it irregularly");
+    let run = 1;
+    for (let j = 1; j < at3.length; j++) {
+      run = at3[j] === at3[j - 1] ? run + 1 : 1;
+      if (run === 4) { fail(at, `the right option is in the same place four times in a row from ${own[j - 3].key}`); break; }
+    }
+  }
+
   const seen = new Set();
   for (const [j, it] of items.entries()) {
     const iat = `${at} item ${it.key ?? j + 1}`;
@@ -80,6 +108,30 @@ for (const [i, e] of (lesson.exercises ?? []).entries()) {
     else if (keys.has(it.key)) fail(iat, `key "${it.key}" also used in ${keys.get(it.key)}`);
     else keys.set(it.key, at);
     if (!it.why && e.type !== "build") fail(iat, "missing why");
+    // gloss names the item's word from the learner's word list and its English
+    // meaning. The word must be one the learner can see: in the sentence, the
+    // cards or the hint, so a view can make it tappable.
+    if (it.gloss !== undefined) {
+      const g = it.gloss;
+      if (!g || typeof g.word !== "string" || !g.word.trim()) fail(iat, "gloss needs a word");
+      else {
+        const seen = [it.text, it.hint, ...(it.cards ?? []), ...(it.accepted ?? [])]
+          .filter(Boolean).join(" ").replace(/[{}|]/g, " ").toLowerCase();
+        if (!seen.includes(g.word.toLowerCase())) fail(iat, `gloss word "${g.word}" is not in the text, cards or hint`);
+      }
+      if (!g || typeof g.en !== "string" || !g.en.trim()) fail(iat, "gloss needs an English meaning in en");
+    }
+
+    if (it.inGermany !== undefined) {
+      const seen = [it.text, it.hint, ...(it.cards ?? [])]
+        .filter(Boolean).join(" ").replace(/[{}|]/g, " ").toLowerCase();
+      if (!it.inGermany || typeof it.inGermany !== "object" || Array.isArray(it.inGermany)
+          || !Object.keys(it.inGermany).length) fail(iat, "inGermany maps a word in the text to the German one");
+      else for (const [word, de] of Object.entries(it.inGermany)) {
+        if (!seen.includes(word.toLowerCase())) fail(iat, `inGermany word "${word}" is not in the text, cards or hint`);
+        if (typeof de !== "string" || !de.trim()) fail(iat, `inGermany needs the German word for "${word}"`);
+      }
+    }
 
     if (e.type === "build") {
       if (!Array.isArray(it.cards) || it.cards.length < 2) fail(iat, "needs at least two cards");

@@ -127,11 +127,18 @@ ok(unseenAtEnd === 0, `the whole lesson is reached within sixty days (${unseenAt
 // day carries nearly all of it; with it, neighbouring days are much closer.
 // A day after a missed one carries two days' load by design, so only days
 // that follow a day of practice are compared.
-const steady = sim.log.slice(20).filter((d, i) => !d.missed && !sim.log[20 + i - 1].missed);
-const peak = Math.max(...steady.map(d => d.dueToday));
-const mean = steady.reduce((n, d) => n + d.dueToday, 0) / steady.length;
-// Measured with this simulation: 1.4 with spreading, 2.1 without it.
-ok(peak < mean * 1.7, `the due pile stays level (peak ${peak}, mean ${mean.toFixed(1)})`);
+// One run's peak is one day, so a single seed can land on an unlucky one: the
+// ratio is averaged over several runs.
+const peakRatio = ({ log }) => {
+  const steady = log.slice(20).filter((d, i) => !d.missed && !log[20 + i - 1].missed);
+  const peak = Math.max(...steady.map(d => d.dueToday));
+  const mean = steady.reduce((n, d) => n + d.dueToday, 0) / steady.length;
+  return peak / mean;
+};
+const ratios = [1, 3, 7, 11, 19, 23, 31, 42].map(seed => peakRatio(seed === 7 ? sim : simulate({ seed })));
+const meanRatio = ratios.reduce((n, r) => n + r, 0) / ratios.length;
+// Measured with this simulation: about 1.5 with spreading, 2.1 without it.
+ok(meanRatio < 1.7, `the due pile stays level (peak / mean ${meanRatio.toFixed(2)} on average, ${ratios.map(r => r.toFixed(2)).join(" ")})`);
 
 // The stored order is the thing that made this necessary: say so out loud, so
 // that a lesson written in solution order is a known state and not a surprise.

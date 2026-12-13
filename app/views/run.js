@@ -71,26 +71,26 @@ function gapSlot({ mode, value, mark, exercise, item, width, n }) {
 }
 
 /** Build items carry no sentence to show — the cards are the question. */
-function question({ exercise, item, mode, response, result }) {
+function question({ exercise, item, mode, response, result, mark = text => [text] }) {
   if (mode === "build") return null;
   if (mode === "choice") {
     const text = item.text ?? "";
-    if (!text.includes("___")) return el("p", { class: "ask" }, text);
+    if (!text.includes("___")) return el("p", { class: "ask" }, ...mark(text));
     const [before, after] = text.split("___");
     const width = widthOf(optionsOf(exercise, item));
     return el("p", { class: "ask" },
-      before, gapSlot({ mode, value: response, mark: result ? result.correct : null,
-                        exercise, item, width, n: 0 }), after);
+      ...mark(before), gapSlot({ mode, value: response, mark: result ? result.correct : null,
+                                 exercise, item, width, n: 0 }), ...mark(after));
   }
   // n + 1 pieces of sentence around n blanks, each blank marked on its own.
   const parts = gapParts(item);
   const widths = gapWidths(mode, exercise, item);
   const values = perBlank(response, widths.length);
   const marks = result ? gapMarks(exercise, item, values) : [];
-  const line = el("p", { class: "ask" }, parts[0]);
+  const line = el("p", { class: "ask" }, ...mark(parts[0]));
   widths.forEach((width, n) => line.append(
     gapSlot({ mode, value: values[n], mark: result ? marks[n] : null, exercise, item, width, n }),
-    parts[n + 1]));
+    ...mark(parts[n + 1])));
   return line;
 }
 
@@ -202,8 +202,154 @@ function countdown(button, ms, onDone) {
   };
 }
 
+/**
+ * What can be tapped in an item. The lesson's list word, with its English
+ * meaning, while English is switched on: only the one word, never the
+ * sentence, since a translated sentence often names the answer. And always
+ * any word that Austria says differently from Germany (`inGermany`), so the
+ * learner meets the German word too. Where both are one word, one tap shows
+ * both.
+ */
+function tappable(item, english) {
+  const list = english && item.gloss ? { word: item.gloss.word, en: item.gloss.en } : null;
+  const targets = [];
+  for (const [word, de] of Object.entries(item.inGermany ?? {})) {
+    if (list && word.toLowerCase() === list.word.toLowerCase()) list.de = de;
+    else targets.push({ word, de });
+  }
+  return list ? [list, ...targets] : targets;
+}
+
+/**
+ * Marks each tappable word where it already stands, the first place it is
+ * found: the sentence, else the hint (a verb is on the list in its base form,
+ * which only the hint shows). `mark` is handed each piece of text in that
+ * order; what is found nowhere stays in `left`. A tap opens a small bubble
+ * above the word, which lets every touch through and closes on the next one,
+ * so it never stands between the learner and the field or the answers. The
+ * tap does not take the focus from a field being typed in, which would close
+ * the keyboard.
+ */
+function wordMarker(targets) {
+  const left = [...targets];
+  const mark = text => {
+    if (typeof text !== "string" || !left.length) return [text];
+    let found = null;
+    for (const target of left) {
+      const at = findWord(text, target.word);
+      if (at >= 0 && (!found || at < found.at)) found = { target, at };
+    }
+    if (!found) return [text];
+    const { target, at } = found;
+    left.splice(left.indexOf(target), 1);
+    // The whole written word: "Zeugen" for the list's "Zeuge".
+    const from = at - text.slice(0, at).match(/\p{L}*$/u)[0].length;
+    const end = at + target.word.length;
+    const to = end + text.slice(end).match(/^\p{L}*/u)[0].length;
+    return [text.slice(0, from), inlineWord(text.slice(from, to), target), ...mark(text.slice(to))];
+  };
+  return { mark, left };
+}
+
+/**
+ * Where the word starts in the text: at the start of a written word if it is
+ * anywhere there ("Ort" in "vor Ort", not in "dort"), else wherever it is
+ * ("Hut" in "Sonnenhut"). -1 when it is not there at all.
+ */
+function findWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const start = new RegExp(`(?<!\\p{L})${escaped}`, "iu").exec(text);
+  return start ? start.index : text.toLowerCase().indexOf(word.toLowerCase());
+}
+
+/** What a tap shows: the English, the German word, or both. */
+function meaning({ en, de }) {
+  return [
+    en ? el("span", { lang: "en" }, en) : null,
+    en && de ? el("span", { class: "gloss-sep", "aria-hidden": "true" }, " · ") : null,
+    de ? el("span", { class: "gloss-de" }, t.inGermany(de)) : null
+  ];
+}
+
+/** Closed, the button says what a tap would show; open, it reads it out. */
+function labelOf({ word, en, de }) {
+  return en && de ? t.englishAndGermanyOf(word) : en ? t.englishOf(word) : t.germanyOf(word);
+}
+
+function inlineWord(text, target) {
+  const tip = el("span", { class: "gloss-tip", hidden: "" }, ...meaning(target));
+  const button = el("button", { class: "gloss-inline", type: "button",
+                                "aria-expanded": "false", "aria-label": labelOf(target) },
+    text,
+    // A word Germany says differently carries a small DE, so it is seen
+    // before it is tapped.
+    target.de ? el("span", { class: "gloss-mark", "aria-hidden": "true" }, "DE") : null,
+    tip);
+  let away = null;
+  const close = () => {
+    tip.hidden = true;
+    button.classList.remove("is-open", "is-below");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-label", labelOf(target));
+    if (away) document.removeEventListener("pointerdown", away, true);
+    away = null;
+  };
+  const open = () => {
+    tip.hidden = false;
+    tip.style.removeProperty("--shift");
+    button.classList.add("is-open");
+    button.setAttribute("aria-expanded", "true");
+    button.removeAttribute("aria-label");
+    // Kept inside the screen, and under the word where the top would cut it off.
+    const room = button.closest(".run-middle")?.getBoundingClientRect();
+    let box = tip.getBoundingClientRect();
+    if (room && box.top < room.top) { button.classList.add("is-below"); box = tip.getBoundingClientRect(); }
+    const edge = 8;
+    const shift = box.left < edge ? edge - box.left
+      : box.right > innerWidth - edge ? innerWidth - edge - box.right : 0;
+    if (shift) tip.style.setProperty("--shift", `${Math.round(shift)}px`);
+    // The next touch anywhere else closes it, and still does what it does.
+    away = event => { if (!button.contains(event.target)) close(); };
+    document.addEventListener("pointerdown", away, true);
+  };
+  button.onpointerdown = event => event.preventDefault();
+  button.onclick = () => (tip.hidden ? open() : close());
+  return button;
+}
+
+/**
+ * Where the word is on no line of text, only on a card of a sentence to
+ * build: a card is tapped to build, so it cannot also show the meaning. The
+ * word then stands once more, under the cards, in a quiet pill that opens in
+ * place and stays open while the sentence is built.
+ */
+function glossPill(target, shown, onEnglish) {
+  const button = el("button", { class: "gloss", type: "button" });
+  const show = open => {
+    button.classList.toggle("is-open", open);
+    if (open) button.removeAttribute("aria-label");
+    else button.setAttribute("aria-label", labelOf(target));
+    button.setAttribute("aria-expanded", String(open));
+    button.replaceChildren(
+      el("span", { class: "gloss-word" }, target.word),
+      ...(open ? [el("span", { class: "gloss-en" }, ...meaning(target))]
+               : [target.en ? el("span", { class: "gloss-tag", "aria-hidden": "true" }, "EN") : null,
+                  target.de ? el("span", { class: "gloss-tag", "aria-hidden": "true" }, "DE") : null]));
+  };
+  show(shown);
+  button.onpointerdown = event => event.preventDefault();
+  // In place rather than by a redraw, which would close it again.
+  button.onclick = () => {
+    const open = !button.classList.contains("is-open");
+    show(open);
+    onEnglish(open);
+  };
+  return button;
+}
+
 export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, onNext, onLeave, onBook, onRemind, onAsk, reminded, asked = false,
-                            autoCheck = false, countdownMs = null, onStopCountdown = () => {} }) {
+                            autoCheck = false, countdownMs = null, onStopCountdown = () => {},
+                            english = false, englishShown = false, onEnglish = () => {} }) {
   const { items, queue, at, response, result } = run;
   const index = queue[at];
   const { exercise, item, cards } = items[index];
@@ -220,16 +366,19 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     : mode === "choice" ? response != null
       : filled(perBlank(response, blanks));
 
+  const words = wordMarker(tappable(item, english));
+  const mark = words.mark;
   const middle = el("div", { class: "run-middle" },
     el("div", { class: "ask-block" },
-      question({ exercise, item, mode, response, result }),
+      question({ exercise, item, mode, response, result, mark }),
       // The bracket from the original worksheet: the verb, the noun, the
       // sentence being rewritten. It is part of the question, not a reward
       // for getting it wrong, so it is there from the start.
-      item.hint ? el("p", { class: "ask-hint" }, item.hint) : null),
+      item.hint ? el("p", { class: "ask-hint" }, ...mark(item.hint)) : null),
     mode === "build"
       ? builder({ item, cards, response, result, onRespond })
-      : chips({ exercise, item, mode, response, result, onRespond }));
+      : chips({ exercise, item, mode, response, result, onRespond }),
+    ...words.left.map(target => glossPill(target, englishShown, onEnglish)));
 
   // The verdict opens under the answers. Nothing above it moves, because the
   // screen is anchored at the top rather than centred.

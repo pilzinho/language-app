@@ -593,9 +593,17 @@ Offen, bevor das gebaut wird:
 DTZ Goethe v2“, als Textdatei exportiert: 1.286 Wörter mit Artikel, Plural,
 englischer Bedeutung und Beispielsätzen. Er liegt nur auf Ferdis Rechner in
 `wordlist/` und ist von git ausgenommen: Die Wortauswahl stammt aus den
-Goethe-Listen, die urheberrechtlich geschützt sind, und unter welchen
-Bedingungen der Stapel selbst steht, ist noch nicht geklärt. `tools/wordlist.mjs`
+Goethe-Listen, die urheberrechtlich geschützt sind. `tools/wordlist.mjs`
 liest ihn ein und sucht darin.
+
+Geklärt am 13. Dezember 2026 (Seite des Stapels auf AnkiWeb, Nr. 1623328643):
+Wörter und deutsche Beispielsätze stammen unverändert aus der Goethe-PDF
+„DTZ B1 Wortliste“, die englischen Bedeutungen und Übersetzungen hat der
+Bearbeiter des Stapels überarbeitet. Eine Lizenz nennt die Seite nicht. Darum
+bleibt es dabei: keine Sätze aus dem Stapel, weder deutsch noch englisch.
+Einzelne englische Wörter wie „dessert“ sind keine Übernahme eines Werks; 133
+der 389 Bedeutungen in den Übungen sind ein einzelnes Wort wie im Stapel, vier
+mehrteilige Bedeutungen stimmen mit ihm überein.
 
 Entschieden:
 
@@ -757,11 +765,67 @@ chapters“. Zum Ansehen auf dem Handy: `tools/serve.py` (Vorschau „phone“),
 dann die Adresse des Rechners im WLAN, Port 8418. Als Nächstes: die Übungen mit
 Sofias Wörtern neu schreiben (siehe „Vokabellisten“), danach eine Version.
 
+**13. Dezember 2026: Übungen beider Lektionen mit Sofias Wörtern neu
+geschrieben, noch nicht veröffentlicht.** Jede Frage ist um ein Wort von der
+Liste gebaut und nennt es mit seiner englischen Bedeutung im Feld `gloss`
+(siehe „Vokabellisten“ und `lessons/FORMAT.md`). 389 Fragen tragen ein
+Listenwort, 223 der 1.286 Wörter kommen vor; `tools/wordlist.mjs coverage`
+zählt das aus den Lektionsdateien. Alle neuen Fragen haben neue Schlüssel,
+keiner der früheren wird wiederverwendet. Zwei Ausnahmen: Die Übung u3 beider
+Lektionen fragt nur nach dem Kasus eines Verbs oder einer Präposition („sich
+ärgern über“, „durch“), ohne Satz. Dort ist die Frage gleich geblieben und
+damit auch ihr Schlüssel; in 3083 sind nur die Beispiele in der Erklärung neu
+und 19 Verben dazugekommen, 1032 u3 ist unverändert. Ein Verb ist nur dann das
+Listenwort einer Frage, wenn es in der Grundform im Hinweis steht; sonst ist es
+ein Nomen im Satz. Die Pools sind mindestens so groß wie vorher (1032: 213,
+3083: 234 Fragen). `tools/test-run.mjs` misst die Gleichmäßigkeit der
+fälligen Fragen jetzt im Mittel über acht Läufe statt an einem. Die Einstellung
+und das Antippen sind in 0.5.0 gebaut (siehe unten).
+
 **13. Dezember 2026: Lesezeichen an Kapiteln, noch nicht veröffentlicht.**
 Siehe „Kapitel vormerken“ unter „Weitere Festlegungen“. Die Texte unter
 „So funktioniert’s“ (Vormerken), „Was bedeutet was?“ und der Hinweis bei
 leerem „Vorgemerkt“ nennen jetzt auch Kapitel; Wortlaut von Ferdi
 freigegeben. Eine Version gibt es dafür noch nicht.
+
+**13. Dezember 2026: Version 0.5.0, noch nicht auf `main`.** Sie bringt die
+durchgesehenen Grundlagen, die neuen Übungen, die Lesezeichen an Kapiteln und
+die Einstellung „Wörter auf Englisch zeigen“ (Konto → Üben, aus, bis Ferdi sie
+für Sofia einschaltet; gespeichert als `settings.showEnglish`, Abgleich wie
+die anderen Einstellungen). Ist sie an, ist das Listenwort dort gepunktet
+unterstrichen, wo es steht: im Satz, sonst im Hinweis (ein Verb steht nur dort
+in der Grundform). Ein Tippen öffnet darüber eine kleine Blase mit der
+englischen Bedeutung; die nächste Berührung schließt sie und tut trotzdem, was
+sie tut, und ein Tippfeld behält den Fokus. Ferdi hat das aus vier Entwürfen
+gewählt (Blase, Klammer im Satz, Text unter dem Wort, eine Zeile unter der
+Frage); die Pille aus dem ersten Bau wiederholte das Wort. Ausnahme: Steht das
+Wort nur auf einem Kärtchen einer Satzbau-Aufgabe, bleibt eine kleine Pille
+unter den Kärtchen, weil ein Kärtchen zum Bauen angetippt wird. Im Browser bei
+390×844 geprüft, nicht auf dem Handy. Ausgeschaltet bleibt die Ansicht, wie sie war; zum Entfernen reicht es,
+die Einstellung herauszunehmen. Durch die neuen Schlüssel fangen die meisten
+Fragen wieder von vorn an; Punkte und Abzeichen bleiben. Offen: ob Sofias
+Punkte zurückgesetzt werden (das berührt Firestore, nur auf Ferdis Wort).
+Beim Durchspielen fiel auf: Neue Fragen kommen in der Reihenfolge der Datei,
+und eine Runde wird nicht gemischt. 1032 u4 lieferte so zehnmal „einfach“, 3083
+u3 schon seit jeher zuerst nur Akkusativ. Die Fragen sind jetzt nach Antwort
+gemischt (Schlüssel unverändert), und `check-lesson.mjs` lehnt fünf gleiche
+Antworten hintereinander ab (siehe `lessons/FORMAT.md`). Eine Durchsicht aller
+Übungen fand dazu: In 1032 u7 und 3083 u6 wanderte die richtige Antwort im
+festen Takt durch die Plätze (0, 1, 0, 1 …); jetzt unregelmäßig, und der Prüfer
+lehnt einen festen Takt ab. Sonst fand die Durchsicht nichts, was zu ändern
+war: Hinweise wie „das Gras“ bei der Antwort „das“ sind gewollt (Neutrum und
+Femininum bleiben im Akkusativ gleich).
+**Österreichische Wörter** (entschieden am 13. Dezember 2026): Sofia lebt in
+Österreich, also steht im Satz das Wort, das dort gesagt wird, und das deutsche
+steht in `inGermany`. Das Wort trägt ein kleines „DE“ in der Akzentfarbe und
+lässt sich für alle antippen, auch ohne Englisch; die Blase sagt „in
+Deutschland: Quark“. Ferdi hat das „DE“ aus vier Entwürfen gewählt, weil es als
+einziges sagt, was es bedeutet. Geändert: Quark, Januar, Junge, Rentner,
+Klassenarbeit, Krankenwagen, Fahrkarte, Nachtisch; in Kapiteln Brötchen,
+Junge, Schrank und Stuhl (Kasten, Sessel). „Tschüss“ bleibt, weil es in
+Österreich genauso gesagt wird. Die Liste der Freundin ist deutsch: Wo ihr Wort
+das deutsche ist, zählt `coverage` es über `inGermany`.
+Als Nächstes: Ferdi sieht es auf dem Handy an, dann auf `main`.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
