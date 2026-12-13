@@ -14,6 +14,25 @@ const chapterKey = (lessonId, chapterId) => `${lessonId}:${chapterId}`;
 export const markKey = (lessonId, itemKey) => `${lessonId}:${itemKey}`;
 
 /**
+ * A bookmark on a chapter: read, but worth coming back to. Kept with the
+ * question bookmarks, so it syncs and merges the same way, under a key of its
+ * own that no item key or exercise id can ever be ("3083:chapter:g1").
+ */
+export const chapterMarkKey = (lessonId, chapterId) => `${lessonId}:chapter:${chapterId}`;
+
+/** The bookmarked chapters of a lesson, in the order of the lesson. */
+export function markedChapters(state, lesson) {
+  const out = [];
+  for (const [i, chapter] of lesson.chapters.entries()) {
+    const key = chapterMarkKey(lesson.id, chapter.id);
+    if (isReminded(state, key)) {
+      out.push({ chapter, index: i + 1, at: state.reminders[key].changedAt || 0 });
+    }
+  }
+  return out;
+}
+
+/**
  * The bookmarked questions of a lesson, in the order of the lesson, each with
  * when it was bookmarked (0 for a bookmark from before that was kept) and
  * whether it has become secure since — then it could come off the list.

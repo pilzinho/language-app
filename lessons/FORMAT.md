@@ -26,6 +26,12 @@ The reading part. Shown one at a time, and opened from an exercise that needs on
 { id: "g1", title: "Vorwissen: Akkusativ und Dativ", difficulty: "easy", html: "<p>…</p>" }
 ```
 
+`id` is **stable forever**, like an item key: whether a chapter has been read
+and whether it is bookmarked are stored against it, in the browser and in
+Firestore. A new chapter gets a new id, wherever it is placed; the ids of the
+others stay as they are, even when that leaves them out of numeric order.
+Never reuse the id of a removed chapter.
+
 `difficulty` is `easy` | `medium` | `hard`, set by hand.
 `html` is the chapter body. It may use the classes the stylesheet defines
 (`tip`, `rule`, `k akk`, `k dat`, `k gen`, `bul`, `rows`/`prow`, `vrow`,

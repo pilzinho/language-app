@@ -4,8 +4,9 @@
 
 import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
          isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
-import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, VERSION } from "../app/state.js";
-import { exerciseStatus, lessonStatus, dayRound, badgeFor } from "../app/progress.js";
+import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, toggleReminder, VERSION } from "../app/state.js";
+import { exerciseStatus, lessonStatus, dayRound, badgeFor, markKey, markedItems, chapterMarkKey,
+         markedChapters } from "../app/progress.js";
 import { retryLater, finish } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
 
@@ -338,6 +339,25 @@ is(back.day.points, 50, "and to the day");
   is(badgeFor(b, two), "silver", "a worse share would be silver");
   is(finish(b, [two], TODAY).badges.length, 0, "but a badge once won is not taken back");
   is(b.badges.b, "gold", "it stays gold");
+}
+
+// --- bookmarked chapters ----------------------------------------------------
+{
+  const lesson = {
+    id: "L", chapters: [{ id: "g1", title: "Eins" }, { id: "g2", title: "Zwei" }, { id: "g3", title: "Drei" }],
+    exercises: [{ id: "e1", items: [{ key: "g1" }, { key: "e1-1" }] }]
+  };
+  const s = empty();
+  toggleReminder(s, chapterMarkKey("L", "g3"), 300);
+  toggleReminder(s, chapterMarkKey("L", "g1"), 200);
+  is(markedChapters(s, lesson).map(m => [m.chapter.id, m.index, m.at]), [["g1", 1, 200], ["g3", 3, 300]],
+     "bookmarked chapters come in lesson order, with their number and time");
+  is(markedItems(s, lesson).length, 0, "a chapter bookmark is no question bookmark, even where an item key looks like a chapter id");
+  toggleReminder(s, markKey("L", "g1"), 400);
+  is(markedChapters(s, lesson).length, 2, "and a question bookmark is no chapter bookmark");
+  toggleReminder(s, chapterMarkKey("L", "g1"), 500);
+  is(markedChapters(s, lesson).map(m => m.chapter.id), ["g3"], "taken off again");
+  is(Object.keys(clean(JSON.parse(JSON.stringify(s))).reminders).length, 3, "chapter bookmarks survive a save");
 }
 
 // ----------------------------------------------------------------------------

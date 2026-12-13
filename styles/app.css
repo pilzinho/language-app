@@ -943,7 +943,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .chapter-foot-row .button--wide { flex: 1; min-width: 0; padding: 0 var(--gap-3); text-align: center; }
 .chapter-go { gap: var(--gap-2); font-weight: 700; }
 .chapter-go svg { flex: none; color: var(--accent-ink); }
-.chapter-go-note { color: var(--muted); font-weight: 400; }
+.chapter-go-note { color: var(--muted); font-weight: 400; white-space: nowrap; }
+/* With the bookmark beside the question mark, "· Kapitel 3" has little room
+   to spare: at 390 wide it fits with the normal text size, not with a larger
+   phone font. Rather than wrap, the note goes; "Verstanden" says enough. Each
+   line of the button is as tall as the button, so a note that no longer fits
+   drops onto a second line, which is cut off; whatever stays is centred. This
+   follows the real text size, whatever the phone does to it. */
+.chapter-foot-row .chapter-go {
+  flex-wrap: wrap; height: 54px; overflow: hidden;
+  line-height: 54px; white-space: nowrap;
+}
 .chapter-foot-row .tool-round { width: 54px; height: 54px; }
 .chapter-foot::before {
   content: ""; display: block; height: 18px; margin-top: -18px;

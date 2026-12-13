@@ -35,6 +35,7 @@ export const empty = () => ({
   chaptersRead: {},   // "3083:g1" -> day it was read
   reminders: {},      // "3083:u1-tpk2" (lesson:item) -> { at: day | null, changedAt, deletedAt }
                       // before 0.4.0, "3083:u7" (lesson:exercise): kept, no longer shown
+                      // "3083:chapter:g1" for a bookmarked chapter
   myQuestions: [],    // { id, lessonId, where, itemKey, chapterId, text, at, changedAt } or { id, lessonId, at, deletedAt }
                       // where/itemKey for a question asked in a round, chapterId for one asked while reading
   points: 0,          // derived: pointsBase plus every day in the log

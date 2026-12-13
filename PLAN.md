@@ -664,6 +664,8 @@ Die Rundengröße bleibt die Untergrenze des Nenners auf der Ebene **einer Übun
 
 Entschieden am 10. Dezember 2026 nach der ersten Rückmeldung: Bis 0.3.1 merkte das Lesezeichen die ganze Übung vor, die Testerin hatte die Frage gemeint und fand sie danach nicht wieder. Darum gibt es **kein Lesezeichen an Übungen** mehr, auch keine Markierung in der Übungsliste: ein Symbol, eine Bedeutung. Die Liste im Konto ist weg, weil man eine Frage dort sucht, wo man sie geübt hat. Ein Datum, an dem die Frage wiederkommen soll, gibt es nicht: verworfen am 10. Dezember 2026, weil der Stufenplan entscheidet, wann etwas wiederkommt, und „Vorgemerkte üben“ es jederzeit holt. Gespeichert wird in `reminders` unter `<Lektion>:<Frage-key>`; alte Einträge `<Lektion>:<Übung>` bleiben im Speicher und im Abgleich, passen aber zu keiner Frage und erscheinen nirgends.
 
+**Kapitel vormerken.** Entschieden am 13. Dezember 2026: Auch ein **Kapitel** lässt sich vormerken, mit demselben Lesezeichen, unten im Kapitel vor dem Fragezeichen und „Verstanden“, in derselben Reihenfolge wie die Knöpfe im Durchlauf. Der Knopf „Verstanden · Kapitel 3“ wird dadurch schmaler: Bei 390 px passt er mit normaler Schrift genau, bei größerer Handyschrift fällt „· Kapitel 3“ weg, statt umzubrechen (siehe 0.4.3). Gedacht für ein Kapitel, das gelesen und im Großen verstanden ist, zu dem man aber zurückkommen will. Die vorgemerkten Kapitel stehen unter „Vorgemerkt“ über den Fragen; sind beide da, tragen die Gruppen die Überschriften „Kapitel“ und „Fragen“. „Vorgemerkte üben“ stellt weiter nur die Fragen. Ein Kapitel öffnet sich von dort mit „Zu Vorgemerkt“ als großem Knopf; der Haken „Verstanden“ wird dort nicht gesetzt. **Jede Kapitelseite hat unten Lesezeichen und Fragezeichen**, ob aus den Grundlagen, aus „Vorgemerkt“ oder aus „Meine Fragen“ geöffnet; nur der große Knopf und der Weg zurück hängen davon ab, woher man kommt („Verstanden · Kapitel 3“, „Zu Vorgemerkt“, „Zu meinen Fragen“). Aus „Meine Fragen“ öffnet das Fragezeichen genau die Frage, von der man kam. Das Fragezeichen-Blatt schließt zurück auf dieselbe Kapitelseite, der Weg zurück bleibt also erhalten. Gespeichert wird ebenfalls in `reminders`, unter `<Lektion>:chapter:<Kapitel-id>`, damit kein Frage-key und keine Übungs-id je denselben Schlüssel ergibt; Abgleich wie bei Fragen. Damit sind **Kapitel-ids so dauerhaft wie Frage-keys** — das waren sie über `chaptersRead` schon vorher, jetzt steht es in `lessons/FORMAT.md`. Im Kapitel als Blatt über einer Frage (Nachschlagen während einer Runde) gibt es das Lesezeichen nicht.
+
 **Sprache.** Die App bleibt vorerst deutsch. Vorbereitet wird sie trotzdem: Jeder Text der Oberfläche steht in einer einzigen Datei und nie im Markup, dann ist eine zweite Sprache eine zweite Datei. Nicht übersetzt werden die Lektionen selbst — Grundlagen und Aufgaben sind der Lernstoff.
 
 **Verlauf.** Ein eigener Bildschirm, der zeigt, an welchen Tagen geübt wurde, mit Kalender für den Blick und Liste fürs Nachlesen. Der Bildschirm kommt spät, das **Tagesprotokoll muss aber von Anfang an mitlaufen**: Ein Kalender lässt sich nicht rückwirkend füllen. Je Tag genügen Datum, Zahl der Fragen, davon richtig, Punkte, berührte Lektionen und neue Abzeichen — ein Dokument je Monat, damit der Abgleich klein bleibt. Der Kalender zeigt die geübten Tage und macht aus Lücken keinen Vorwurf.
@@ -754,6 +756,12 @@ Knöpfe. Die Regeln dafür stehen in `lessons/FORMAT.md` unter „Writing
 chapters“. Zum Ansehen auf dem Handy: `tools/serve.py` (Vorschau „phone“),
 dann die Adresse des Rechners im WLAN, Port 8418. Als Nächstes: die Übungen mit
 Sofias Wörtern neu schreiben (siehe „Vokabellisten“), danach eine Version.
+
+**13. Dezember 2026: Lesezeichen an Kapiteln, noch nicht veröffentlicht.**
+Siehe „Kapitel vormerken“ unter „Weitere Festlegungen“. Die Texte unter
+„So funktioniert’s“ (Vormerken), „Was bedeutet was?“ und der Hinweis bei
+leerem „Vorgemerkt“ nennen jetzt auch Kapitel; Wortlaut von Ferdi
+freigegeben. Eine Version gibt es dafür noch nicht.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für

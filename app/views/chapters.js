@@ -129,7 +129,7 @@ function chapterBody(chapter, className, { foldedShut = false } = {}) {
  * it has to be reached, which means the chapter has been scrolled.
  */
 export function chapterPage({ lesson, chapter, action, backHref, backLabel = t.basics,
-                              askHref = null, asked = false }) {
+                              askHref = null, asked = false, onMark = null, marked = false }) {
   const index = lesson.chapters.indexOf(chapter) + 1;
 
   return el("div", { class: "screen screen--chapter" },
@@ -150,9 +150,16 @@ export function chapterPage({ lesson, chapter, action, backHref, backLabel = t.b
     // The foot stays on screen while the chapter scrolls, so the question
     // mark beside the button is always in reach. Beside it rather than in a
     // row of its own: a second row would cover more of the text. Lit when a
-    // question on this chapter is already written, which it then opens.
+    // question on this chapter is already written, which it then opens. The
+    // bookmark before it, in the order of the tools in a round.
     el("div", { class: "chapter-foot" },
       el("div", { class: "chapter-foot-row" },
+        onMark
+          ? el("button", { class: `tool-round${marked ? " is-on" : ""}`, type: "button",
+                           "aria-label": t.remind, "aria-pressed": String(!!marked),
+                           "data-focus": "remind", onclick: onMark },
+              icon("bookmark", 19))
+          : null,
         askHref
           ? el("a", { class: `tool-round${asked ? " is-asked" : ""}`, href: askHref,
                       "aria-label": asked ? t.yourQuestion : t.askAboutThis },

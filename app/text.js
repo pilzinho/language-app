@@ -65,7 +65,7 @@ export const t = {
   editQuestion: "Frage ändern",
   deleteQuestion: "Frage löschen",
   backToMyQuestions: "Zu meinen Fragen",
-  backToMarked: "Zurück zu Vorgemerkt",
+  backToMarked: "Zu Vorgemerkt",
   practiseMarked: "Vorgemerkte üben",
   unmark: "Von der Liste entfernen",
 
@@ -206,7 +206,9 @@ export const t = {
   autoNextNote: "Nur bei richtiger Antwort",
   autoNextName: { off: "Aus", instant: "Sofort", 3: "3 s", 5: "5 s", 10: "10 s" },
   markedSection: "Vorgemerkt",
-  nothingMarked: "Mit dem Lesezeichen in einer Runde merkst du dir eine Frage vor. Sie steht dann hier, und du kannst alle vorgemerkten Fragen auf einmal üben.",
+  markedChapters: "Kapitel",
+  markedQuestions: "Fragen",
+  nothingMarked: "Mit dem Lesezeichen merkst du dir eine Frage aus einer Runde oder ein Kapitel vor. Es steht dann hier. Alle vorgemerkten Fragen kannst du auf einmal üben.",
   more: "Mehr",
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
@@ -230,7 +232,7 @@ export const t = {
   explainRepeat: "Fragen, die heute wieder dran sind. Was du heute schon beantwortet hast, kommt frühestens morgen wieder.",
   explainBasics: "Die Kapitel zum Lesen. Wenn du ein Kapitel verstanden hast, werden die Übungen dazu freigeschaltet.",
   explainPractise: "Die Übungen der Lektion.",
-  explainRemind: "Merkt dir die Frage vor, die du gerade siehst. Du findest sie in der Lektion unter „Vorgemerkt“ und kannst dort alle vorgemerkten Fragen üben.",
+  explainRemind: "Merkt dir die Frage vor, die du gerade siehst, oder das Kapitel, das du gerade liest. Du findest beides in der Lektion unter „Vorgemerkt“.",
   explainAsk: "Schreibt auf, was dir unklar ist. Du findest es in der Lektion unter „Meine Fragen“.",
   explainHistory: "Der Kalender zeigt dir, an welchen Tagen du geübt hast.",
   barWord: "Der Balken",
@@ -278,6 +280,7 @@ export const t = {
     ] },
     { title: "Vormerken", paragraphs: [
       "Manche Fragen fallen dir immer wieder schwer. Die kannst du dir vormerken. Tippe dafür in einer Runde unten auf das Lesezeichen. Dann ist genau die Frage vorgemerkt, die du gerade siehst.",
+      "Auch ein Kapitel kannst du vormerken, wenn du später noch einmal hineinschauen willst. Das Lesezeichen ist unten im Kapitel, neben dem Fragezeichen.",
       "Alle vorgemerkten Fragen findest du in der Lektion unter „Vorgemerkt“. Dort kannst du alle zusammen in einer Runde üben oder jede für sich, so oft du willst. Du kannst Fragen auch wieder von der Liste entfernen.",
       "Hast du eine vorgemerkte Frage oft genug richtig beantwortet, steht davor ein grüner Haken. Dann kannst du sie von der Liste entfernen, wenn du willst."
     ] },

@@ -8,7 +8,7 @@ import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleR
          setAutoCheck, setAutoNext, setWelcomed, localStore } from "./state.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
-import { dayRound, lessonStatus, hasRead, markKey, markedItems } from "./progress.js";
+import { dayRound, lessonStatus, hasRead, markKey, markedItems, chapterMarkKey, markedChapters } from "./progress.js";
 import { loadAll } from "./lessons.js";
 import { lessonList } from "./views/lesson-list.js";
 import { lessonPage, questionList, markedList, askedAbout, questionLine } from "./views/lesson.js";
@@ -212,7 +212,19 @@ function lessonRoute(lesson, rest) {
       lesson,
       status: status(),
       myQuestions: liveQuestions(app.state).filter(q => String(q.lessonId) === String(lesson.id)).length,
-      marked: markedItems(app.state, lesson).length
+      marked: markedItems(app.state, lesson).length + markedChapters(app.state, lesson).length
+    });
+  }
+
+  // A bookmarked chapter, opened from Vorgemerkt: read it again, and back.
+  if (part === "marked" && arg === "chapter" && sub) {
+    const list = `#/lesson/${lesson.id}/marked`;
+    const chapter = lesson.chapters.find(c => c.id === decodeURIComponent(sub));
+    if (!chapter) return null;
+    return chapterScreen(lesson, chapter, {
+      here: `${list}/chapter/${encodeURIComponent(chapter.id)}`, asking: rest[3] === "ask",
+      backHref: list, backLabel: t.markedSection,
+      action: { label: t.backToMarked, run: () => { location.hash = list; } }
     });
   }
 
@@ -236,9 +248,13 @@ function lessonRoute(lesson, rest) {
     return markedList({
       lesson,
       marked: markedItems(app.state, lesson),
+      chapters: markedChapters(app.state, lesson),
       onUnmark: item => {
         update(state => toggleReminder(state, markKey(lesson.id, item.key)));
         render();
+      },
+      onUnmarkChapter: chapter => {
+        update(state => toggleReminder(state, chapterMarkKey(lesson.id, chapter.id)));
       }
     });
   }
@@ -251,11 +267,13 @@ function lessonRoute(lesson, rest) {
     if (!question) { location.replace(list); return el("div"); }
     const { exercise, item, chapter } = askedAbout(lesson, question);
 
-    // Asked while reading: the chapter again, and back to the list.
+    // Asked while reading: the chapter again, and back to the list. Its
+    // question mark opens this question, not whichever is newest.
     if (sub === "chapter") {
       if (!chapter) return null;
-      return chapterPage({
-        lesson, chapter, backHref: list, backLabel: t.myQuestions,
+      return chapterScreen(lesson, chapter, {
+        here: `${list}/${encodeURIComponent(id)}/chapter`, asking: rest[3] === "ask", asked: question,
+        backHref: list, backLabel: t.myQuestions,
         action: { label: t.backToMyQuestions, run: () => { location.hash = list; } }
       });
     }
@@ -323,37 +341,8 @@ function lessonRoute(lesson, rest) {
       });
     }
 
-    const here = `#/lesson/${lesson.id}/chapter/${chapter.id}`;
-    const asked = askedOnChapter(lesson, chapter);
-
-    // The question sheet over the chapter: a question already written on it
-    // opens to be changed or deleted, otherwise the sheet starts empty.
-    if (rest[2] === "ask") {
-      const done = () => { location.hash = here; };
-      return askSheet({
-        item: null,
-        behind: chapter.title,
-        text: asked?.text ?? "",
-        onClose: done,
-        onSave: text => {
-          update(state => asked
-            ? editQuestion(state, asked.id, text)
-            : addQuestion(state, {
-                id: `chapter-${chapter.id}-${Date.now()}`,
-                lessonId: lesson.id, chapterId: chapter.id, text
-              }));
-          done();
-        },
-        onDelete: asked
-          ? () => { update(state => removeQuestion(state, asked.id)); done(); }
-          : null
-      });
-    }
-
-    return chapterPage({
-      lesson, chapter,
-      askHref: `${here}/ask`,
-      asked: !!asked,
+    return chapterScreen(lesson, chapter, {
+      here: `#/lesson/${lesson.id}/chapter/${chapter.id}`, asking: rest[2] === "ask",
       backHref: `#/lesson/${lesson.id}/chapters`,
       action: {
         label: t.understood,
@@ -599,6 +588,48 @@ function askedOn(lesson, item) {
 }
 
 /** The newest question written while reading this chapter, if any. */
+/**
+ * A chapter as a page, wherever it was opened from: the bookmark and the
+ * question mark are always at the bottom, and only the big button and the way
+ * back change. `here` is the page's own address; the question sheet opens at
+ * `here/ask` and closes back to it, so the way back is kept. `asked` is the
+ * question the mark opens, by default the newest one on the chapter.
+ */
+function chapterScreen(lesson, chapter, { here, asking, asked = askedOnChapter(lesson, chapter), ...page }) {
+  // The question sheet over the chapter: a question already written on it
+  // opens to be changed or deleted, otherwise the sheet starts empty.
+  if (asking) {
+    const done = () => { location.hash = here; };
+    return askSheet({
+      item: null,
+      behind: chapter.title,
+      text: asked?.text ?? "",
+      onClose: done,
+      onSave: text => {
+        update(state => asked
+          ? editQuestion(state, asked.id, text)
+          : addQuestion(state, {
+              id: `chapter-${chapter.id}-${Date.now()}`,
+              lessonId: lesson.id, chapterId: chapter.id, text
+            }));
+        done();
+      },
+      onDelete: asked
+        ? () => { update(state => removeQuestion(state, asked.id)); done(); }
+        : null
+    });
+  }
+
+  const key = chapterMarkKey(lesson.id, chapter.id);
+  return chapterPage({
+    lesson, chapter, ...page,
+    askHref: `${here}/ask`,
+    asked: !!asked,
+    marked: isReminded(app.state, key),
+    onMark: () => update(state => toggleReminder(state, key))
+  });
+}
+
 function askedOnChapter(lesson, chapter) {
   return newest(liveQuestions(app.state)
     .filter(q => String(q.lessonId) === String(lesson.id) && q.chapterId === chapter.id));

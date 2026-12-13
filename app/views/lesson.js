@@ -113,11 +113,13 @@ export function questionLine(exercise, item) {
 }
 
 /**
- * The questions bookmarked in a round, kept with their lesson like the
- * questions written down. One button practises all of them; each can be
- * practised or taken off the list on its own.
+ * What was bookmarked in this lesson: chapters to read again, and questions
+ * from a round. One button practises all the questions; each question can be
+ * practised or taken off the list on its own, each chapter opened or taken
+ * off. The two groups are named only when both are there.
  */
-export function markedList({ lesson, marked, onUnmark }) {
+export function markedList({ lesson, marked, chapters = [], onUnmark, onUnmarkChapter }) {
+  const both = marked.length > 0 && chapters.length > 0;
   return el("div", { class: "screen" },
     el("header", { class: "topbar" },
       el("a", { class: "back", href: `#/lesson/${lesson.id}` },
@@ -125,8 +127,27 @@ export function markedList({ lesson, marked, onUnmark }) {
       homeLink()),
     el("h1", { class: "page-title" }, t.markedSection),
 
+    chapters.length
+      ? [
+          both ? el("h2", { class: "block-head" }, t.markedChapters) : null,
+          el("div", { class: "list" },
+            ...chapters.map(({ chapter, index, at }) => el("div", { class: "row row--question" },
+              el("span", { class: "row-body" },
+                el("p", { class: "question-text" }, chapter.title),
+                el("p", { class: "row-note" },
+                  at ? `${t.chapterNo(index)} · ${when(at)}` : t.chapterNo(index))),
+              el("a", { class: "tool-round", "aria-label": t.lookUp,
+                        href: `#/lesson/${lesson.id}/marked/chapter/${encodeURIComponent(chapter.id)}` },
+                icon("book", 18)),
+              el("button", { class: "tool-round", type: "button", "aria-label": t.unmark,
+                             onclick: () => onUnmarkChapter(chapter) },
+                icon("close", 16)))))
+        ]
+      : null,
+
     marked.length
       ? [
+          both ? el("h2", { class: "block-head" }, t.markedQuestions) : null,
           el("a", { class: "card card--accent jump", href: `#/lesson/${lesson.id}/marked/run` },
             el("span", { class: "jump-body" },
               el("h2", {}, t.practiseMarked),
@@ -156,7 +177,7 @@ export function markedList({ lesson, marked, onUnmark }) {
                              onclick: () => onUnmark(item) },
                 icon("close", 16)))))
         ]
-      : el("p", { class: "block-note" }, t.nothingMarked));
+      : chapters.length ? null : el("p", { class: "block-note" }, t.nothingMarked));
 }
 
 /**
