@@ -788,7 +788,7 @@ Siehe „Kapitel vormerken“ unter „Weitere Festlegungen“. Die Texte unter
 leerem „Vorgemerkt“ nennen jetzt auch Kapitel; Wortlaut von Ferdi
 freigegeben. Eine Version gibt es dafür noch nicht.
 
-**13. Dezember 2026: Version 0.5.0, noch nicht auf `main`.** Sie bringt die
+**13. Dezember 2026: Version 0.5.0, am 13. Dezember 2026 auf `main` veröffentlicht.** Sie bringt die
 durchgesehenen Grundlagen, die neuen Übungen, die Lesezeichen an Kapiteln und
 die Einstellung „Wörter auf Englisch zeigen“ (Konto → Üben, aus, bis Ferdi sie
 für Sofia einschaltet; gespeichert als `settings.showEnglish`, Abgleich wie
@@ -825,7 +825,7 @@ Klassenarbeit, Krankenwagen, Fahrkarte, Nachtisch; in Kapiteln Brötchen,
 Junge, Schrank und Stuhl (Kasten, Sessel). „Tschüss“ bleibt, weil es in
 Österreich genauso gesagt wird. Die Liste der Freundin ist deutsch: Wo ihr Wort
 das deutsche ist, zählt `coverage` es über `inGermany`.
-Als Nächstes: Ferdi sieht es auf dem Handy an, dann auf `main`.
+Offen: ob Sofias Punkte zurückgesetzt werden (nur auf Ferdis Wort).
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für
