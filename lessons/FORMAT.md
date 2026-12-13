@@ -28,7 +28,59 @@ The reading part. Shown one at a time, and opened from an exercise that needs on
 
 `difficulty` is `easy` | `medium` | `hard`, set by hand.
 `html` is the chapter body. It may use the classes the stylesheet defines
-(`tip`, `rule`, `k akk`, `k dat`, `k gen`, `bul`, `scroll`).
+(`tip`, `rule`, `k akk`, `k dat`, `k gen`, `bul`, `rows`/`prow`, `vrow`,
+`h3`, `h3.grp`). `scroll` still exists for older chapters but is not for new
+ones: see "Writing chapters".
+
+## Writing chapters
+
+The learners are children reading on a phone. A chapter should give them a
+feel for the grammar through examples, not a table to learn by heart. These
+rules grow as each chapter is reviewed; follow them from the first draft.
+
+- **Nothing scrolls sideways.** At 390 px wide no element may be wider than the
+  screen. Whatever scrolls sideways hides part of itself, and learners miss it.
+  A table that needs more than about four short columns becomes rows instead.
+- **Example before rule.** Every point gets at least one whole example
+  sentence. In it, only the word being learned is bold.
+- **The first chapter names the lesson's topic** with one example pair, even
+  when the topic itself is explained later. The learner should know why they
+  are reading the basics.
+- **Let the learner notice.** A short pair such as *der Tisch → auf dem Tisch*
+  in a `tip` box (`<b>Schau genau hin:</b> …`) shows the pattern before a
+  later chapter names it. It goes at the end of the chapter, where it leads on
+  to the next one.
+- **Plain headings for parts, folding headings for lists.** `<h3>` splits a
+  chapter into parts and always stays open. `<h3 class="grp">` folds its rows
+  and is only for long lists a learner looks things up in.
+- **Question and example as rows.** For "what does it answer / what does it
+  look like", use `rows` with `prow`: the short label in `w`, the example
+  sentences beside it. It stacks on a phone instead of squeezing.
+- **A story instead of a list to learn by heart.** No "Merke dir: durch, für,
+  gegen …". Put the words into three or four short sentences about one person,
+  chosen so the pattern repeats (*durch den, um den, gegen den*). The list
+  stays underneath for looking things up.
+- **Every form an exercise asks for is shown in a chapter it needs.** If an
+  exercise asks for *meinem* or *eines*, a chapter in its `needs` shows that
+  form with an example.
+- **No form before its chapter.** A chapter's examples use only what this or
+  an earlier chapter explains. Before the chapter on short forms, write *in der
+  Küche*, not *im Kino*; in a lesson that does not teach pronouns, *neben dem
+  Schrank*, not *neben mir*.
+- **Examples are not exercise answers.** A chapter sentence that is also an
+  exercise item gives the answer away. Write a different one.
+- **Short folding headings.** A folding chapter gets a row of jump buttons named
+  after its headings, so keep them to a word or two ("Die wichtigsten",
+  "Noch mehr"). A heading with a case marker or a preposition is named after
+  that. Rows may not come before the first folding heading; an opening example
+  pair there is a `bul` list.
+- **One topic per chapter.** When a part belongs to another topic, it becomes a
+  chapter of its own, placed after the chapter it builds on. Add the new
+  chapter to the `needs` of every exercise that uses it.
+- **Point to other chapters by name, not by number** ("zeigt das nächste
+  Kapitel"). Numbers shift when a chapter is added.
+- **One name per thing.** Use the lesson's own word (*zweiteilig*, not
+  *zweifach*) everywhere, in the title, the chapters and the exercises.
 
 ## Exercises
 

@@ -51,6 +51,7 @@ export function chapterList({ lesson, state }) {
 const GROUP_END = "h1, h2, h3, h4, h5, h6, .tip, .rule";
 
 function foldGroups(body, open) {
+  const groups = [];
   for (const head of [...body.querySelectorAll("h3.grp")]) {
     // A group runs to the next heading, not merely to the next element: some
     // groups open with a sentence before their rows. A tip or a rule box ends
@@ -66,12 +67,44 @@ function foldGroups(body, open) {
     const box = el("details", { class: "grp-box" });
     if (open) box.setAttribute("open", "");
     const summary = el("summary", { class: "grp-head" });
+    groups.push({ box, label: jumpLabel(head) });
     while (head.firstChild) summary.append(head.firstChild);
     summary.append(el("span", { class: "grp-chevron" }, icon("forward", 16)));
 
     head.replaceWith(box);
     box.append(summary, ...inside);
   }
+
+  // Read as a page, a long chapter can hide its last part screens down. A row
+  // of buttons names every part and goes to it. It sits after the chapter's
+  // introduction, right before the first part, so the chapter still opens
+  // with its own words. The sheet starts with its parts shut, so its headings
+  // already are that list.
+  if (open && groups.length >= 2) {
+    groups[0].box.before(el("nav", { class: "grp-jump" }, ...groups.map(({ box, label }) =>
+      el("button", { class: `grp-jump-item${label.kase ? ` k ${label.kase}` : ""}`, type: "button",
+                     onclick: () => {
+                       box.open = true;
+                       box.scrollIntoView({ behavior: "smooth", block: "start" });
+                     } },
+        label.text, icon("forward", 14)))));
+  }
+}
+
+/**
+ * What a jump button says: the case if the heading names one, else its
+ * prepositions, else its whole text. Taken from the heading as the lesson
+ * wrote it, so it needs nothing new from the lesson file.
+ */
+function jumpLabel(head) {
+  const kase = head.querySelector(".k");
+  if (kase) {
+    return { text: kase.textContent.trim(),
+             kase: ["akk", "dat", "gen"].find((c) => kase.classList.contains(c)) };
+  }
+  const preps = [...head.querySelectorAll(".prep")].map((p) => p.textContent.trim());
+  if (preps.length) return { text: preps.join(" / ") };
+  return { text: head.textContent.trim() };
 }
 
 /** The chapter's own text. The same body whether it is a page or a sheet. */

@@ -589,7 +589,26 @@ Offen, bevor das gebaut wird:
 - Ob Vokabeln auch **eigene** Übungen bekommen oder ausschließlich als Material in den Grammatikaufgaben auftauchen. Sofias Wunsch ist das Zweite; das Erste wäre eine andere Art von Übung und ein eigener Aufgabentyp.
 - Was passiert, wenn ein Wort grammatisch nicht in die Lektion passt. Ein Verb ohne feste Präposition hat in einer Präpositionenlektion keinen Platz, und erzwungene Beispielsätze sind schlechter als gute ohne das Wort.
 
-Die Liste selbst steht noch aus.
+**Stand 12. Dezember 2026: Die Liste ist da.** Sofias Anki-Stapel „B1 Wortliste
+DTZ Goethe v2“, als Textdatei exportiert: 1.286 Wörter mit Artikel, Plural,
+englischer Bedeutung und Beispielsätzen. Er liegt nur auf Ferdis Rechner in
+`wordlist/` und ist von git ausgenommen: Die Wortauswahl stammt aus den
+Goethe-Listen, die urheberrechtlich geschützt sind, und unter welchen
+Bedingungen der Stapel selbst steht, ist noch nicht geklärt. `tools/wordlist.mjs`
+liest ihn ein und sucht darin.
+
+Entschieden:
+
+- **Die Liste wählt die Wörter, die Sätze schreiben wir selbst.** Sätze aus dem
+  Stapel werden nicht übernommen, solange seine Bedingungen nicht geklärt sind.
+- **Die Grundlagen bleiben bei leichten, bekannten Wörtern** (Tisch, Bus,
+  Freund), damit die Grammatik an Bekanntem gelernt wird. Wo es sich natürlich
+  ergibt, darf ein Wort von der Liste vorkommen.
+- **Die Übungen werden mit ihren Wörtern neu geschrieben**, ein Listenwort je
+  Satz, erst wenn die Grundlagen einer Lektion durchgesehen sind. Bisher hat nur
+  Sofia die App benutzt, darum dürfen die alten Fragen ganz verschwinden. Die
+  neuen Fragen bekommen neue Schlüssel; alte Schlüssel werden nie wiederverwendet.
+  Ihre Punkte können bei Bedarf zurückgesetzt werden.
 
 ### Vorlesen
 
@@ -708,6 +727,21 @@ grau statt violett, mit violettem Haken, „Verstanden“ fett und danach grau
 Violett; das brach auf Ferdis Handy (größere Systemschrift) mitten im Text um.
 Ferdi hat aus vier Entwürfen diesen gewählt: Der Knopf steht unter jedem
 Kapitel und soll nicht mehr auffallen als der Text.
+
+**12./13. Dezember 2026: Grundlagen beider Lektionen durchgesehen, noch nicht
+veröffentlicht.** Ferdi hat jedes Kapitel auf dem Handy angesehen, Claude hat
+direkt im Code geändert (keine Bildschirmfotos mehr). Kein Kapitel scrollt
+mehr seitwärts. Jedes beginnt mit einem Beispiel, Listen zum Auswendiglernen
+sind kurze Geschichten geworden, und am Ende steht ein „Schau genau hin“.
+Beispielsätze, die wortgleich Übungsfragen waren, sind ersetzt; Verben, nach
+denen die Übungen fragen, die aber fehlten, sind ergänzt. Lektion 1032 hat ein
+neues Kapitel „Kurzformen“ (nach den Wechselpräpositionen). Der Genitiv hat
+eine eigene Farbe (hellgrün), lange Kapitel haben Sprungknöpfe zu ihren
+Abschnitten, und die Überschriften zum Ein- und Ausklappen sehen aus wie
+Knöpfe. Die Regeln dafür stehen in `lessons/FORMAT.md` unter „Writing
+chapters“. Zum Ansehen auf dem Handy: `tools/serve.py` (Vorschau „phone“),
+dann die Adresse des Rechners im WLAN, Port 8418. Als Nächstes: die Übungen mit
+Sofias Wörtern neu schreiben (siehe „Vokabellisten“), danach eine Version.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für

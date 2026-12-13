@@ -59,6 +59,12 @@
   --wrong-soft:  rgba(255, 122, 158, 0.16);
   --wrong-faint: rgba(255, 122, 158, 0.10);
 
+  /* The third case. Akkusativ wears the accent and Dativ the celebration
+     orange; Genitiv needs a hue no accent takes and that is neither right
+     (mint) nor wrong (pink). */
+  --case-gen:      #B5E06A;
+  --case-gen-soft: rgba(181, 224, 106, 0.16);
+
   /* Shape */
   --r-small:  12px;
   --r-medium: 16px;

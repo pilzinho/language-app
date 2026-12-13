@@ -418,25 +418,29 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-family: var(--font-display); font-weight: 700; font-size: 17px;
 }
 
-/* A group of the chapter, folded. The heading has to be findable while
-   scrolling past it, so it gets a rule above and sticks to the top of the
-   screen while its own rows go by. */
-.grp-box { margin-top: var(--gap-5); border-top: 1px solid var(--surface-2); }
+/* A group of the chapter, folded. The heading is drawn as a button, so it
+   reads as something to tap, and sticks to the top of the screen while its
+   own rows go by, so it can be found while scrolling past. */
+.grp-box { margin-top: var(--gap-5); scroll-margin-top: var(--gap-2); }
 .grp-head {
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; gap: 10px;
-  padding: 11px 0;
-  background: var(--surface);
+  padding: 9px 9px 9px 14px; border-radius: 16px;
+  background: var(--surface-2);
   font-family: var(--font-display); font-weight: 700; font-size: 17px;
   cursor: pointer; list-style: none;
 }
 .grp-head::-webkit-details-marker { display: none; }
 .grp-chevron {
-  margin-left: auto; color: var(--muted);
+  flex: none; margin-left: auto;
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: var(--r-round);
+  background: var(--surface-3); color: var(--ink);
   transform: rotate(90deg); transition: transform .15s;
 }
 .grp-box[open] .grp-chevron { transform: rotate(-90deg); }
-.chapter-body .grp-head { background: var(--ground); }
+.chapter-body .grp-head { background: var(--surface); }
+.chapter-body .grp-chevron { background: var(--surface-2); }
 .sheet-body .prep, .chapter-body .prep, .sheet-body .gtitle, .chapter-body .gtitle {
   display: inline-flex; align-items: center;
   padding: 3px 11px; border-radius: var(--r-round);
@@ -473,7 +477,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   white-space: normal;
 }
 
-.sheet-body ul.bul, .chapter-body ul.bul { margin-top: 12px; padding-left: 20px; }
+/* A plain heading splits a chapter into parts and never folds; only a
+   heading marked grp does, for long lists that are looked up. */
+.sheet-body h3:not(.grp), .chapter-body h3:not(.grp) {
+  margin-top: var(--gap-5);
+  font-family: var(--font-display); font-weight: 700; font-size: 17px;
+}
+
+/* The global reset takes the dots off every list; a list in a chapter is a
+   list and keeps them. */
+.sheet-body ul.bul, .chapter-body ul.bul { margin-top: 12px; padding-left: 20px; list-style: disc; }
 .sheet-body ul.bul li, .chapter-body ul.bul li { margin-top: 7px; }
 
 /* Case markers, so a learner can tell Akkusativ from Dativ at a glance. */
@@ -484,7 +497,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .sheet-body .k.akk, .chapter-body .k.akk { background: var(--accent-soft); color: var(--accent-ink); }
 .sheet-body .k.dat, .chapter-body .k.dat { background: var(--celebrate-soft); color: var(--celebrate); }
-.sheet-body .k.gen, .chapter-body .k.gen { background: var(--surface-2); color: var(--muted); }
+.sheet-body .k.gen, .chapter-body .k.gen { background: var(--case-gen-soft); color: var(--case-gen); }
+
+/* Jump buttons above a chapter's folding parts, so a long chapter says at the
+   top what is in it. A button named after a case takes that case's colours
+   from the rules above; the others are plain. */
+.grp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--gap-4); }
+.grp-jump-item { background: var(--surface); color: var(--ink); }
+.sheet-body .grp-jump .grp-jump-item, .chapter-body .grp-jump .grp-jump-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0; padding: 8px 12px 8px 14px; border: 0; border-radius: var(--r-round);
+  font: inherit; font-size: var(--t-small); font-weight: 700; letter-spacing: 0;
+  cursor: pointer;
+}
+.grp-jump-item svg { transform: rotate(90deg); opacity: 0.8; }
 
 /* Wide tables keep their shape and scroll sideways; everything else becomes
    rows, because a phone has no room for columns. */

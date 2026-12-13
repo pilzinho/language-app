@@ -10,3 +10,6 @@ Thumbs.db
 # shared; personal settings are not.
 .claude/*
 !.claude/launch.json
+
+# The learner's B1 word list (an Anki export of the DTZ/Goethe list): not ours to publish
+/wordlist/
