@@ -59,6 +59,9 @@ export const empty = () => ({
   //                        by: { <device>: { answered, right, points } } } }
   // The totals are derived from `by`; `by` is what is stored and merged.
   log: {},
+  // When the points were last set back to nothing (ms; 0 = never). A copy
+  // from before it loses its points, days and best rounds when merged.
+  resetAt: 0,
   updatedAt: 0
 });
 
@@ -239,8 +242,29 @@ export function clean(raw) {
     out.pointsBase += stored - out.points;
     out.points = stored;
   }
+  out.resetAt = stamp(raw.resetAt);
   out.updatedAt = Number(raw.updatedAt) || 0;
   return out;
+}
+
+/**
+ * Sets the points back to nothing as of `at`: the log before that day, the
+ * points from before the log, and the best rounds go; days from `at`'s day on
+ * stay, since they are work done after it. Questions, chapters, bookmarks,
+ * notes, badges and settings are not points and stay too. Merging applies
+ * this to a copy that has not seen the reset, so it reaches every device.
+ */
+export function resetPoints(state, at = Date.now()) {
+  const from = dayOf(new Date(at));
+  for (const [month, days] of Object.entries(state.log)) {
+    for (const day of Object.keys(days)) if (`${month}-${day}` < from) delete days[day];
+    if (!Object.keys(days).length) delete state.log[month];
+  }
+  for (const [key, day] of Object.entries(state.scored)) if (!(day >= from)) delete state.scored[key];
+  state.pointsBase = 0;
+  state.best = {};
+  state.resetAt = at;
+  return settle(state);
 }
 
 /** The log entry for a day, made if missing. */

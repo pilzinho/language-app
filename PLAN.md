@@ -825,7 +825,16 @@ Klassenarbeit, Krankenwagen, Fahrkarte, Nachtisch; in Kapiteln Brötchen,
 Junge, Schrank und Stuhl (Kasten, Sessel). „Tschüss“ bleibt, weil es in
 Österreich genauso gesagt wird. Die Liste der Freundin ist deutsch: Wo ihr Wort
 das deutsche ist, zählt `coverage` es über `inGermany`.
-Offen: ob Sofias Punkte zurückgesetzt werden (nur auf Ferdis Wort).
+**Sofias Punkte** (entschieden am 13. Dezember 2026): Sie werden auf null
+gesetzt, mit dem 8. Dezember im Kalender und den besten Runden; Fragen,
+Kapitel, Lesezeichen, eigene Fragen und Einstellungen bleiben. Weil jedes
+Gerät beim Zusammenführen die höheren Zahlen behält, hätte eine Änderung nur in
+Firestore sich beim nächsten Öffnen auf ihrem Handy selbst rückgängig gemacht.
+Darum Version 0.5.1: Der Stand trägt `resetAt`, und eine Kopie von vor dem
+Zurücksetzen verliert beim Zusammenführen, was es weggenommen hat. Einen Knopf
+dafür gibt es nicht; gesetzt wird es in der Cloud-Kopie des Kontos. Eine Kopie
+auf 0.5.0 kennt das Feld nicht und würfe es beim Synchronisieren weg, darum
+wird es erst gesetzt, wenn Sofias Handy 0.5.1 zeigt (Konto, ganz unten).
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für

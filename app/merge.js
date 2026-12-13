@@ -16,7 +16,7 @@
 // No DOM, no network, no clock: the day is passed in, so this can be tested.
 
 import { dayOf } from "./scheduler.js";
-import { clean, settle } from "./state.js";
+import { clean, settle, resetPoints } from "./state.js";
 
 const BADGE_ORDER = ["bronze", "silver", "gold"];
 const later = (a, b) => ((a ?? "") >= (b ?? "") ? a ?? b : b);
@@ -99,6 +99,10 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
   if (!mineRaw) return clean(theirsRaw);
   const mine = clean(mineRaw);
   const theirs = clean(theirsRaw);
+
+  // A copy that has not seen the latest reset loses what the reset took.
+  if (mine.resetAt < theirs.resetAt) resetPoints(mine, theirs.resetAt);
+  if (theirs.resetAt < mine.resetAt) resetPoints(theirs, mine.resetAt);
 
   const out = { ...mine };
 

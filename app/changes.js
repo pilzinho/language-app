@@ -7,6 +7,13 @@
 
 export const CHANGES = [
   {
+    version: "0.5.1",
+    date: "2026-12-13",
+    lines: [
+      "Die Punkte eines Kontos lassen sich jetzt auf null setzen, und das gilt dann auf jedem Gerät. Gelesene Kapitel, Lesezeichen, deine Fragen und Einstellungen bleiben dabei."
+    ]
+  },
+  {
     version: "0.5.0",
     date: "2026-12-13",
     lines: [

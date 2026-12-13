@@ -11,6 +11,19 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.5.1 — 2026-12-13
+
+### Added
+- A learner's points can be set back to nothing, and it sticks on every
+  device. The saved state has `resetAt` (ms, 0 = never); `resetPoints(state,
+  at)` in `app/state.js` drops the log before that day, `pointsBase` and
+  `best`, and keeps questions, chapters, bookmarks, notes, badges and
+  settings. Merging applies it to the copy that has not seen the reset, so an
+  old phone cannot bring the points back; days from the reset's day on count.
+  There is no button for it: it is set on the account's cloud copy. A copy
+  still on 0.5.0 drops the field when it syncs, so a reset is set only once
+  the learner's devices run 0.5.1.
+
 ## 0.5.0 — 2026-12-13
 
 ### Added

@@ -3,7 +3,8 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, editQuestion, removeQuestion,
-         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, isReminded, liveQuestions } from "../app/state.js";
+         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, isReminded, liveQuestions,
+         resetPoints } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
 
 let ran = 0, failed = 0;
@@ -318,6 +319,29 @@ const answerRight = (state, day, n, prefix) => {
   ok(!("surprise" in merged), "unknown fields do not get in");
   is(merged.settings.accent, "violett", "nor does an unknown colour");
   is(merged.device, "dA", "and this device keeps its own name");
+}
+
+// --- a reset of the points reaches the copy that has not seen it -------------
+{
+  const phone = device("dA", { questions: { a: q(2, 2, 0, "2026-11-08", "2026-11-10") },
+                               chaptersRead: { "1032:g1": "2026-11-08" }, settings: { ...empty().settings, name: "Sofia" } });
+  answerRight(phone, "2026-11-08", 20, "old");
+  phone.best = { u1: 0.8 };
+  phone.badges = { "1032": "bronze" };
+  ok(phone.points > 0, "the phone has points before the reset");
+  const at = new Date(2026, 10, 13, 14, 0).getTime();
+  const cloud = resetPoints(clean(copy(phone)), at);
+  is([cloud.points, cloud.log, cloud.best], [0, {}, {}], "the reset copy has no points, days or best rounds");
+  answerRight(phone, "2026-11-13", 3, "later");           // practised after the reset, not yet synced
+  for (const [m, what] of [[mergeStates(phone, cloud, TODAY), "phone into cloud"], [mergeStates(cloud, phone, TODAY), "cloud into phone"]]) {
+    is(m.points, 30, `${what}: only the points from the reset's day on count`);
+    is(Object.keys(m.log["2026-11"]), ["13"], `${what}: the days before the reset are gone`);
+    is(m.best, {}, `${what}: the best rounds are gone`);
+    is(m.resetAt, at, `${what}: the reset travels on`);
+    is([m.settings.name, m.chaptersRead["1032:g1"], m.questions.a.level, m.badges["1032"]],
+       ["Sofia", "2026-11-08", 2, "bronze"], `${what}: everything that is not points stays`);
+    is(JSON.stringify(mergeStates(m, phone, TODAY)), JSON.stringify(m), `${what}: the old copy cannot bring the points back`);
+  }
 }
 
 // --- merging is safe to repeat ------------------------------------------------
