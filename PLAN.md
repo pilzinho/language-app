@@ -609,6 +609,18 @@ Entschieden:
   Sofia die App benutzt, darum dürfen die alten Fragen ganz verschwinden. Die
   neuen Fragen bekommen neue Schlüssel; alte Schlüssel werden nie wiederverwendet.
   Ihre Punkte können bei Bedarf zurückgesetzt werden.
+- **Englische Bedeutung des Listenworts** (13. Dezember 2026). Jede neue Frage
+  nennt ihr Listenwort mit seiner englischen Bedeutung. In der Übung lässt sich
+  das Wort antippen und zeigt sie, zum Beispiel *abhängen von* → „to depend
+  on“. Nur das eine Wort, nicht der ganze Satz: Eine Übersetzung des Satzes
+  verriete oft die Antwort. Eingeschaltet wird es im Konto, ausgeschaltet ist es
+  von Anfang an, weil die anderen Testerinnen und Tester deutschsprachige Kinder
+  sind. Sollten die Bedingungen des Stapels dagegen sprechen, wird es wieder
+  abgeschaltet.
+- **Abdeckung** (13. Dezember 2026). Welches Wort wie oft vorkommt, zählt
+  `tools/wordlist.mjs coverage` aus den Lektionsdateien, über das Listenwort
+  jeder Frage. `suggest` nennt beim Schreiben die passenden, bisher seltenen
+  Wörter. Beides bleibt auf Ferdis Rechner wie die Liste selbst.
 
 ### Vorlesen
 
