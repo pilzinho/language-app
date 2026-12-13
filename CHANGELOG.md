@@ -11,6 +11,16 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.5.2 — 2026-12-13
+
+### Fixed
+- The sheets over a question (a chapter opened with Grundlagen, and „Ich habe
+  eine Frage“) scroll with one finger again. `.sheet-screen` had only a
+  `min-height`, so the sheet grew to its full length and the page scrolled;
+  a drag that began on `.sheet-body` (`overflow-y: auto`, `overscroll-behavior:
+  contain`, nothing to scroll) was held there and moved nothing. It is now
+  exactly `100dvh`, so the body is the scroller and the foot stays on screen.
+
 ## 0.5.1 — 2026-12-13
 
 ### Added

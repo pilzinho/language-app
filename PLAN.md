@@ -835,6 +835,15 @@ Zurücksetzen verliert beim Zusammenführen, was es weggenommen hat. Einen Knopf
 dafür gibt es nicht; gesetzt wird es in der Cloud-Kopie des Kontos. Eine Kopie
 auf 0.5.0 kennt das Feld nicht und würfe es beim Synchronisieren weg, darum
 wird es erst gesetzt, wenn Sofias Handy 0.5.1 zeigt (Konto, ganz unten).
+Gesetzt am 13. Dezember 2026 um 14:21, nachdem Ferdi bestätigt hatte, dass ihr
+Handy 0.5.1 zeigt: In ihrer Cloud-Kopie stehen jetzt 0 Punkte, kein Tag im
+Kalender, keine besten Runden, `resetAt` 1797168092003.
+**Version 0.5.2** (13. Dezember 2026): Das Kapitel, das in einer Übung über
+„Grundlagen“ aufgeht, ließ sich in der installierten App nur mit zwei Fingern
+schieben. Die Seite war höchstens so hoch wie ihr Inhalt, nicht so hoch wie der
+Bildschirm, darum scrollte die ganze Seite statt des Kapitels, und ein Finger
+auf dem Kapitel bewegte nichts. Jetzt ist sie genau bildschirmhoch: Das Kapitel
+scrollt, „Zurück zur Aufgabe“ bleibt unten. Gilt auch für „Ich habe eine Frage“.
 
 **8. Dezember 2026: Version 0.3.0, die erste veröffentlichte.** `main` steht
 auf demselben Stand wie `scaffold` und wird über GitHub Pages ausgeliefert, für

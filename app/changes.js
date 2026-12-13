@@ -7,6 +7,11 @@
 
 export const CHANGES = [
   {
+    version: "0.5.2",
+    date: "2026-12-13",
+    lines: ["Wenn du in einer Übung „Grundlagen“ öffnest, kannst du das Kapitel wieder mit einem Finger nach unten schieben. Der Knopf „Zurück zur Aufgabe“ bleibt dabei unten stehen."]
+  },
+  {
     version: "0.5.1",
     date: "2026-12-13",
     lines: [
