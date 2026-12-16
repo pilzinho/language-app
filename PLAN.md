@@ -758,24 +758,27 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 
 ## Stand
 
-**16. Dezember 2026: Verlauf neu gestaltet.** Auf `scaffold`, noch nicht
-eingecheckt. Was sich geändert hat und warum, steht unter „Der nächste Schritt“
+**17. Dezember 2026: Version 0.7.0 veröffentlicht.** Wochenziel, Joker,
+Serien-Abzeichen und der neue Verlauf sind eingecheckt, nach `main`
+zusammengeführt und hochgeschoben. Ferdi hat die App vorher am Telefon über das
+WLAN geöffnet. Nicht geprüft: ohne Netz und mit zwei Geräten an einem Konto.
+Als Nächstes: alle Geräte einer lernenden Person aktualisieren, denn ein Gerät
+mit 0.6.0 lässt beim Abgleich die neuen Felder weg.
+
+**16. Dezember 2026: Verlauf neu gestaltet.** Was sich geändert hat und warum, steht unter „Der nächste Schritt“
 bei „Verlauf“. Alle Tests laufen, `test-history.mjs` und `test-streak.mjs` sind
 erweitert. Im eingebauten Browser bei 390 × 844 mit erfundenen Tagen geprüft:
 leer, laufende Serie, gerettete Serie, gerissene Serie, lange Serie. Nicht
 geprüft: am Telefon und ohne Netz (der eingebaute Browser lässt keinen Service
 Worker zu). Ferdi hat die Texte freigegeben; der neue Verlauf kommt mit in
-0.7.0, beide Changelogs und die Versionsdateien sind geschrieben. Als Nächstes:
-einchecken und veröffentlichen.
+0.7.0, beide Changelogs und die Versionsdateien sind geschrieben.
 
-**16. Dezember 2026: Wochenziel, Joker und Serien-Abzeichen gebaut (0.7.0).** Auf
-`scaffold`, noch nicht eingecheckt und nicht veröffentlicht; beide Changelogs
+**16. Dezember 2026: Wochenziel, Joker und Serien-Abzeichen gebaut (0.7.0).** Beide Changelogs
 und die Versionsnummer sind geschrieben. Alle Tests laufen, neu ist
 `tools/test-streak.mjs`. Im eingebauten Browser mit erfundenen Tagen geprüft:
 Startseite, Verlauf, Konto, eine echte Runde mit Tagesziel und Abzeichen. Nicht
 gespielt: mit Konto und zwei Geräten, am Telefon, und ein in einer echten Runde
-erreichtes Wochenziel. Neue Firestore-Regeln braucht es nicht. Als Nächstes:
-Ferdi sieht es sich an, dann einchecken und veröffentlichen.
+erreichtes Wochenziel. Neue Firestore-Regeln braucht es nicht.
 
 **16. Dezember 2026: Version 0.6.0 veröffentlicht.** Die Testschritte 4 bis 8 sind
 mit Ferdi durchgespielt: Extrapunkte und Tagesziel, Punkte auf null (Testkonto
