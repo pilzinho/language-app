@@ -7,6 +7,16 @@
 
 export const CHANGES = [
   {
+    version: "0.7.0",
+    date: "2026-12-16",
+    lines: [
+      "Neu ist das Wochenziel: Schaff dein Tagesziel an 5 Tagen in der Woche. Unter Konto kannst du 4 bis 7 Tage einstellen.",
+      "Für jedes erreichte Wochenziel bekommst du einen Joker. Er rettet deine Serie, wenn du einen Tag verpasst.",
+      "Für 7, 30 und 100 Tage in Folge gibt es Abzeichen. Auch frühere Serien zählen.",
+      "Der Verlauf sieht neu aus: Oben stehen deine Serie, deine Joker und deine Abzeichen. Tippst du im Kalender auf einen Tag, siehst du, was du geschafft hast."
+    ]
+  },
+  {
     version: "0.6.0",
     date: "2026-12-16",
     lines: [

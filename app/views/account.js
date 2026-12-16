@@ -5,10 +5,12 @@
 // new rows between visits is harder to trust than one that says what is
 // coming.
 
-import { el, icon, medal, avatar, homeLink } from "../ui.js";
+import { el, icon, medal, streakMedal, avatar, homeLink } from "../ui.js";
 import { t } from "../text.js";
 import { ACCENTS, AUTO_NEXT } from "../state.js";
 import { AVATARS } from "../avatars.js";
+import { weekGoalOf, nextWeek, WEEK_GOALS } from "../streak.js";
+import { dayOf } from "../scheduler.js";
 import { VERSION } from "../version.js";
 import { CHANGES } from "../changes.js";
 
@@ -49,7 +51,8 @@ function accentPicker(current, onAccent, locked) {
  * How a round behaves: checking by itself, and moving on by itself. Locked
  * with the profile, for the same reason: they are the account's settings.
  */
-function practiceSettings(settings, onAutoCheck, onAutoNext, onShowEnglish, locked) {
+function practiceSettings(state, { onAutoCheck, onAutoNext, onShowEnglish, onWeekGoal }, locked) {
+  const settings = state.settings;
   const describedBy = locked ? "profile-locked" : null;
   const toggleFor = (on, id, onChange) => el("button", {
     class: `switch${on ? " is-on" : ""}`, type: "button", role: "switch",
@@ -60,17 +63,25 @@ function practiceSettings(settings, onAutoCheck, onAutoNext, onShowEnglish, lock
   }, el("span", { class: "switch-knob" }));
   const toggle = toggleFor(settings.autoCheck, "auto-check", onAutoCheck);
 
-  const segments = el("div", { class: "segments", role: "radiogroup",
-                               "aria-labelledby": "auto-next-title", "aria-describedby": describedBy },
-    ...AUTO_NEXT.map(value => el("button", {
-      class: `segment${value === settings.autoNext ? " is-on" : ""}`,
-      type: "button", role: "radio", "aria-checked": String(value === settings.autoNext),
-      "data-focus": `auto-next-${value}`,
-      disabled: locked ? "" : null,
-      onclick: locked ? null : () => onAutoNext(value)
-    }, t.autoNextName[value])));
+  const segmentsFor = (id, values, current, nameOf, onPick) => el("div", {
+    class: "segments", role: "radiogroup", "aria-labelledby": `${id}-title`, "aria-describedby": describedBy
+  }, ...values.map(value => el("button", {
+    class: `segment${value === current ? " is-on" : ""}`,
+    type: "button", role: "radio", "aria-checked": String(value === current),
+    "data-focus": `${id}-${value}`,
+    disabled: locked ? "" : null,
+    onclick: locked ? null : () => onPick(value)
+  }, nameOf(value))));
+  // What was chosen, which is what applies from Monday, not the goal of the
+  // week that is running.
+  const weekGoal = weekGoalOf(state.weekGoals, nextWeek(dayOf()));
 
   return el("div", { class: "list" },
+    el("div", { class: "row setting setting--stacked" },
+      el("span", { class: "row-body" },
+        el("p", { class: "row-title", id: "week-goal-title" }, t.weekGoal),
+        el("p", { class: "row-note" }, t.weekGoalNote)),
+      segmentsFor("week-goal", WEEK_GOALS, weekGoal, t.streakDays, onWeekGoal)),
     el("div", { class: "row setting" },
       el("span", { class: "row-body" },
         el("p", { class: "row-title", id: "auto-check-title" }, t.autoCheck),
@@ -80,7 +91,7 @@ function practiceSettings(settings, onAutoCheck, onAutoNext, onShowEnglish, lock
       el("span", { class: "row-body" },
         el("p", { class: "row-title", id: "auto-next-title" }, t.autoNext),
         el("p", { class: "row-note" }, t.autoNextNote)),
-      segments),
+      segmentsFor("auto-next", AUTO_NEXT, settings.autoNext, value => t.autoNextName[value], onAutoNext)),
     el("div", { class: "row setting" },
       el("span", { class: "row-body" },
         el("p", { class: "row-title", id: "show-english-title" }, t.showEnglish),
@@ -211,7 +222,7 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
 }
 
 export function account({ state, lessons, cloud, form, profileLocked = false,
-                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onShowEnglish, onForm,
+                          onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onShowEnglish, onWeekGoal, onForm,
                           onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null, group = "" }) {
   const name = state.settings.name;
 
@@ -268,7 +279,7 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
       accentPicker(state.settings.accent, onAccent, profileLocked)),
 
     section(t.practiceSettings,
-      practiceSettings(state.settings, onAutoCheck, onAutoNext, onShowEnglish, profileLocked)),
+      practiceSettings(state, { onAutoCheck, onAutoNext, onShowEnglish, onWeekGoal }, profileLocked)),
 
     section(t.more,
       el("div", { class: "list" },
@@ -341,6 +352,8 @@ export function glossary() {
       entry(el("span", { class: "entry-word" }, "⟳"), t.dueWord, t.explainDue),
       entry(el("span", { class: "entry-word" }, "150"), t.dailyGoalWord, t.explainDailyGoal),
       entry(icon("flame", 22), t.streak, t.explainStreak),
+      entry(icon("flag", 22), t.weekGoal, t.explainWeekGoal),
+      entry(icon("shield", 22), t.joker, t.explainJoker),
       entry(el("span", { class: "entry-word" }, "+10"), t.pointsLabel, t.explainPoints),
       entry(el("span", { class: "entry-word" }, "DE"), t.germanyWord, t.explainGermany),
       entry(el("span", { class: "entry-word" }, "+25"), t.extrasWord, t.explainExtras),
@@ -350,5 +363,6 @@ export function glossary() {
     section(t.badges,
       entry(medal("bronze", 22), t.badge.bronze, t.explainBronze),
       entry(medal("silver", 22), t.badge.silver, t.explainSilver),
-      entry(medal("gold", 22), t.badge.gold, t.explainGold)));
+      entry(medal("gold", 22), t.badge.gold, t.explainGold),
+      entry(streakMedal(7, 22), t.streakBadgeWord, t.explainStreakBadges)));
 }

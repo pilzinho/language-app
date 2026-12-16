@@ -4,7 +4,7 @@
 // something was actually reached. A round that was merely finished gets the
 // working colour — otherwise the celebration stops meaning anything.
 
-import { el, svgEl, icon, medal, homeLink } from "../ui.js";
+import { el, svgEl, icon, medal, streakMedal, homeLink } from "../ui.js";
 import { t } from "../text.js";
 
 /** The big score ring. Its own drawing: nothing else on this scale exists. */
@@ -54,25 +54,29 @@ function fact(mark, text, note, won) {
       note ? el("p", { class: "fact-note" }, note) : null));
 }
 
-function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
+function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak, badgeNote, week }) {
   const left = Math.max(0, (dailyGoal ?? 0) - (dayPoints ?? 0));
-  return el("div", { class: "facts" },
+  return el("div", { class: `facts${week ? " facts--three" : ""}` },
     fact(icon(reachedGoal ? "check" : "target", 20),
          reachedGoal ? t.goalDone : t.goalLeft(left),
          reachedGoal ? t.pointsToday(dayPoints) : null,
          reachedGoal),
     fact(icon("flame", 20),
          streak > 0 ? t.streakLine(streak) : t.streakNone,
-         streak > 0 ? null : t.streakStarts,
-         streak > 0));
+         streak > 0 ? badgeNote : t.streakStarts,
+         streak > 0),
+    // Only at the end of the round that reached it, so once a week.
+    week ? fact(icon("flag", 20), t.weekGoalReached, week.joker ? t.jokerEarned : t.jokersFull, true) : null);
 }
 
 export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
   const { right, total, earned, streak, badges, reachedGoal, reachedGoalNow, isBest,
-          dayPoints, dailyGoal, extras = [] } = round;
+          dayPoints, dailyGoal, extras = [], streakBadge = null, week = null } = round;
 
   const headline = badges.length
     ? { text: t.newBadge, mark: medal(badges[0].badge, 26), celebrate: true }
+    : streakBadge
+      ? { text: t.newBadge, mark: streakMedal(streakBadge, 26), celebrate: true }
     : right === total && total > 0
       ? { text: t.allRight, mark: icon("star", 26), celebrate: true }
       : isBest
@@ -114,7 +118,9 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
                 x.kind === "round" ? t.extraRound : x.kind === "goal" ? t.extraGoal : t.extraTop(x.count))).join(" · "))
             : null)),
 
-      dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
+      dayFacts({ reachedGoal, dayPoints, dailyGoal, streak, week,
+                 // A lesson's badge has the headline; the streak's is not lost for it.
+                 badgeNote: streakBadge && badges.length ? t.newBadge : null })),
 
     el("div", { class: "done-foot" },
       el("a", { class: "button button--wide done-again", href: again }, againLabel ?? t.again),

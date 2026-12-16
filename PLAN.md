@@ -57,15 +57,15 @@ Die App hat drei Bildschirme: eine Übersicht aller Lektionen, die Lektion selbs
 | Punkte | Punkte für jede richtige Antwort, sichtbar auf der Übersicht | Stufe 2 |
 | Tagesserie | Zählt aufeinanderfolgende Tage mit mindestens einer Übungsrunde | Stufe 2 |
 | Abzeichen | Bronze, Silber, Gold je Lektion, abhängig von der Fehlerquote | Stufe 2 |
-| Wochenziel | Selbst gesetzte Zahl an Tagen pro Woche mit erreichtem Tagesziel, mit Fortschrittsring | Als Nächstes (0.7.0) |
+| Wochenziel | Selbst gesetzte Zahl an Tagen pro Woche mit erreichtem Tagesziel, mit Fortschrittsring | 0.7.0 |
 | Erinnerung | Benachrichtigung aufs Handy bei geschlossener App, wenn Fragen dran sind oder die Serie reißt | Nach dem Test entscheiden |
 | Wiederholungsplan | Jede Frage zählt ihre Fehler und kommt je nach Stufe früher oder später wieder | Stufe 1 |
 | Schwierigkeit je Bereich | Leicht bis schwer, von Hand gesetzt oder aus den eigenen Fehlern gemessen | Stufe 1 |
 | Vormerken | Einzelne Frage vormerken und die vorgemerkten gesammelt üben | Gebaut (0.4.0) |
 | Freunde über Code | Ein kurzer Code verbindet zwei Konten, beide sehen die Punkte des anderen | Stufe 2 |
 | Bestenliste | Punkte der laufenden Woche im Vergleich mit den verbundenen Freunden | Stufe 2 |
-| Joker | Rettet die Serie an einem verpassten Tag, verdient mit dem Wochenziel | Als Nächstes (0.7.0) |
-| Serien-Abzeichen | Für 7, 30 und 100 Tage Serie | Als Nächstes (0.7.0) |
+| Joker | Rettet die Serie an einem verpassten Tag, verdient mit dem Wochenziel | 0.7.0 |
+| Serien-Abzeichen | Für 7, 30 und 100 Tage Serie | 0.7.0 |
 | Bonuspunkte ausgeben | Freischaltbare Farbthemen, Hinweise ohne Punktverlust | Später |
 | Stups an Freunde | Kurze Anstupser, die beim nächsten Öffnen der App erscheinen | Später |
 | Frage stellen | Zu jedem Grundlagen-Schritt und jeder Übung eine Frage absenden, die gespeichert wird | Stufe 1 |
@@ -420,17 +420,18 @@ Ebenfalls festgelegt: Die Seite im Konto heißt „Bestenliste“, eine Gruppe h
 
 ### Der nächste Schritt: Wochenziel, Joker und Serien-Abzeichen (0.7.0)
 
-Ausgesucht am 16. Dezember 2026 mit Ferdi, noch nicht gebaut. Die drei hängen zusammen: **Das Wochenziel bringt Joker, Joker schützen die Serie, lange Serien bringen Abzeichen.**
+Ausgesucht und abgestimmt am 16. Dezember 2026 mit Ferdi, am selben Tag gebaut. Die drei hängen zusammen: **Das Wochenziel bringt Joker, Joker schützen die Serie, lange Serien bringen Abzeichen.**
 
-**Entschieden: Joker werden verdient, nicht gekauft.** Für jedes erreichte Wochenziel gibt es einen. Kaufen bräuchte eine zweite Währung neben den Punkten, weil ausgegebene Punkte in der Bestenliste zurückwerfen würden; zwei Sorten Punkte verwirren Kinder, und es gäbe vorerst nur eine Sache zu kaufen.
+**Joker werden verdient, nicht gekauft.** Für jedes erreichte Wochenziel gibt es einen. Kaufen bräuchte eine zweite Währung neben den Punkten, weil ausgegebene Punkte in der Bestenliste zurückwerfen würden; zwei Sorten Punkte verwirren Kinder, und es gäbe vorerst nur eine Sache zu kaufen.
 
-Der Rest ist so vorgeschlagen und wird mit den Texten und dem Platz auf der Startseite vor dem Bauen mit Ferdi abgestimmt:
-
-- **Wochenziel.** An wie vielen Tagen der Woche man das Tagesziel erreichen will, mindestens 4, höchstens 7. Tage statt Runden (so stand es früher hier), weil auch die Serie Tage zählt und ein langer Sonntag keine Woche ersetzt. Ein Ring auf der Startseite („3 von 5 Tagen“), Montag bis Sonntag wie die Bestenliste. Ein niedrigeres Ziel gilt erst ab dem nächsten Montag.
-- **Joker.** Wird an einem verpassten Tag von selbst eingesetzt; beim nächsten Öffnen sagt die App „Ein Joker hat deine Serie gerettet.“ Der Tag zählt nicht zur Serie und bringt keine Punkte, im Kalender bekommt er ein eigenes Zeichen. Höchstens 2 auf Vorrat.
+- **Wochenziel.** An wie vielen Tagen der Woche man das Tagesziel erreichen will, 4 bis 7, Montag bis Sonntag wie die Bestenliste. Tage statt Runden (so stand es früher hier), weil auch die Serie Tage zählt und ein langer Sonntag keine Woche ersetzt. Alle beginnen mit 5 Tagen, ohne etwas einzustellen. Jede Änderung gilt ab dem nächsten Montag, nicht nur eine nach unten: eine Regel statt zwei. Ist das Ziel in der laufenden Woche nicht mehr zu schaffen, auch bei einem Start mitten in der Woche, sagt die Karte, dass am Montag eine neue beginnt.
+- **Joker.** Höchstens 2 auf Vorrat, einer je verpasstem Tag, von selbst eingesetzt. Nur wenn sie für die ganze Lücke reichen; sonst endet die Serie und die Joker bleiben. Ein Joker gilt erst ab dem Tag, an dem er verdient wurde, er repariert nichts davor. Der gerettete Tag zählt nicht zur Serie und bringt keine Punkte, im Kalender steht dort ein Schild (siehe „Verlauf“). Gezählt wird ab der Woche, in der 0.7.0 zum ersten Mal geöffnet wird.
+- **Bewusst streng:** Wer ein Ziel von 5 Tagen genau erreicht, verpasst zwei Tage und bekommt einen Joker, die Serie reißt also meistens. Sie bleibt für fast tägliches Üben; für 4 oder 5 Tage ist das Wochenziel die Belohnung.
 - **Serien-Abzeichen.** Für 7, 30 und 100 Tage, für immer wie die Abzeichen der Lektionen. Frühere Serien zählen mit.
+- **Verlauf.** Am 16. Dezember 2026 mit Ferdi neu gestaltet (Entwürfe mit Varianten: https://claude.ai/artifact/E8zFbDg6SnEEgXFgoBmSNF). Anlass: Abzeichen und Joker waren nur dazugestellt, und der Bildschirm zeigte bloß an. **Keine zwei Ansichten mehr:** Oben steht die Karte der Serie mit Flamme, den Jokern als zwei Spielkarten (ein Tipp erklärt sie) und den Abzeichen als Stationen auf einer Linie, auf der die laufende Serie vorrückt. Darunter diese Woche, ein Knopf klappt den Monat auf (Kalenderzeichen und Pfeil, ohne Wort). Jeder vergangene Tag lässt sich antippen, ein Kasten darunter sagt, was an ihm war; auch die Flagge einer Woche mit erreichtem Wochenziel. **Die Tage zeigen mehr:** Eine Serie ist ein durchgehendes Band, ein geretteter Tag trägt das Schild, ein Abzeichen sitzt an seinem Tag, und ein Tag unter dem Tagesziel ist so weit gefüllt wie seine Punkte. Flaggen gibt es erst ab der Woche, in der das Wochenziel eingeführt wurde. Der Name „Verlauf“ steht in der Zeile von „Zurück“ statt in einer eigenen, die nur Platz kostete. Tage, Punkte und längste Serie stehen groß in einer eigenen Karte, weil diese Zahlen motivieren. Die letzten Tage erscheinen nur, solange der Monat zugeklappt ist; die Liste der letzten 30 Tage ist entfallen, weil der Kalender jeden Tag zeigt. Verworfen: der Kalender zuerst, und die Serie als Weg aus Trittsteinen (mehr Arbeit, bei langen Serien viel Scrollen).
+- **Startseite.** Wochenziel und Bestenliste stehen unter der Überschrift „Diese Woche“, gebaut wie die Karten des Tages (Zeichen links, Ring rechts), aber flacher: oben steht, was jetzt zu tun ist, darunter, wie die Woche läuft. Die Zeile auf der Bestenliste nennt den Abstand zum nächsten Platz statt einer Person („Noch 85 Punkte bis Platz 1“, als Erste „175 Punkte Vorsprung“), im selben Ton wie das Wochenziel; nur bei Gleichstand steht ein Name („Gleich viele Punkte wie Mia“). Das ersetzt die Zeile aus 0.6.0. Rechts steht groß der Platz und klein darunter die Größe der Gruppe („1.“, „von 3“), wo die anderen Karten ihren Ring haben, damit alle vier Texte auf einer Achse stehen. Die Bestenliste hat keinen Ring, weil „2/5“ darin wie Fortschritt aussähe. Zeichen des Wochenziels ist eine Zielflagge. Auf der Karte steht nur „Noch 4 Tage bis zum Ziel“; wie man Joker bekommt, steht im Verlauf, wohin ein Tipp auf die Karte führt, weil es auf der Karte lang war und sich jeden Tag wiederholte. Vor der ersten beantworteten Frage erscheint das Wochenziel nicht, damit ganz am Anfang nur „Starte hier“ dasteht.
 
-Reihenfolge: Abzeichen zuerst, dann Wochenziel, dann Joker, zusammen als 0.7.0.
+**Joker werden nicht gespeichert, sondern aus dem Protokoll gelesen** (`app/streak.js`). Zwei Geräte ohne Verbindung können so keinen doppelt verdienen oder ausgeben. Der Preis: Kommt von einem anderen Gerät ein Tag nach, kann ein Joker rückwirkend eine andere Lücke füllen und die Serie kürzer werden, als ein Gerät sie vorher zeigte. Das ist selten und hingenommen. „Punkte auf null“ nimmt die Joker mit, Abzeichen und Wochenziel bleiben.
 
 ## Fragen stellen
 
@@ -719,7 +720,7 @@ Entschieden am 10. Dezember 2026 nach der ersten Rückmeldung: Bis 0.3.1 merkte 
 
 **Sprache.** Die App bleibt vorerst deutsch. Vorbereitet wird sie trotzdem: Jeder Text der Oberfläche steht in einer einzigen Datei und nie im Markup, dann ist eine zweite Sprache eine zweite Datei. Nicht übersetzt werden die Lektionen selbst — Grundlagen und Aufgaben sind der Lernstoff.
 
-**Verlauf.** Ein eigener Bildschirm, der zeigt, an welchen Tagen geübt wurde, mit Kalender für den Blick und Liste fürs Nachlesen. Der Bildschirm kommt spät, das **Tagesprotokoll muss aber von Anfang an mitlaufen**: Ein Kalender lässt sich nicht rückwirkend füllen. Je Tag genügen Datum, Zahl der Fragen, davon richtig, Punkte, berührte Lektionen und neue Abzeichen — ein Dokument je Monat, damit der Abgleich klein bleibt. Der Kalender zeigt die geübten Tage und macht aus Lücken keinen Vorwurf.
+**Verlauf.** Ein eigener Bildschirm, der zeigt, an welchen Tagen geübt wurde, mit Kalender für den Blick und den einzelnen Tagen fürs Nachlesen (seit 0.7.0 in einer Ansicht, siehe „Der nächste Schritt“). Der Bildschirm kommt spät, das **Tagesprotokoll muss aber von Anfang an mitlaufen**: Ein Kalender lässt sich nicht rückwirkend füllen. Je Tag genügen Datum, Zahl der Fragen, davon richtig, Punkte, berührte Lektionen und neue Abzeichen — ein Dokument je Monat, damit der Abgleich klein bleibt. Der Kalender zeigt die geübten Tage und macht aus Lücken keinen Vorwurf.
 
 **Erklären.** Kein Bilderbuch beim ersten Start — da tippt jeder durch, um endlich in die App zu kommen. Stattdessen dreierlei: Nach der Anmeldung zwei, drei Sätze über die Form der App, dass es zwei Wege gibt und nichts freigeschaltet werden muss. Beim ersten Benutzen eines Symbols einmalig eine Zeile darunter, was es tut. Und im Konto eine Seite „Was bedeutet was?“ mit allen Symbolen, Abzeichen und Begriffen — die liest niemand vorher, aber genau dort sucht man später.
 
@@ -756,6 +757,25 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 **Grafiken.** Das **App-Symbol** wird in Schritt 6 gebraucht, sonst lässt sich die App nicht sauber installieren. Die **Abzeichen** kommen zuletzt, nach Schritt 7: Sie sind die am leichtesten austauschbare Schicht, lassen sich erst in der laufenden App beurteilen, und sind die beste Gelegenheit, eine Woche ohne Funktionsgewinn zu verbringen. Früh festgelegt wird nur ihr Format — SVG, eine Datei je Abzeichen, feste Kantenlänge — damit die Plätze dafür von Anfang an da sind.
 
 ## Stand
+
+**16. Dezember 2026: Verlauf neu gestaltet.** Auf `scaffold`, noch nicht
+eingecheckt. Was sich geändert hat und warum, steht unter „Der nächste Schritt“
+bei „Verlauf“. Alle Tests laufen, `test-history.mjs` und `test-streak.mjs` sind
+erweitert. Im eingebauten Browser bei 390 × 844 mit erfundenen Tagen geprüft:
+leer, laufende Serie, gerettete Serie, gerissene Serie, lange Serie. Nicht
+geprüft: am Telefon und ohne Netz (der eingebaute Browser lässt keinen Service
+Worker zu). Ferdi hat die Texte freigegeben; der neue Verlauf kommt mit in
+0.7.0, beide Changelogs und die Versionsdateien sind geschrieben. Als Nächstes:
+einchecken und veröffentlichen.
+
+**16. Dezember 2026: Wochenziel, Joker und Serien-Abzeichen gebaut (0.7.0).** Auf
+`scaffold`, noch nicht eingecheckt und nicht veröffentlicht; beide Changelogs
+und die Versionsnummer sind geschrieben. Alle Tests laufen, neu ist
+`tools/test-streak.mjs`. Im eingebauten Browser mit erfundenen Tagen geprüft:
+Startseite, Verlauf, Konto, eine echte Runde mit Tagesziel und Abzeichen. Nicht
+gespielt: mit Konto und zwei Geräten, am Telefon, und ein in einer echten Runde
+erreichtes Wochenziel. Neue Firestore-Regeln braucht es nicht. Als Nächstes:
+Ferdi sieht es sich an, dann einchecken und veröffentlichen.
 
 **16. Dezember 2026: Version 0.6.0 veröffentlicht.** Die Testschritte 4 bis 8 sind
 mit Ferdi durchgespielt: Extrapunkte und Tagesziel, Punkte auf null (Testkonto

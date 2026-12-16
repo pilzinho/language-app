@@ -43,6 +43,13 @@ export function daysBetween(from, to) {
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
 }
 
+/** The Monday of the week a day belongs to, as "YYYY-MM-DD". */
+export function weekStart(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 is Sunday
+  return addDays(day, -((weekday + 6) % 7));
+}
+
 /** A question nobody has answered yet. */
 export const blank = () => ({ level: 0, seen: 0, wrong: 0, dueAt: null, lastAt: null });
 

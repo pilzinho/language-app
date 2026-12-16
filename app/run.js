@@ -4,8 +4,8 @@
 // touches the page. The view renders it and hands the answers back here.
 
 import { drawRound, answer as reschedule, blank, dayOf, isDue, reachesTop, DAILY_GOAL } from "./scheduler.js";
-import { scoreAnswer, logDay, payExtra, EXTRA_ROUND, EXTRA_TOP, EXTRA_GOAL, ROUND_EXTRA_MIN } from "./state.js";
-import { currentStreak } from "./history.js";
+import { scoreAnswer, logDay, payExtra, keepStreakBadges, EXTRA_ROUND, EXTRA_TOP, EXTRA_GOAL, ROUND_EXTRA_MIN } from "./state.js";
+import { streakOf, STREAK_BADGES } from "./streak.js";
 import { badgeFor, hasRead, markedItems } from "./progress.js";
 import { check, same } from "./answers.js";
 
@@ -202,7 +202,9 @@ export function roundExtraId({ kind, lessonId, exerciseId } = {}) {
  * "Versuch's nochmal" never came up.
  *
  * `extras` in the result lists what the end paid, in the order the screen
- * shows it: `{ kind: "round" | "goal", points }`.
+ * shows it: `{ kind: "round" | "goal", points }`. `streakBadge` is the number
+ * of days whose badge this round earned, or null; `week` is set when it
+ * reached the weekly goal: `{ joker }`, false when the stock was full.
  */
 export function finish(state, lessons, today = dayOf(), { earned = 0, round = null } = {}) {
   const startedAt = state.day.date === today ? state.day.points - earned : 0;
@@ -235,7 +237,16 @@ export function finish(state, lessons, today = dayOf(), { earned = 0, round = nu
     }
   }
 
-  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached, reachedNow, extras };
+  keepStreakBadges(state, today);
+  const streak = streakOf(state, today);
+  // Both come with the day's goal, so they are announced once: by the round
+  // that reached it, or, if that one was left early, by the one that pays it.
+  const goalIsNew = reachedNow || extras.some(x => x.kind === "goal");
+  const streakBadge = goalIsNew
+    ? STREAK_BADGES.find(n => state.streakBadges[n] === today) ?? null : null;
+  const week = goalIsNew && streak.week.done === streak.week.goal ? { joker: streak.week.joker } : null;
+
+  return { streak: streak.current, badges: earnedBadges, reached, reachedNow, extras, streakBadge, week };
 }
 
 const BADGES = ["bronze", "silver", "gold"];

@@ -1,8 +1,9 @@
 // The leaderboard: weeks over month and year borders, points per day, the
 // seven-day line for newcomers, shared places, and what leaves the device.
 
-import { weekStart, weekTotals, totals, publicEntry, publicName, perDay, rank, standing, rival, shownStreak,
+import { weekTotals, totals, publicEntry, publicName, perDay, rank, standing, rival, shownStreak,
          newCode, readCode, CODE_ALPHABET } from "../app/board.js";
+import { weekStart } from "../app/scheduler.js";
 import { empty } from "../app/state.js";
 
 let ran = 0, failed = 0;
@@ -131,13 +132,13 @@ is(rank([{ uid: "a", name: "Mia", week: "2026-12-07", weekPoints: 5, streak: 9, 
 const ofWeek = (...list) => rank(list.map(([uid, name, weekPoints]) =>
   ({ uid, name, week: "2026-12-07", weekPoints })), { view: "week", today: "2026-12-11" });
 is(rival(ofWeek(["me", "Thomas", 610], ["m", "Mia", 640], ["b", "Ben", 100]), "me"),
-   { kind: "behind", name: "Mia", gap: 30, share: 610 / 640 }, "behind: the one just above, not the leader");
+   { kind: "behind", place: 1, gap: 30, share: 610 / 640 }, "behind: the one just above, not the leader");
 is(rival(ofWeek(["me", "Thomas", 610], ["m", "Mia", 900], ["b", "Ben", 611]), "me"),
-   { kind: "behind", name: "Ben", gap: 1, share: 610 / 611 }, "one point to the next place");
+   { kind: "behind", place: 2, gap: 1, share: 610 / 611 }, "one point to the next place");
 is(rival(ofWeek(["me", "Thomas", 100], ["m", "Mia", 640], ["b", "Ben", 640]), "me"),
-   { kind: "behind", name: "Ben", gap: 540, share: 100 / 640 }, "two on the place above: the first by name");
+   { kind: "behind", place: 1, gap: 540, share: 100 / 640 }, "two on the place above");
 is(rival(ofWeek(["me", "Thomas", 690], ["m", "Mia", 640], ["b", "Ben", 100]), "me"),
-   { kind: "ahead", name: "Mia", gap: 50, share: 1 }, "first: the gap to second");
+   { kind: "ahead", gap: 50, share: 1 }, "first: the gap to second");
 is(rival(ofWeek(["me", "Thomas", 640], ["m", "Mia", 640], ["b", "Ben", 100]), "me"),
    { kind: "tied", name: "Mia", others: 0, share: 1 }, "level with one");
 is(rival(ofWeek(["me", "Thomas", 0], ["m", "Mia", 0], ["b", "Ben", 0], ["l", "Lena", 5]), "me"),

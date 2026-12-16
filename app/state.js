@@ -2,7 +2,8 @@
 // No DOM. Storage is injected, so tests can hand it a plain object and the
 // sync layer can hand it something else later.
 
-import { dayOf, addDays, DAILY_MAX, DAILY_GOAL } from "./scheduler.js";
+import { dayOf, addDays, weekStart, DAILY_MAX, DAILY_GOAL } from "./scheduler.js";
+import { streakOf, nextWeek, WEEK_GOALS, STREAK_BADGES } from "./streak.js";
 import { AVATARS, DEFAULT_AVATAR } from "./avatars.js";
 import { readCode } from "./board.js";
 
@@ -42,6 +43,9 @@ export const empty = () => ({
   points: 0,          // derived: pointsBase plus every day in the log
   pointsBase: 0,      // points from before the log counted them per device
   badges: {},         // lesson id -> "bronze" | "silver" | "gold"
+  streakBadges: {},   // "7" | "30" | "100" -> day a streak first got that long
+  weekGoals: {},      // Monday it applies from -> { days: 4..7, at }: the goals chosen, 5 before the first
+  jokersFrom: null,   // Monday of the first week that can bring a joker: the week 0.7.0 was first opened
   day: { date: null, points: 0, answered: 0, right: 0, dueAtStart: null },
   scored: {},         // item key -> day it last earned points
   best: {},           // exercise id -> best share of a round, 0..1
@@ -75,6 +79,7 @@ export const empty = () => ({
 const count = value => Math.max(0, Math.trunc(Number(value)) || 0);
 const stamp = value => (Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0);
 const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isMonday = value => isDay(value) && weekStart(value) === value;
 const strings = list => (Array.isArray(list) ? [...new Set(list.filter(x => typeof x === "string" || typeof x === "number").map(String))] : []);
 
 /** What a mark in `extras` may be called. */
@@ -195,6 +200,17 @@ export function clean(raw) {
   for (const field of ["chaptersRead", "badges", "scored", "best"]) {
     if (raw[field] && typeof raw[field] === "object") out[field] = { ...raw[field] };
   }
+  for (const n of STREAK_BADGES) {
+    if (isDay(raw.streakBadges?.[n])) out.streakBadges[n] = raw.streakBadges[n];
+  }
+  if (raw.weekGoals && typeof raw.weekGoals === "object") {
+    for (const [monday, choice] of Object.entries(raw.weekGoals)) {
+      if (isMonday(monday) && WEEK_GOALS.includes(choice?.days)) {
+        out.weekGoals[monday] = { days: choice.days, at: stamp(choice.at) };
+      }
+    }
+  }
+  if (isMonday(raw.jokersFrom)) out.jokersFrom = raw.jokersFrom;
   if (raw.reminders && typeof raw.reminders === "object") {
     for (const [key, value] of Object.entries(raw.reminders)) {
       const reminder = cleanReminder(value);
@@ -272,7 +288,8 @@ export function clean(raw) {
  * Sets the points back to nothing as of `at`: the log before that day, the
  * points from before the log, and the best rounds go; days from `at`'s day on
  * stay, since they are work done after it. Questions, chapters, bookmarks,
- * notes, badges and settings are not points and stay too. Merging applies
+ * notes, badges, the weekly goal and settings are not points and stay too;
+ * the jokers go, since they are read from the log. Merging applies
  * this to a copy that has not seen the reset, so it reaches every device.
  */
 export function resetPoints(state, at = Date.now()) {
@@ -364,6 +381,9 @@ function extrasOf(entry, day, topAt) {
 
 /** Rolls the day over if the stored one is not today. Mutates and returns state. */
 export function startDay(state, today = dayOf()) {
+  // The week jokers begin. A later one can only come from a clock that was wrong.
+  const monday = weekStart(today);
+  if (!state.jokersFrom || state.jokersFrom > monday) state.jokersFrom = monday;
   if (state.day.date === today) return state;
   state.day = { date: today, points: 0, answered: 0, right: 0, dueAtStart: null };
   state.scored = {};
@@ -438,6 +458,19 @@ export function logDay(state, { lessonId = null, badge = null } = {}, today = da
   if (lessonId != null && !entry.lessons.includes(String(lessonId))) entry.lessons.push(String(lessonId));
   if (badge && !entry.badges.includes(badge)) entry.badges.push(badge);
   return entry;
+}
+
+/**
+ * Writes down the badges the streaks in the log have earned, with the day of
+ * each. They are kept rather than derived: setting the points back empties
+ * the log, and a badge is for ever. An earlier day wins, so a badge first
+ * seen on one device takes the true day once the logs are together.
+ */
+export function keepStreakBadges(state, today = dayOf()) {
+  for (const [n, day] of Object.entries(streakOf(state, today).reachedOn)) {
+    if (!state.streakBadges[n] || day < state.streakBadges[n]) state.streakBadges[n] = day;
+  }
+  return state;
 }
 
 /**
@@ -522,6 +555,13 @@ export function setGroup(state, code, now = Date.now()) {
   return state;
 }
 
+/** A new weekly goal. It applies from next Monday: a week that is running keeps the one it began with. */
+export function setWeekGoal(state, days, today = dayOf(), now = Date.now()) {
+  if (!WEEK_GOALS.includes(days)) return state;
+  state.weekGoals[nextWeek(today)] = { days, at: now };
+  return state;
+}
+
 export function setAccent(state, accent, now = Date.now()) {
   if (!ACCENTS.includes(accent)) return state;
   state.settings.accent = accent;
@@ -593,7 +633,7 @@ function writeJson(key, value) {
 }
 
 export function load(store = localStore) {
-  return startDay(clean(store.read()));
+  return keepStreakBadges(startDay(clean(store.read())));
 }
 
 export function save(state, store = localStore) {

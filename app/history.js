@@ -22,15 +22,9 @@ export function entryOf(log, day) {
   return log?.[day.slice(0, 7)]?.[day.slice(8)] ?? null;
 }
 
-const stepBack = day => {
-  const [y, m, d] = day.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d - 1));
-  return date.toISOString().slice(0, 10);
-};
-
 /**
  * Every day the goal was reached, oldest first. This is what a streak is made
- * of, here and on the home screen alike: a day merely opened is not one.
+ * of (see streak.js): a day merely opened is not one.
  */
 export function goalDays(log) {
   const out = [];
@@ -43,41 +37,6 @@ export function goalDays(log) {
 }
 
 const reachedGoal = entry => entry?.goal === true || (entry?.points ?? 0) >= DAILY_GOAL;
-
-/** The longest run of consecutive goal days there has ever been. */
-export function longestStreak(log) {
-  const all = new Set(goalDays(log));
-  let best = 0;
-  for (const day of all) {
-    if (all.has(stepBack(day))) continue;   // not the start of a run
-    let length = 1, at = day;
-    for (;;) {
-      const next = nextDay(at);
-      if (!all.has(next)) break;
-      length += 1; at = next;
-    }
-    if (length > best) best = length;
-  }
-  return best;
-}
-
-/**
- * The streak as it stands today. Today still counts as open until midnight,
- * so a run that ended yesterday is alive; one that ended the day before is
- * over, whatever number it reached.
- */
-export function currentStreak(log, today) {
-  const all = new Set(goalDays(log));
-  let at = all.has(today) ? today : stepBack(today);
-  let length = 0;
-  while (all.has(at)) { length += 1; at = stepBack(at); }
-  return length;
-}
-
-export function nextDay(day) {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-}
 
 /**
  * One month as the calendar draws it: leading blanks so the first day lands
@@ -95,13 +54,60 @@ export function monthGrid(year, month) {
   return cells;
 }
 
-/** The three numbers above the list. */
-export function totals(state) {
+/**
+ * What one day was, for the calendar and for the box that explains it.
+ * `streak` is what streakOf returned, `badges` the learner's streak badges.
+ *
+ *   kind    "joker"   missed, or short of its goal, and covered by a joker
+ *           "goal"    the day's goal was reached
+ *           "part"    practised, but short of it
+ *           "none"    nothing answered
+ *           "ahead"   still to come
+ *   share   how far towards the day's goal, 0 to 1
+ *   linked  whether the day belongs to a streak, so the calendar can join it
+ *           to its neighbours
+ *   badge   7, 30 or 100 when a streak badge was earned on it, else null
+ */
+export function dayFacts({ log, streak, badges, today }, day) {
+  const entry = entryOf(log, day);
+  const points = entry?.points ?? 0;
+  const goal = reachedGoal(entry);
+  const kind = day > today ? "ahead"
+    : goal ? "goal"
+    : streak.jokerDays.has(day) ? "joker"
+    : (entry?.answered ?? 0) > 0 ? "part" : "none";
+  const badge = goal ? Object.keys(badges ?? {}).find(n => badges[n] === day) : null;
   return {
-    daysPractised: days(state.log).length,
-    longestStreak: longestStreak(state.log),
-    points: state.points
+    day, entry, points, kind, isToday: day === today,
+    share: goal ? 1 : Math.min(1, points / DAILY_GOAL),
+    linked: kind === "goal" || kind === "joker",
+    badge: badge ? Number(badge) : null
   };
+}
+
+/** A month in rows of seven, the last one filled up with blanks. */
+export function monthWeeks(year, month) {
+  const cells = monthGrid(year, month);
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+
+/**
+ * How far along the line of streak badges a streak is, 0 to 1. The stops stand
+ * at equal distances, or 7 days would be lost beside 100.
+ */
+export function badgeLine(current, stops) {
+  let from = 0;
+  for (const [i, stop] of stops.entries()) {
+    if (current < stop) return (i + (current - from) / (stop - from)) / stops.length;
+    from = stop;
+  }
+  return 1;
+}
+
+/** The two big numbers that are not the streak's (see streak.js). */
+export function totals(state) {
+  return { daysPractised: days(state.log).length, points: state.points };
 }
 
 /** The most recent days, newest first, with what is known about each. */

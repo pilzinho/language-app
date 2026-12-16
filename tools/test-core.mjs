@@ -9,7 +9,11 @@ import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, toggleRemind
 import { exerciseStatus, lessonStatus, dayRound, badgeFor, markKey, markedItems, chapterMarkKey,
          markedChapters } from "../app/progress.js";
 import { retryLater, finish, roundExtraId } from "../app/run.js";
-import { currentStreak, longestStreak } from "../app/history.js";
+import { streakOf } from "../app/streak.js";
+
+// The log alone, so no jokers: what they do to a streak is in test-streak.mjs.
+const currentStreak = (log, today) => streakOf({ log }, today).current;
+const longestStreak = log => streakOf({ log }, "2026-12-31").longest;
 
 let failed = 0, ran = 0;
 const is = (got, want, what) => {

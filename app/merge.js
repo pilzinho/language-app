@@ -162,6 +162,24 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
       BADGE_ORDER.indexOf(badge) > BADGE_ORDER.indexOf(held) ? badge : held;
   }
 
+  // A streak badge is for ever, from the first day it was earned.
+  out.streakBadges = { ...mine.streakBadges };
+  for (const [n, day] of Object.entries(theirs.streakBadges)) {
+    out.streakBadges[n] = earlier(mine.streakBadges[n], day);
+  }
+
+  // The goal chosen for a week: the later choice, and of two made at the same
+  // moment the higher one, so either side merged into the other agrees.
+  out.weekGoals = {};
+  for (const monday of union(Object.keys(mine.weekGoals), Object.keys(theirs.weekGoals))) {
+    const a = mine.weekGoals[monday], b = theirs.weekGoals[monday];
+    out.weekGoals[monday] = !a ? b : !b ? a
+      : a.at !== b.at ? (a.at > b.at ? a : b)
+        : a.days >= b.days ? a : b;
+  }
+  // A new device begins with its own week; the older one knows better.
+  out.jokersFrom = earlier(mine.jokersFrom, theirs.jokersFrom);
+
   // The log keeps every day either side knows about, and each device's share
   // of every day.
   out.log = {};

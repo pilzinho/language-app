@@ -34,6 +34,7 @@ The views never schedule anything.**
 - `app/progress.js` — derived numbers for the screens. No DOM.
 - `app/answers.js` — whether an answer is right. No DOM, no state.
 - `app/history.js` — reading the day log into grids and totals. No DOM.
+- `app/streak.js` — the streak, the weekly goal and the jokers, from the day log. No DOM.
 - `app/run.js` — puts a round together and records what comes back. No DOM.
 - `app/views/*` — build screens from what those return. No scheduling.
 - `app/main.js` — the router, and the only place that holds mutable app state.
@@ -69,6 +70,7 @@ No framework, no dependencies: scripts that either print `ok` or exit 1.
 node tools/test-core.mjs       # dates, scheduling, points, streak, progress
 node tools/test-answers.mjs    # the answer rules, against the real lesson
 node tools/test-history.mjs    # the calendar, including leap years
+node tools/test-streak.mjs     # the streak, the weekly goal, jokers and streak badges
 node tools/test-merge.mjs      # putting two devices' progress back together
 node tools/test-run.mjs        # what a round is made of, over sixty days
 node tools/test-firebase.mjs   # an app opened offline still connects once it is back online

@@ -3,7 +3,7 @@
 import { el, icon, ring, medal, bar, avatar } from "../ui.js";
 import { t } from "../text.js";
 import { lessonStatus, dayRound } from "../progress.js";
-import { currentStreak } from "../history.js";
+import { streakOf } from "../streak.js";
 import { dayOf } from "../scheduler.js";
 import { displayTitle } from "../lessons.js";
 
@@ -26,11 +26,13 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
   const filtering = lessons.length >= FILTERS_FROM;
   const active = (filtering && FILTERS.find(f => f.id === filter)) || FILTERS[0];
   const shown = lessons.filter(l => active.keep(statuses.get(l.id)));
+  // Read from the log, so a streak that broke last week does not still show.
+  const streak = streakOf(state, dayOf());
 
   return el("div", { class: "screen" },
-    statusBar(state, updateReady),
+    statusBar(state, streak.current, updateReady),
     dailyRound(round, state),
-    standing ? standingLine(standing) : null,
+    thisWeek(state, streak, standing),
     el("h2", { class: "section-title" }, t.lessons),
     filtering ? el("nav", { class: "chips", "aria-label": t.lessons },
       FILTERS.map(f => el("button", {
@@ -57,9 +59,7 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
  * apply it is on the account screen. A dot adds nothing to the layout, so it
  * can appear while the screen is open without moving anything.
  */
-function statusBar(state, updateReady) {
-  // Read from the log, so a streak that broke last week does not still show.
-  const streak = currentStreak(state.log, dayOf());
+function statusBar(state, streak, updateReady) {
   return el("header", { class: "topbar" },
     el("div", { class: "status" },
       // A streak of nothing is not an achievement, so it does not get the
@@ -77,27 +77,89 @@ function statusBar(state, updateReady) {
 }
 
 /**
- * Where the learner stands in their group this week, under the day's cards.
- * The reason to come back tomorrow; a tap opens the whole list.
+ * How the week is going, under a heading of its own: the cards above say what
+ * to do now, these two only say where things stand. The same build as those,
+ * mark on the left and ring on the right, but slimmer, so they do not compete.
+ *
+ * The weekly goal waits for the first answer. Before that the screen has one
+ * thing to say, "Starte hier", and a goal of five days is not it.
  */
-function standingLine(standing) {
+function thisWeek(state, streak, standing) {
+  const cards = [
+    Object.keys(state.questions).length ? weekGoalCard(streak) : null,
+    standing ? standingCard(standing) : null
+  ].filter(Boolean);
+  if (!cards.length) return null;
+  return [
+    el("h2", { class: "section-title" }, t.thisWeek),
+    el("section", { class: "daily-round", "aria-label": t.thisWeek }, cards)
+  ];
+}
+
+function slimCard({ href, mark, title, body, end = null, won = false }) {
+  return el("a", { class: `card daily daily--slim${won ? " is-won" : ""}`, href },
+    el("span", { class: "daily-mark" }, icon(mark, 25)),
+    el("span", { class: "daily-inner" },
+      el("span", { class: "daily-body" }, el("h3", {}, title), body),
+      end));
+}
+
+/** Days with the day's goal reached, out of the week's; a tap opens the calendar. */
+function weekGoalCard({ week, jokers, saved }) {
+  const line = weekLine({ week, saved });
+  return slimCard({
+    href: "#/history", mark: "flag", won: week.reached,
+    title: week.reached ? t.weekGoalReached : t.weekGoal,
+    body: [
+      line ? el("p", {}, line) : null,
+      jokers ? el("p", { class: "joker-count" }, icon("shield", 14), t.jokerCount(jokers)) : null
+    ],
+    // More days than asked for are still the whole goal, not 6/5.
+    end: ring(Math.min(week.done, week.goal), week.goal, { size: 46, width: 5, label: t.weekDays(week.done, week.goal) })
+  });
+}
+
+/**
+ * One short line at a time: what just happened to the streak first, then what
+ * is left to do. How a joker is earned is explained in Verlauf, one tap away,
+ * not on the card every day.
+ */
+function weekLine({ week, saved }) {
+  if (saved) return t.jokerSaved(saved);
+  // With a full stock there is no new one, and the count below says the rest.
+  if (week.reached) return week.joker ? t.jokerEarned : null;
+  return week.possible ? t.weekLeft(week.left) : t.weekOver;
+}
+
+/**
+ * Where the learner stands in their group. A place is not progress towards
+ * anything, so it gets no ring, only the number where the other cards have
+ * theirs; the bar shows how far it is to the next one.
+ */
+function standingCard(standing) {
   const r = standing.rival;
-  return el("a", { class: "card standing", href: "#/board" },
-    el("span", { class: "standing-head" },
-      icon("people", 18),
-      el("span", { class: "standing-text" }, standing.nobody ? t.nobodyYet : t.standing(standing.place, standing.of)),
-      icon("forward", 14)),
-    // How far to the next place, as the gap would look on the list.
-    r && r.kind !== "alone"
-      ? el("span", { class: "bar", "aria-hidden": "true" },
-          el("span", { class: "bar-fill", style: { width: `${Math.round(Math.min(1, Math.max(0, r.share)) * 100)}%` } }))
-      : null,
-    r ? el("span", { class: "standing-next" }, rivalText(r)) : null);
+  return slimCard({
+    href: "#/board", mark: "people",
+    title: t.board,
+    // Kept when there is no place yet, so the text stays in line with the rest.
+    end: el("span", { class: "place" }, standing.nobody ? null : [
+      el("span", { class: "visually-hidden" }, t.standing(standing.place, standing.of)),
+      el("span", { class: "place-no", "aria-hidden": "true" }, t.placeNo(standing.place)),
+      el("span", { class: "place-of", "aria-hidden": "true" }, t.placeOf(standing.of))
+    ]),
+    body: [
+      r && r.kind !== "alone"
+        ? el("span", { class: "bar", "aria-hidden": "true" },
+            el("span", { class: "bar-fill", style: { width: `${Math.round(Math.min(1, Math.max(0, r.share)) * 100)}%` } }))
+        : null,
+      standing.nobody ? el("p", {}, t.nobodyYet) : r ? el("p", {}, rivalText(r)) : null
+    ]
+  });
 }
 
 function rivalText(r) {
-  if (r.kind === "behind") return t.rivalBehind(r.gap, r.name);
-  if (r.kind === "ahead") return t.rivalAhead(r.gap, r.name);
+  if (r.kind === "behind") return t.rivalBehind(r.gap, r.place);
+  if (r.kind === "ahead") return t.rivalAhead(r.gap);
   if (r.kind === "tied") return t.rivalTied(r.name, r.others);
   return t.rivalAlone;
 }

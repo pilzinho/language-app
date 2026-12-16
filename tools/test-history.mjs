@@ -1,7 +1,12 @@
 // The calendar has to agree with a real calendar, including the awkward parts:
 // a month that starts on a Sunday, a leap year, a streak over a month border.
 
-import { days, entryOf, longestStreak, currentStreak, nextDay, monthGrid, totals, recent, shiftMonth } from "../app/history.js";
+import { streakOf } from "../app/streak.js";
+import { days, entryOf, monthGrid, monthWeeks, dayFacts, badgeLine, totals, recent, shiftMonth } from "../app/history.js";
+
+// The log alone, so no jokers: what they do to a streak is in test-streak.mjs.
+const currentStreak = (log, today) => streakOf({ log }, today).current;
+const longestStreak = log => streakOf({ log }, "2026-12-31").longest;
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -24,11 +29,6 @@ is(days(log), ["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-05"],
    "a day with nothing answered is not a practised day");
 is(entryOf(log, "2026-11-05").points, 200, "the entry for one day");
 is(entryOf(log, "2026-11-04"), null, "a day with no entry");
-
-is(nextDay("2026-10-31"), "2026-11-01", "the day after the last of a month");
-is(nextDay("2026-12-31"), "2027-01-01", "the day after the last of a year");
-is(nextDay("2028-02-28"), "2028-02-29", "a leap day exists in 2028");
-is(nextDay("2026-02-28"), "2026-03-01", "and does not in 2026");
 
 is(longestStreak(log), 3, "a streak counts across a month border");
 is(longestStreak({}), 0, "no days, no streak");
@@ -56,8 +56,38 @@ is(february[0], null, "one blank for Monday");
 is(february[1], "2028-02-01", "the first is a Tuesday");
 is(february.filter(Boolean).length, 29, "a leap February has 29 days");
 
-is(totals({ log, points: 2140 }), { daysPractised: 4, longestStreak: 3, points: 2140 },
-   "the three numbers above the list");
+const weeksOfNovember = monthWeeks(2026, 11);
+is(weeksOfNovember.map(w => w.length), [7, 7, 7, 7, 7, 7], "every row of a month has seven places");
+is(weeksOfNovember.flat().filter(Boolean).length, 30, "and no day is lost or doubled");
+
+// What each day was, as the calendar draws it and the box explains it.
+{
+  const goal = { answered: 18, right: 16, points: 160 };
+  const inMonth = { "09": { answered: 8, right: 7, points: 60 }, "10": goal, "11": goal, "12": goal, "13": goal };
+  for (const d of ["01", "02", "03", "04", "05", "07", "08"]) inMonth[d] = goal;
+  const played = { "2026-12": inMonth };
+  const today = "2026-12-15";
+  const streak = streakOf({ log: played, jokersFrom: "2026-11-30" }, today);
+  const facts = day => dayFacts({ log: played, streak, badges: { 7: "2026-12-08", 30: "2026-12-06" }, today }, day);
+  const kinds = days => days.map(d => facts(`2026-12-${d}`).kind);
+  is([...streak.jokerDays], ["2026-12-06", "2026-12-14"], "the jokers of this log: earned on the 5th and the 12th");
+  is(kinds(["05", "06", "09", "14", "15", "16"]), ["goal", "joker", "part", "joker", "none", "ahead"],
+     "reached, covered, short of it, covered, still open, still to come");
+  is(["05", "06", "09", "15"].map(d => facts(`2026-12-${d}`).linked), [true, true, false, false],
+     "only reached and covered days join into a streak");
+  is([facts("2026-12-09").share, facts("2026-12-10").share, facts("2026-12-15").share], [0.4, 1, 0],
+     "how full a day is");
+  is([facts("2026-12-08").badge, facts("2026-12-07").badge], [7, null], "the badge sits on its day");
+  is(facts("2026-12-06").badge, null, "but never on a day whose goal was not reached");
+  is(facts("2026-12-15").isToday, true, "today is known as today");
+}
+
+is([0, 7, 30, 100, 250].map(n => badgeLine(n, [7, 30, 100])), [0, 1 / 3, 2 / 3, 1, 1],
+   "the line reaches a badge on the day it is earned, and ends at the last");
+is(badgeLine(3.5, [7, 30, 100]), 1 / 6, "between two badges it moves evenly");
+
+is(totals({ log, points: 2140 }), { daysPractised: 4, points: 2140 },
+   "the numbers above the list");
 
 is(recent(log, 2).map(d => d.day), ["2026-11-05", "2026-11-01"], "the most recent days, newest first");
 is(recent(log, 2)[0].right, 18, "carrying what that day held");

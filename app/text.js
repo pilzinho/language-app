@@ -137,10 +137,44 @@ export const t = {
   nextExercise: "Nächste Übung",
   backToLessons: "Zu den Lektionen",
 
+  // the weekly goal and the jokers
+  weekGoal: "Wochenziel",
+  weekGoalReached: "Wochenziel erreicht",
+  weekDays: (done, goal) => `${done} von ${goal} Tagen`,
+  // Not "Noch 4 Tage" alone, which could be how long the week still lasts.
+  weekLeft: n => `Noch ${n === 1 ? "1 Tag" : `${n} Tage`} bis zum Ziel`,
+  weekOver: "Am Montag beginnt eine neue Woche",
+  joker: "Joker",
+  jokerCount: n => `${n} Joker`,
+  jokerEarned: "Du hast einen Joker bekommen",
+  jokersFull: "Du hast schon 2 Joker, mehr gehen nicht",
+  jokerSaved: n => (n === 1 ? "Ein Joker hat deine Serie gerettet" : `${n} Joker haben deine Serie gerettet`),
+  jokerStock: (n, max) => `Joker: ${n} von ${max}`,
+  jokerHow: "Ein Joker rettet deine Serie, wenn du einen Tag verpasst. Für jedes erreichte Wochenziel bekommst du einen, höchstens 2 hast du auf einmal.",
+  weekGoalNote: "Tage pro Woche mit Tagesziel. Eine Änderung gilt ab Montag.",
+  // What a screen reader says for the medal.
+  streakBadge: (n, earned) => `${n} Tage in Folge${earned ? "" : ", noch nicht geschafft"}`,
+
   // history
   back: "Zurück",
   calendar: "Kalender",
-  asList: "Liste",
+  lastDays: "Letzte Tage",
+  tapADay: "Tippe auf einen Tag",
+  daysInARow: n => (n === 1 ? "Tag in Folge" : "Tage in Folge"),
+  // The box under the calendar: one line on what the day was.
+  dayGoal: "Tagesziel geschafft",
+  dayBadge: n => `Abzeichen für ${n} Tage in Folge`,
+  dayJoker: "Ein Joker hat deine Serie gerettet",
+  dayJokerNone: "An diesem Tag hast du nicht geübt",
+  dayPart: (points, goal) => `${points} von ${goal} Punkten`,
+  dayNone: "Nicht geübt",
+  // "Tagesziel" here would break the line on a phone.
+  todayLeft: n => `Noch ${n} Punkte bis zum Ziel`,
+  todayOpen: "Heute ist noch alles offen",
+  todayOpenNote: goal => `Dein Tagesziel sind ${goal} Punkte`,
+  weekOf: monday => `Woche vom ${new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", timeZone: "UTC" })
+    .format(new Date(`${monday}T12:00:00Z`))}`,
+  weekDone: (days, joker) => `An ${days} Tagen geschafft · ${joker ? "Joker bekommen" : "Joker waren schon voll"}`,
   weekdayLetters: ["M", "D", "M", "D", "F", "S", "S"],
   previousMonth: "Vorheriger Monat",
   nextMonth: "Nächster Monat",
@@ -160,7 +194,6 @@ export const t = {
   longestStreak: "längste Serie",
   pointsNumber: n => nf.format(n),
   pointsLabel: "Punkte",
-  noDays: "Sobald du übst, stehen deine Tage hier.",
 
   // account
   account: "Konto",
@@ -245,7 +278,7 @@ export const t = {
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
   help: "So funktioniert’s",
-  helpNote: "Runden, Wiederholen, Vormerken, Punkte, Konto und Bestenliste",
+  helpNote: "Runden, Wiederholen, Vormerken, Punkte, Wochenziel, Konto und Bestenliste",
   changes: "Was ist neu",
   changesNote: "Was sich in jeder Version geändert hat",
   changedOn: day => new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" })
@@ -274,12 +307,17 @@ export const t = {
   codeUnknown: "Diesen Gruppencode gibt es nicht. Schau noch einmal nach, ob er richtig ist.",
   groupOffline: "Gerade keine Verbindung. Versuch es gleich noch einmal.",
   groupFailed: "Das hat nicht geklappt.",
-  standing: (place, of) => `Platz ${place} von ${of} diese Woche`,
-  nobodyYet: "Bestenliste: Diese Woche hat noch niemand Punkte",
-  // The line under it: who is next, from board.rival().
-  rivalBehind: (gap, name) => `noch ${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} bis ${name}`,
-  rivalAhead: (gap, name) => `${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} vor ${name}`,
-  rivalTied: (name, others) => (others ? `gleichauf mit ${name} und ${others === 1 ? "1 anderen" : `${others} anderen`}` : `gleichauf mit ${name}`),
+  // Read out by a screen reader; the card shows the two parts below it.
+  standing: (place, of) => `Platz ${place} von ${of}`,
+  placeNo: n => `${n}.`,
+  placeOf: n => `von ${n}`,
+  nobodyYet: "Diese Woche hat noch niemand Punkte",
+  // The line under it, from board.rival(): how far to the next place. Only a
+  // tie names someone; with whom one is level is not clear otherwise.
+  rivalBehind: (gap, place) => `Noch ${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} bis Platz ${place}`,
+  rivalAhead: gap => `${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} Vorsprung`,
+  rivalTied: (name, others) =>
+    `Gleich viele Punkte wie ${name}${others ? ` und ${others === 1 ? "noch jemand" : `${others} andere`}` : ""}`,
   rivalAlone: "Gib den Code an deine Freunde weiter.",
   thisWeek: "Diese Woche",
   allTime: "Insgesamt",
@@ -302,7 +340,7 @@ export const t = {
   explainPractise: "Die Übungen der Lektion.",
   explainRemind: "Merkt dir die Frage vor, die du gerade siehst, oder das Kapitel, das du gerade liest. Du findest beides in der Lektion unter „Vorgemerkt“.",
   explainAsk: "Schreibt auf, was dir unklar ist. Du findest es in der Lektion unter „Meine Fragen“.",
-  explainHistory: "Der Kalender zeigt dir, an welchen Tagen du geübt hast.",
+  explainHistory: "Der Kalender zeigt dir, an welchen Tagen du geübt hast. Tippst du auf einen Tag, siehst du, was du geschafft hast.",
   germanyWord: "DE hinter einem Wort",
   explainGermany: "In Deutschland sagt man dazu ein anderes Wort. Tippe in der Übung auf das Wort, dann siehst du, welches.",
   barWord: "Der Balken",
@@ -311,7 +349,11 @@ export const t = {
   explainSecure: "Wie viel einer Lektion sitzt. Eine Frage gilt als sicher, wenn du sie an vier verschiedenen Tagen richtig beantwortet hast. Das dauert mindestens eine Woche.",
   dueWord: "zu wiederholen",
   explainDue: "Fragen, die heute wieder dran sind. Der Abstand wird mit jeder richtigen Antwort größer: 1, 2, 4, 7, 14, 30 Tage.",
-  explainStreak: "Die Tage hintereinander, an denen du dein Tagesziel geschafft hast. Verpasst du einen Tag, fängt sie wieder von vorn an.",
+  explainStreak: "Die Tage hintereinander, an denen du dein Tagesziel geschafft hast. Verpasst du einen Tag, fängt sie wieder von vorn an, außer ein Joker rettet sie.",
+  explainWeekGoal: "An wie vielen Tagen du von Montag bis Sonntag dein Tagesziel schaffen willst. Unter Konto kannst du 4 bis 7 Tage einstellen.",
+  explainJoker: "Rettet deine Serie, wenn du einen Tag verpasst. Du bekommst einen, wenn du dein Wochenziel erreichst. Mehr als 2 kannst du nicht haben.",
+  streakBadgeWord: "Serien-Abzeichen",
+  explainStreakBadges: "Für 7, 30 und 100 Tage in Folge. Du behältst sie für immer.",
   explainPoints: "10 Punkte für eine Frage, die du beim ersten Versuch richtig hast, 5 beim zweiten Versuch. Jede Frage zählt nur einmal am Tag. Dazu kommen Extrapunkte. Höchstens 1000 Punkte am Tag.",
   extrasWord: "Extrapunkte",
   explainExtras: "25 für eine Runde ohne Fehler, 30 für das Tagesziel, 20 für eine gemeisterte Frage.",
@@ -334,7 +376,8 @@ export const t = {
     { title: "Die Startseite", paragraphs: [
       "Oben auf der Startseite stehen Karten, die dir sagen, was du jetzt tun kannst.",
       "Die Karte „Wiederholen“ zeigt, was du heute wiederholen sollst.",
-      "Die andere Karte wechselt. Hast du ein Kapitel noch nicht gelesen, steht dort „Neu“ oder „Weiterlesen“, ganz am Anfang „Starte hier“. Hast du alles gelesen, steht dort „Üben“ mit einer Übung, die du noch nicht gemacht hast. Und wenn es nichts Neues mehr gibt, steht dort „Nachlesen“."
+      "Die andere Karte wechselt. Hast du ein Kapitel noch nicht gelesen, steht dort „Neu“ oder „Weiterlesen“, ganz am Anfang „Starte hier“. Hast du alles gelesen, steht dort „Üben“ mit einer Übung, die du noch nicht gemacht hast. Und wenn es nichts Neues mehr gibt, steht dort „Nachlesen“.",
+      "Unter „Diese Woche“ stehen dein Wochenziel und, wenn du in einer Gruppe bist, dein Platz in der Bestenliste."
     ] },
     { title: "Eine Runde", paragraphs: [
       "Eine Runde ist eine Reihe von Fragen, die du nacheinander beantwortest.",
@@ -376,8 +419,13 @@ export const t = {
     ] },
     { title: "Tagesziel und Serie", paragraphs: [
       "Wenn du an einem Tag 150 Punkte erreichst, hast du dein Tagesziel geschafft.",
-      "Jeden Tag, an dem du das Tagesziel schaffst, wird deine Serie um einen Tag länger. Verpasst du einen Tag, fängt die Serie wieder von vorn an.",
+      "Jeden Tag, an dem du das Tagesziel schaffst, wird deine Serie um einen Tag länger. Verpasst du einen Tag, fängt die Serie wieder von vorn an, außer ein Joker rettet sie.",
       "Was die Symbole, Zahlen und Abzeichen bedeuten, steht unter „Was bedeutet was?“."
+    ] },
+    { title: "Wochenziel und Joker", paragraphs: [
+      "Dein Wochenziel sagt, an wie vielen Tagen du von Montag bis Sonntag dein Tagesziel schaffen willst. Am Anfang sind es 5 Tage. Unter Konto kannst du es ändern, das gilt dann ab dem nächsten Montag.",
+      "Erreichst du dein Wochenziel, bekommst du einen Joker. Du kannst höchstens 2 Joker haben.",
+      "Verpasst du danach einen Tag, wird ein Joker von selbst eingesetzt und deine Serie bleibt. Der verpasste Tag zählt aber nicht mit. Für zwei verpasste Tage brauchst du zwei Joker. Reichen deine Joker nicht, endet die Serie. Die Joker behältst du dann."
     ] },
     { title: "Konto", paragraphs: [
       "Mit einem Konto ist dein Fortschritt auf jedem Gerät da, auf dem du dich einloggst. Ohne Konto bleibt er nur auf diesem Gerät.",

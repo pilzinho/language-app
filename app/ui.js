@@ -99,6 +99,8 @@ const PATHS = {
   back: "M12 4L7 10l5 6",
   home: "M3.5 9.5L10 3.8l6.5 5.7M5.5 8v8.5h3.3v-4.3h2.4v4.3h3.3V8",
   forward: "M8 4l5 6-5 6",
+  down: "M4 8l6 5 6-5",
+  up: "M4 12l6-5 6 5",
   close: "M5.5 5.5l9 9M14.5 5.5l-9 9",
   bookmark: "M5 2.5h10v15l-5-3.7-5 3.7z",
   question: "M7.5 7.5a2.5 2.5 0 113.7 2.1c-.75.5-1.2 1-1.2 1.9M10 14.5h.01",
@@ -108,6 +110,10 @@ const PATHS = {
   lock: "M6 9V6.5a4 4 0 118 0V9M4.5 9h11v8h-11z",
   idea: "M10 2.5a5 5 0 00-3 9v2h6v-2a5 5 0 00-3-9zM8 16.5h4",
   download: "M10 3.5v9M6 8.5l4 4 4-4M4.5 16.5h11",
+  // What a joker does: it shields the streak.
+  shield: "M10 2.8l5.8 2v4.6c0 3.6-2.3 6.3-5.8 7.8-3.5-1.5-5.8-4.2-5.8-7.8V4.8z",
+  // The weekly goal: the flag at a finish line. Its chequers are in CHEQUERS.
+  flag: "M4 3h12.8v9H4M4 2.4v15.2",
   // The day's goal while it is still ahead: an open ring, not a verdict. One
   // circle only — a ring with a centre dot closes into a blob at this size.
   target: "M10 3.4a6.6 6.6 0 100 13.2 6.6 6.6 0 000-13.2z"
@@ -118,11 +124,15 @@ const FILLED = {
   star: "M10 2l2.4 4.9 5.4.8-3.9 3.8.92 5.4L10 14.4l-4.8 2.5.92-5.4L2.2 7.7l5.4-.8z"
 };
 
+// The dark squares of the flag: four across, three down, every other one.
+const CHEQUERS = "M4 3h3.2v3H4zM10.4 3h3.2v3h-3.2zM7.2 6h3.2v3H7.2zM13.6 6h3.2v3h-3.2zM4 9h3.2v3H4zM10.4 9h3.2v3h-3.2z";
+
 /** `stroke` thickens a line icon where it stands in for a filled one. */
 export function icon(name, size = 18, { stroke = 1.6 } = {}) {
   const solid = FILLED[name];
   return svgEl("svg", { class: "icon", width: size, height: size, viewBox: "0 0 20 20",
                         fill: "none", "aria-hidden": "true" },
+    name === "flag" ? svgEl("path", { d: CHEQUERS, fill: "currentColor" }) : null,
     solid
       ? svgEl("path", { d: solid, fill: "currentColor" })
       : svgEl("path", { d: PATHS[name], stroke: "currentColor", "stroke-width": stroke,
@@ -162,15 +172,28 @@ export function ring(done, total, { size = 56, width = 6, label } = {}) {
 }
 
 export function medal(kind, size = 20) {
-  return svgEl("svg", { class: `medal medal--${kind}`, width: size, height: size * 32 / 26,
-                        viewBox: "0 0 26 32", fill: "none", role: "img",
-                        "aria-label": t.badge[kind] ?? kind },
+  return medalShape(kind, size, t.badge[kind] ?? kind,
+    svgEl("path", { d: "M13 15.6l1.5 3.1 3.4.5-2.45 2.4.58 3.4L13 23.4l-3.03 1.6.58-3.4-2.45-2.4 3.4-.5z",
+                    fill: "currentColor" }));
+}
+
+/** The metal of each streak badge; the same three as a lesson's. */
+const STREAK_METAL = { 7: "bronze", 30: "silver", 100: "gold" };
+
+/** The badge for a streak: the same medal with a flame on it. Dim while not yet earned. */
+export function streakMedal(days, size = 20, earned = true) {
+  return medalShape(earned ? STREAK_METAL[days] : "open", size, t.streakBadge(days, earned),
+    svgEl("path", { d: PATHS.flame, fill: "currentColor", transform: "translate(7.6 14.6) scale(.54)" }));
+}
+
+function medalShape(look, size, label, mark) {
+  return svgEl("svg", { class: `medal medal--${look}`, width: size, height: size * 32 / 26,
+                        viewBox: "0 0 26 32", fill: "none", role: "img", "aria-label": label },
     svgEl("path", { d: "M7.5 2.5l3.6 8M18.5 2.5l-3.6 8", stroke: "currentColor",
                     "stroke-width": 2.4, "stroke-linecap": "round" }),
     svgEl("circle", { cx: 13, cy: 20.5, r: 9, fill: "none", stroke: "currentColor",
                       "stroke-width": 2.2 }),
-    svgEl("path", { d: "M13 15.6l1.5 3.1 3.4.5-2.45 2.4.58 3.4L13 23.4l-3.03 1.6.58-3.4-2.45-2.4 3.4-.5z",
-                    fill: "currentColor" }));
+    mark);
 }
 
 /** A thin bar. Used where a ring would be too loud. */

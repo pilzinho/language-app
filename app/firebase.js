@@ -13,7 +13,7 @@
 import { FIREBASE_CDN, firebaseConfig } from "./firebase-config.js";
 import { mergeStates } from "./merge.js";
 import { localStore } from "./state.js";
-import { currentStreak } from "./history.js";
+import { streakOf } from "./streak.js";
 import { dayOf } from "./scheduler.js";
 import { publicEntry, newCode, readCode } from "./board.js";
 
@@ -300,7 +300,7 @@ async function pushNow() {
         // without reading the whole document.
         summary: {
           points: next.points,
-          streak: currentStreak(next.log, dayOf()),
+          streak: streakOf(next, dayOf()).current,
           name: next.settings.name
         }
       });

@@ -114,6 +114,32 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .daily-body p { margin-top: 5px; color: var(--muted); font-size: var(--t-tiny); }
 .card--accent .daily-body p { color: var(--on-accent-dim); }
 
+/* How the week is going: the same build as the day's cards, slimmer, because
+   these two say where things stand rather than what to do next. */
+.daily--slim { min-height: 76px; }
+.daily--slim .daily-inner { padding-block: 8px; }
+/* Up to three lines under the heading, and still lower than the cards above. */
+.daily--slim .daily-body p { margin-top: 3px; line-height: 1.3; }
+.daily--slim .daily-body h3 { font-size: 17px; line-height: 1.15; }
+/* The bar halfway between the letters above and below it. The margins differ
+   because the larger heading has more empty line under its letters. */
+.daily--slim .bar { display: block; margin-top: 6px; }
+.daily--slim .daily-body .bar + p { margin-top: 7px; }
+/* Ten pixels smaller than the ring above it, so five on each side put both on one line. */
+.daily--slim .ring { flex: none; margin-inline: 5px; }
+.daily--slim .ring-fill { stroke: var(--accent); }
+/* The place on the leaderboard, as wide as a ring with its margins. */
+.place { flex: none; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.place-no { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1; }
+.place-of { color: var(--muted); font-size: var(--t-tiny); line-height: 1.3; }
+/* Reached: one of the few places for the rare colour. */
+.daily--slim.is-won .ring-fill { stroke: var(--celebrate); }
+.daily--slim.is-won .daily-mark { color: var(--celebrate); }
+.daily-body .joker-count {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  color: var(--celebrate);
+}
+
 .daily--quiet { color: var(--muted); }
 .daily--quiet h2 { font-size: var(--t-small); color: var(--ink); }
 
@@ -154,6 +180,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .medal--gold   { color: var(--gold); }
 .medal--silver { color: var(--silver); }
 .medal--bronze { color: var(--bronze); }
+.medal--open   { color: var(--faint); }
 
 /* --- filters -------------------------------------------------------------- */
 
@@ -161,10 +188,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* A selected pill is bold. Both forms are laid on top of each other so the
    pill is always as wide as its bold version and nothing moves when the
    selection changes. */
-.chip, .tab { display: inline-grid; place-items: center; }
-.chip > span, .tab > span,
-.chip::after, .tab::after { grid-area: 1 / 1; }
-.chip::after, .tab::after {
+.chip { display: inline-grid; place-items: center; }
+.chip > span,
+.chip::after { grid-area: 1 / 1; }
+.chip::after {
   content: attr(data-label);
   font-weight: 700;
   visibility: hidden;
@@ -918,11 +945,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fact-body { min-width: 0; }
 .fact-text { font-size: 15px; line-height: 1.4; font-weight: 700; }
 .fact-note { margin-top: 3px; color: var(--muted); font-size: 13px; }
-
-.tiles { width: 100%; display: flex; gap: 10px; }
-.tile { flex: 1 1 0; background: var(--surface); border-radius: 18px; padding: 15px 16px; text-align: center; }
-.tile-value { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.1; }
-.tile-label { margin-top: 5px; color: var(--muted); font-size: 12px; }
+/* The week's goal makes three. On a short screen they turn into rows, mark
+   beside the words, or the buttons would slide off the bottom. */
+@media (max-height: 820px) {
+  .facts--three .fact { width: 280px; flex-direction: row; gap: 12px; text-align: left; }
+  .facts--three .fact-note { margin-top: 0; }
+}
 
 .done-foot { display: flex; gap: 10px; padding-top: var(--gap-4); }
 /* Neither label may break across two lines, so the secondary button takes
@@ -937,46 +965,136 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* --- history -------------------------------------------------------------- */
 
-.tabs { display: flex; gap: 6px; }
-.tab {
-  flex: 1 1 0; min-height: 36px;
-  border-radius: var(--r-small);
-  background: var(--surface); color: var(--muted);
-  font-size: 13.5px;
+/* Cards of one screen, closer together than blocks with headings. */
+.screen--history { gap: var(--gap-4); }
+/* The name shares the line with the way back: a line of its own was only space. */
+.screen--history .topbar { position: relative; margin-bottom: -8px; }
+.topbar-title {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--t-head); line-height: 1.2;
 }
-.tab.is-on { background: var(--ink); color: var(--ground); font-weight: 700; }
 
-.cal-head { display: flex; align-items: center; justify-content: space-between; }
-.cal-head .icon-button { width: 36px; height: 36px; }
-.cal-head .icon-button[disabled] { color: var(--faint); }
-.cal-month { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.streak-card { padding: 14px var(--gap-4) 12px; }
+.streak-head { display: flex; align-items: center; gap: 10px; }
+.streak-flame { flex: none; display: flex; margin-left: -5px; color: var(--celebrate); }
+.streak-flame path { fill: var(--celebrate-soft); }
+.streak-body { flex: 1 1 0; min-width: 0; }
+.streak-count { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; }
+.streak-none { font-family: var(--font-display); font-weight: 700; font-size: var(--t-head); line-height: 1.15; }
+.streak-word { margin-top: 2px; color: var(--muted); font-size: var(--t-small); line-height: 1.3; }
+.streak-card.is-cold .streak-flame { color: var(--dim); }
+.streak-card.is-cold .streak-flame path { fill: none; }
 
-.cal-grid {
-  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
-  margin-top: 12px;
-}
-.cal-weekday { text-align: center; color: var(--dim); font-size: var(--t-label); font-weight: 700; }
-.cal-day {
-  height: 38px;
+.joker-hand { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: var(--tap); }
+.joker-cards { display: flex; gap: 2px; padding: 2px 3px; }
+.joker-card {
+  width: 27px; height: 37px;
   display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-round);
-  color: var(--muted); font-size: 13.5px;
+  border: 1.5px dashed var(--dim); border-radius: 7px;
+  transform: rotate(-7deg);
 }
-/* A day that was practised. The log is written as it happens, so a filled
-   day means a day someone actually sat down. */
-.cal-day.is-practised {
-  background: var(--accent-strong); color: var(--accent-ink); font-weight: 700;
+.joker-card:last-child { transform: rotate(7deg); }
+.joker-card.is-there { border: 0; background: var(--celebrate); color: var(--ground); }
+.joker-word { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--t-tiny); line-height: 1.3; }
+.joker-how {
+  margin-top: 10px; padding: 10px 14px;
+  border-radius: var(--r-small); background: var(--surface-2);
+  font-size: var(--t-small); line-height: 1.4;
 }
-.cal-day.is-today { box-shadow: 0 0 0 2px var(--accent); }
-.cal-day.is-ahead { color: var(--faint); }
 
-.tiles--three .tile { padding: 13px 10px; border-radius: var(--r-medium); }
-.tiles--three .tile-value { font-size: 19px; }
-.tiles--three .tile-label { font-size: 11.5px; }
+/* The line towards the badges. The last stop stands half a medal from the end. */
+.track { position: relative; height: 54px; margin: 10px 18px 0 0; }
+.track::before, .track-fill { content: ""; position: absolute; left: 0; top: 17px; height: 6px; border-radius: var(--r-round); }
+.track::before { right: 0; background: var(--surface-2); }
+.track-fill { background: var(--celebrate); }
+.track-stop {
+  position: absolute; top: 0; width: 60px; margin-left: -30px;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.track-medal {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-round); background: var(--surface);
+}
+.track-medal .medal--open { color: var(--dim); }
+.track-label { color: var(--muted); font-size: 12px; line-height: 15px; }
+.track-stop.is-earned .track-label { color: var(--ink); font-weight: 700; }
 
-.day-row { gap: 12px; }
-.day-row .row-title { font-size: 14.5px; }
-.day-points { flex: none; color: var(--accent-ink); font-size: 14.5px; font-weight: 700; }
+.days-card { padding: 10px 14px 14px; }
+.cal-head { display: flex; align-items: center; min-height: var(--tap); }
+.cal-head .icon-button { width: 36px; }
+.cal-head .icon-button[disabled] { color: var(--faint); }
+.cal-month { flex: 1 1 0; min-width: 0; padding-left: 2px; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.cal-toggle {
+  position: relative; flex: none;
+  display: flex; align-items: center; gap: 6px;
+  min-height: 36px; margin-left: 4px; padding: 0 12px;
+  border-radius: var(--r-small); background: var(--surface-2);
+}
+/* Drawn 36px high, touched as high as everything else. */
+.cal-toggle::after { content: ""; position: absolute; inset: -4px 0; }
+
+/* Seven days and the week's flag. No gap: days of a streak touch. */
+.cal-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: 6px; }
+.cal-weekday { text-align: center; color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+.cal-day, .cal-flag {
+  position: relative; height: var(--tap); min-width: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.cal-day { color: var(--muted); font-size: var(--t-small); }
+.cal-face { position: relative; display: flex; }
+.cal-fill { position: absolute; inset: 3px 1px; border-radius: var(--r-round); }
+/* What was tapped, and today, are rings on top of whatever the day is. */
+.cal-day::after, .cal-flag::after {
+  content: ""; position: absolute; inset: 3px 1px; border-radius: var(--r-round);
+}
+.cal-day.is-today::after { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-day.is-on::after, .cal-flag.is-on::after { box-shadow: inset 0 0 0 2px var(--ink); }
+.cal-day.is-ahead { color: var(--dim); }
+.cal-day.is-part { color: var(--accent-ink); font-weight: 700; }
+.cal-day.is-part .cal-fill {
+  background: linear-gradient(to top, var(--accent-strong) var(--share), transparent var(--share)), var(--surface-2);
+}
+.cal-day.is-goal { color: var(--ink); font-weight: 700; }
+.cal-day.is-goal .cal-fill, .cal-day.is-joker .cal-fill { background: var(--accent-strong); }
+.cal-day.is-joker { color: var(--celebrate); }
+.cal-day.is-joker path { fill: var(--celebrate-soft); }
+/* The band: open towards a neighbour, only softened where a row breaks it. */
+.cal-day.from-day .cal-fill { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cal-day.to-day .cal-fill { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cal-day.from-row .cal-fill { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.cal-day.to-row .cal-fill { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+.cal-flag { color: var(--celebrate); }
+
+/* One day or week, explained. The same box under the calendar and in the list. */
+.day-box {
+  display: flex; align-items: center; gap: var(--gap-3);
+  min-height: 74px; padding: 10px 14px;
+  border-radius: var(--r-medium); background: var(--surface);
+}
+.days-card .day-box { margin-top: 10px; background: var(--surface-2); }
+/* On the lighter ground the muted grey alone falls short of 4.5:1. */
+.days-card :is(.day-title, .day-line, .is-empty) { color: color-mix(in srgb, var(--muted) 80%, var(--ink)); }
+.day-box.is-empty { justify-content: center; color: var(--muted); font-size: var(--t-small); }
+.day-mark {
+  flex: none; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-round); background: var(--ground); color: var(--accent-ink);
+}
+.day-box.is-won .day-mark { color: var(--celebrate); }
+.day-box.is-quiet .day-mark { color: var(--muted); }
+.day-text { flex: 1 1 0; min-width: 0; }
+.day-title { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--t-tiny); line-height: 17px; }
+.day-points { margin-left: auto; color: var(--accent-ink); font-size: 14.5px; font-weight: 700; }
+.day-head { margin-top: 1px; font-size: 15px; line-height: 1.25; font-weight: 700; }
+.day-line { margin-top: 2px; color: var(--muted); font-size: var(--t-tiny); line-height: 1.3; }
+
+/* The numbers that only ever grow. */
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-2); padding: 14px 10px; }
+.sum { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sum .icon { color: var(--accent-ink); }
+.sum-value { margin-top: 5px; font-family: var(--font-display); font-weight: 700; font-size: min(26px, 7vw); line-height: 1.05; }
+.sum-label { margin-top: 3px; color: var(--muted); font-size: var(--t-tiny); line-height: 1.3; }
 
 /* --- a chapter as its own page -------------------------------------------- */
 
@@ -1318,16 +1436,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* --- the leaderboard ---------------------------------------------------------- */
-
-/* Under the day's cards: a small card, so it reads as something to tap like
-   them, with the gap to the next place as a bar like the day's goal. */
-.standing { display: flex; flex-direction: column; gap: var(--gap-2); color: var(--ink); text-decoration: none; }
-.standing-head { display: flex; align-items: center; gap: 9px; font-size: 17px; }
-.standing-head > .icon:first-child { color: var(--accent-ink); }
-.standing-head > .icon:last-child { color: var(--muted); }
-.standing-text { flex-grow: 1; }
-.standing .bar { margin-top: 0; }
-.standing-next { color: var(--muted); font-size: var(--t-small); }
 
 .board-body { display: flex; flex-direction: column; gap: var(--gap-3); padding-bottom: var(--gap-5); }
 .board-body > p { margin-top: 0; }

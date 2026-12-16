@@ -7,8 +7,8 @@
 // around midnight on Sunday; for one family that is not worth a server clock.
 
 import { NO_AVATAR_ID } from "./avatars.js";
-import { addDays, daysBetween } from "./scheduler.js";
-import { currentStreak } from "./history.js";
+import { addDays, daysBetween, weekStart } from "./scheduler.js";
+import { streakOf } from "./streak.js";
 
 /**
  * The all-time view divides by at least this many days. Without it, someone
@@ -20,13 +20,6 @@ export const MIN_DAYS = 7;
 
 /** The longest first name another member sees. The rules allow no more. */
 export const NAME_MAX = 20;
-
-/** The Monday of the week a day belongs to, as "YYYY-MM-DD". */
-export function weekStart(day) {
-  const [y, m, d] = day.split("-").map(Number);
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 is Sunday
-  return addDays(day, -((weekday + 6) % 7));
-}
 
 function logDays(log) {
   const out = [];
@@ -88,7 +81,7 @@ export function publicEntry(state, today) {
     // the total here is the one the home screen shows.
     totalPoints: all.points + (state.pointsBase ?? 0),
     firstDay: all.firstDay,
-    streak: currentStreak(state.log, today)
+    streak: streakOf(state, today).current
   };
 }
 
@@ -162,14 +155,13 @@ export function standing(entries, uid, today) {
  *   { kind: "alone" }                         nobody else in the group
  *   { kind: "tied", name, others }            the same points as `name` and
  *                                             `others` more besides
- *   { kind: "ahead", name, gap }              first, `gap` points before `name`
- *   { kind: "behind", name, gap }             `gap` points to the one just above
+ *   { kind: "ahead", gap }                    first, `gap` points before the next
+ *   { kind: "behind", place, gap }            `gap` points to the place just above
  *
  * Each but "alone" carries `share`, 0 to 1: the learner's points against the
  * place just above, for the bar under the line; 1 when nobody is above.
  *
- * Among several on one place the first by name is meant, as the list shows
- * them. null when the learner is not in the rows.
+ * A tie names the first by name, as the list shows them. null when the learner is not in the rows.
  */
 export function rival(rows, uid) {
   const at = (rows ?? []).findIndex(r => r.uid === uid);
@@ -181,9 +173,9 @@ export function rival(rows, uid) {
   const share = next ? me.value / next : 1;
   const same = rows.filter(r => r !== me && r.value === me.value);
   if (same.length) return { kind: "tied", name: same[0].name, others: same.length - 1, share };
-  if (me.place === 1) return { kind: "ahead", name: rows[at + 1].name, gap: me.value - rows[at + 1].value, share };
+  if (me.place === 1) return { kind: "ahead", gap: me.value - rows[at + 1].value, share };
   const above = rows.find(r => r.value === next);
-  return { kind: "behind", name: above.name, gap: next - me.value, share };
+  return { kind: "behind", place: above.place, gap: next - me.value, share };
 }
 
 /** The alphabet of a group code: no 0, O, 1, I or L, which read alike. */

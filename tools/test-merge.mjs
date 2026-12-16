@@ -5,8 +5,11 @@ import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, editQuestion, removeQuestion,
          setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, setGroup, isReminded, liveQuestions,
          resetPoints, payExtra } from "../app/state.js";
-import { currentStreak } from "../app/history.js";
+import { streakOf } from "../app/streak.js";
 import { DAILY_MAX, TOP_LEVEL, reachesTop } from "../app/scheduler.js";
+
+// The log alone, so no jokers: what they do to a streak is in test-streak.mjs.
+const currentStreak = (log, today) => streakOf({ log }, today).current;
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -476,6 +479,14 @@ const answerRight = (state, day, n, prefix) => {
         raw.log["2026-11"][String(10 + d)] = entry;
       }
     }
+    if (raw.version === 2) {
+      raw.jokersFrom = rnd() < 0.8 ? pick(["2026-11-09", "2026-11-16"]) : null;
+      raw.weekGoals = {};
+      for (const monday of ["2026-11-09", "2026-11-16", "2026-11-23"]) {
+        if (rnd() < 0.4) raw.weekGoals[monday] = { days: 4 + Math.floor(rnd() * 4), at: Math.floor(rnd() * 3) };
+      }
+      raw.streakBadges = rnd() < 0.5 ? { [pick([7, 30, 100])]: day() } : {};
+    }
     raw.reminders = {};
     raw.myQuestions = [];
     for (let i = 0; i < 4; i += 1) {
@@ -514,6 +525,13 @@ const answerRight = (state, day, n, prefix) => {
     }
     const bestBadge = Math.max(RANK.indexOf(a.badges["3083"]), RANK.indexOf(b.badges["3083"]));
     if (RANK.indexOf(m.badges["3083"]) !== bestBadge) complain("badge downgraded");
+    for (const side of [a, b]) {
+      for (const [days, on] of Object.entries(side.streakBadges)) {
+        if (!(m.streakBadges[days] <= on)) complain(`streak badge ${days} lost or moved later`);
+      }
+      for (const monday of Object.keys(side.weekGoals)) if (!m.weekGoals[monday]) complain("a chosen goal was lost");
+      if (side.jokersFrom && !(m.jokersFrom <= side.jokersFrom)) complain("the start of the jokers moved later");
+    }
     for (const d of new Set([...Object.keys(a.log["2026-11"] ?? {}), ...Object.keys(b.log["2026-11"] ?? {})])) {
       if (!m.log["2026-11"][d]) complain(`logged day ${d} lost`);
       for (const side of [a, b]) {
@@ -547,6 +565,9 @@ const answerRight = (state, day, n, prefix) => {
     if (flipped.points !== m.points ||
         JSON.stringify(flipped.badges) !== JSON.stringify(m.badges) ||
         JSON.stringify(flipped.log) !== JSON.stringify(m.log) ||
+        JSON.stringify(flipped.weekGoals) !== JSON.stringify(m.weekGoals) ||
+        JSON.stringify(flipped.streakBadges) !== JSON.stringify(m.streakBadges) ||
+        flipped.jokersFrom !== m.jokersFrom ||
         Object.keys(flipped.questions).length !== Object.keys(m.questions).length ||
         Object.keys(m.reminders).some(k => isReminded(m, k) !== isReminded(flipped, k)) ||
         JSON.stringify(liveQuestions(m)) !== JSON.stringify(liveQuestions(flipped))) {

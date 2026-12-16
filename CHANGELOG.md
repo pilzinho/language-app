@@ -11,6 +11,49 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.7.0 — 2026-12-16
+
+### Added
+- The weekly goal: on how many days from Monday to Sunday the day's goal is
+  to be reached, 4 to 7, 5 until chosen (Konto → Üben). A new choice applies
+  from next Monday; `state.weekGoals` keeps which goal applied from when.
+- Jokers: a week that reaches its goal brings one, at most 2 in stock. They
+  cover missed days by themselves, but only when there are enough for the
+  whole gap, and only days after the one they were earned on. A covered day
+  keeps the streak and does not add to it. Counting begins with the week the
+  version is first opened (`state.jokersFrom`).
+- `app/streak.js` reads streak, jokers and the week from the day log. Jokers
+  are not stored, so two offline devices can neither earn nor spend one
+  twice. The other side of that: a day that arrives from another device can
+  change which gap a joker covered, and so shorten a streak.
+- Badges for streaks of 7, 30 and 100 days, kept in `state.streakBadges` with
+  the day of each, earlier streaks included. Setting the points back keeps
+  them; the jokers go, since the log does.
+- Glossary and "So funktioniert's" explain all three.
+
+### Changed
+- The history screen is one view instead of the tabs "Kalender" and "Liste".
+  A streak card holds the streak, the jokers (a tap explains them) and the
+  badges as stops on a line. Below it is this week, and a button unfolds the
+  month. Days of a streak join into a band, a covered day shows a shield, a
+  badge sits on its day, and a day short of its goal is filled by its share.
+  Every day up to today can be tapped, and so can the flag of a week that
+  reached its goal. Days, points and the longest streak have a card of their
+  own. The list of the last 30 days is gone; three recent days remain.
+- `history.js` gained `dayFacts`, `monthWeeks` and `badgeLine`; `streakOf`
+  also returns `weeks`, from the week counting began.
+- Home screen: the weekly goal and the leaderboard card stand under a heading
+  "Diese Woche", in the build of the day's cards but slimmer. The leaderboard
+  card gives the gap to the next place rather than to a person; `rival()`
+  returns `place` for that.
+- `currentStreak` and `longestStreak` moved from `history.js` into
+  `streakOf`, `weekStart` from `board.js` to `scheduler.js`.
+
+### Note
+- A device still on 0.6.0 drops the new fields when it syncs and writes a
+  streak without jokers to the group. The next sync of an updated device puts
+  both right. Update all devices of a learner.
+
 ## 0.6.0 — 2026-12-16
 
 ### Added

@@ -5,7 +5,8 @@ import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, editQuestion, removeQuestion, setName, setAccent, setAvatar,
-         setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, setGroup, localStore } from "./state.js";
+         setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, setGroup, setWeekGoal,
+         keepStreakBadges, localStore } from "./state.js";
 import { rank, rival, publicEntry, publicName, readCode } from "./board.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
@@ -35,8 +36,9 @@ const app = {
   lessons: [],
   filter: "all",
   run: null,       // the round in progress, or null
-  tab: "calendar",
-  month: null,     // which month the calendar shows; set on first open
+  // The history screen: whether the month is unfolded, which one it shows, what
+  // was tapped ({ day } or { week }, null for today), and the word on jokers.
+  history: { open: false, month: null, pick: null, jokerHelp: false },
   form: { email: "", password: "", busy: false, error: null, noEmail: false },
   // The group's public documents as last read, and when. Not part of the
   // state: it is other people's, and read again rather than kept.
@@ -162,6 +164,7 @@ function render() {
       onAutoCheck: on => update(state => setAutoCheck(state, on)),
       onAutoNext: value => update(state => setAutoNext(state, value)),
       onShowEnglish: on => update(state => setShowEnglish(state, on)),
+      onWeekGoal: days => update(state => setWeekGoal(state, days)),
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
       // Except the switch for signing in without an email address, which
@@ -193,11 +196,15 @@ function render() {
 
   if (name === "history") {
     const today = dayOf();
-    app.month ??= monthOf(today);
+    const show = change => { Object.assign(app.history, change); render(); };
     root.append(history({
-      state: app.state, tab: app.tab, at: app.month, today,
-      onTab: id => { app.tab = id; render(); },
-      onMonth: at => { app.month = at; render(); }
+      state: app.state, today, ...app.history, month: app.history.month ?? monthOf(today),
+      // Folding either way starts from today again: what was tapped in another
+      // month has no place in this week.
+      onToggle: () => show({ open: !app.history.open, month: null, pick: null }),
+      onMonth: month => show({ month, pick: null }),
+      onPick: pick => show({ pick }),
+      onJokerHelp: () => show({ jokerHelp: !app.history.jokerHelp })
     }));
     return;
   }
@@ -775,7 +782,8 @@ function runView() {
 
       // One task practised from a list is not a round to sum up: straight
       // back to the list. Unless it won something — that still gets its screen.
-      if (run.after?.direct && !run.done.badges.length && !run.done.reachedNow) {
+      if (run.after?.direct && !run.done.badges.length && !run.done.reachedNow &&
+          !run.done.streakBadge && !run.done.week) {
         app.run = null;
         location.hash = run.after.href;
         return;
@@ -794,6 +802,7 @@ function runView() {
         // only says you failed.
         dayPoints: app.state.day.points, dailyGoal: DAILY_GOAL,
         streak: run.done.streak, badges: run.done.badges,
+        streakBadge: run.done.streakBadge, week: run.done.week,
         reachedGoal: run.done.reached, reachedGoalNow: run.done.reachedNow,
         again: run.href, lesson: single ? run.items[0].lesson : null, exercise: single,
         after: run.after
@@ -927,7 +936,7 @@ function connect() {
  * replaces this one instead (the old one has been set aside for its owner).
  */
 function adopt(incoming, { replace = false } = {}) {
-  app.state = startDay(replace ? clean(incoming) : mergeStates(app.state, incoming));
+  app.state = keepStreakBadges(startDay(replace ? clean(incoming) : mergeStates(app.state, incoming)));
   save(app.state);
   applyAccent();
   redrawQuietly();
@@ -1025,5 +1034,9 @@ function keepOrResetScroll(before) {
   target?.focus({ preventScroll: true });
 }
 
-window.addEventListener("hashchange", () => { app.boardOpened = false; render(); });
+window.addEventListener("hashchange", () => {
+  app.boardOpened = false;
+  Object.assign(app.history, { month: null, pick: null, jokerHelp: false });
+  render();
+});
 boot();
