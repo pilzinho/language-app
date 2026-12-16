@@ -14,8 +14,16 @@ export const AVATARS = [
   "lion", "monkey", "mouse", "raccoon", "pig", "penguin", "owl", "chick"
 ];
 
-/** What a learner has before choosing, so there is no "nothing chosen" state. */
-export const DEFAULT_AVATAR = "girl-long-hair";
+/**
+ * Before choosing, a learner has none: an outline figure stands in, on a new
+ * device and after logging out, and invites picking one. The group's list
+ * gets "none" for it, since the rules want an id there.
+ */
+export const DEFAULT_AVATAR = "";
+
+/** The figure of the app icon: the welcome screen shows it until one is chosen. */
+export const APP_AVATAR = "girl-long-hair";
+export const NO_AVATAR_ID = "none";
 
 /** Where an avatar's picture is, relative to index.html. */
 export const avatarPath = id => `images/avatars/${id}.png`;

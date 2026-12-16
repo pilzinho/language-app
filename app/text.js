@@ -4,6 +4,9 @@
 
 const nf = new Intl.NumberFormat("de-DE");
 
+/** A group code as people read it out: "ABC DEF". */
+const showCode = code => `${code.slice(0, 3)} ${code.slice(3)}`;
+
 export const t = {
 
   // status
@@ -123,6 +126,12 @@ export const t = {
   goalDone: "Tagesziel erreicht",
   goalLeft: n => `Noch ${n} Punkte bis zum Tagesziel`,
   pointsToday: n => `${n} Punkte heute`,
+  // Extrapunkte at the end of a round, one short name each: "+25 Runde ohne Fehler".
+  extraLine: (points, what) => `+${points} ${what}`,
+  extraRound: "Runde ohne Fehler",
+  extraGoal: "Tagesziel",
+  // "gemeistert": a question that now only comes back after 30 days.
+  extraTop: n => (n === 1 ? "Frage gemeistert" : `${n} Fragen gemeistert`),
   streakLine: n => (n === 1 ? "Erster Tag deiner Serie" : `${n} Tage in Folge`),
   streakNone: "Noch keine Serie",
   streakStarts: "Sie beginnt, wenn du das Tagesziel erreichst.",
@@ -164,29 +173,49 @@ export const t = {
   password: "Passwort",
   passwordPlaceholder: "mindestens 6 Zeichen",
   signUp: "Konto anlegen",
-  signInNow: "Anmelden",
-  signOut: "Abmelden",
+  signInNow: "Einloggen",
+  signOut: "Ausloggen",
   syncing: "Wird abgeglichen …",
   synced: "Abgeglichen",
   syncedAt: at => `Zuletzt abgeglichen um ${new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" }).format(at)}`,
   syncWaiting: "Wartet auf Verbindung. Dein Fortschritt ist auf diesem Gerät sicher.",
   syncFailed: "Abgleich fehlgeschlagen. Auf diesem Gerät ist alles da.",
-  errorDetail: message => `Meldung: ${message}`,
   noCloud: "Ohne Verbindung",
   noCloudNote: "Die Anmeldung ist hier nicht erreichbar. Üben geht trotzdem, dein Fortschritt bleibt auf diesem Gerät.",
+  confirmSignOut: "Wirklich ausloggen? Danach ist die App auf diesem Gerät leer. Dein Fortschritt bleibt in deinem Konto und ist wieder da, sobald du dich einloggst.",
   confirmDelete: "Konto wirklich löschen? Der Fortschritt in deinem Konto ist danach weg. Auf diesem Gerät bleibt er erhalten.",
-  signUpFailed: "Anlegen fehlgeschlagen",
-  signInFailed: "Anmelden fehlgeschlagen",
+  passwordTooShort: "Das Passwort ist zu kurz. Es braucht mindestens 6 Zeichen.",
+  userNameTaken: "Diesen Benutzernamen gibt es schon. Ist es deiner? Dann tippe auf „Einloggen“. Sonst such dir einen anderen aus.",
+  emailTaken: "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Tippe auf „Einloggen“.",
+  emailInvalid: "Das ist keine gültige E-Mail-Adresse.",
+  tooManyTries: "Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.",
+  accountDisabled: "Dieses Konto ist gesperrt.",
+  authFailed: "Das hat nicht geklappt. Versuch es später noch einmal.",
+  deleteNeedsLogin: "Zum Löschen musst du dich einmal aus- und wieder einloggen. Danach geht es.",
+  deleteFailed: "Das Konto ließ sich nicht löschen. Versuch es später noch einmal.",
+  wrongSignIn: noEmail => `${noEmail ? "Benutzername" : "E-Mail"} oder Passwort stimmt nicht. Hast du schon ein Konto? Sonst tippe auf „Konto anlegen“.`,
   needEmailAndPassword: "Bitte E-Mail und Passwort eingeben.",
+  // Signing in without an email address: a user name, made into
+  // <name>@example.com behind the scenes.
+  noEmail: "Ich habe keine E-Mail-Adresse",
+  userName: "Benutzername",
+  userNamePlaceholder: "z. B. sofia.b",
+  userNameHint: "Nur kleine Buchstaben, Ziffern, Punkt und Bindestrich.",
+  writeItDown: "Schreib dir beides auf, damit du dich immer wieder einloggen kannst.",
+  notAnEmail: "Das ist keine E-Mail-Adresse. Hast du keine? Dann schalte „Ich habe keine E-Mail-Adresse“ ein.",
+  userNameInvalid: "Im Benutzernamen gehen nur kleine Buchstaben, Ziffern, Punkt und Bindestrich.",
+  needUserNameAndPassword: "Bitte Benutzername und Passwort eingeben.",
   // Proposed wording, not yet agreed: changeAvatar.
   // avatarName is never shown: it is what a screen reader says for each
   // avatar in the picker, which would otherwise be 22 identical buttons.
   yourName: "Dein Name",
-  // Proposed wording, not yet agreed: profileLocked, accountOptional.
-  profileLocked: "Melde dich an, um Name, Avatar und Farbe zu ändern.",
-  accountOptional: "Ein Konto brauchst du nicht: Üben geht auch so, dein Fortschritt bleibt auf diesem Gerät. Mit Konto ist er auf all deinen Geräten.",
+  // Proposed wording, not yet agreed: profileLocked.
+  profileLocked: "Logg dich ein, um Name, Avatar und Farbe zu ändern.",
+  nameKept: "Dein Name kann nicht leer sein. Du kannst ihn aber ändern.",
+  accountOptional: "Mit einem Konto ist dein Fortschritt auf all deinen Geräten verfügbar. Üben kannst du aber auch ohne.",
   avatar: "Avatar",
   changeAvatar: "Avatar ändern",
+  chooseAvatar: "Avatar aussuchen",
   avatarName: {
     "girl-long-hair": "Mädchen mit langen Haaren", "girl-braids": "Mädchen mit Zöpfen",
     "girl-curly-buns": "Mädchen mit Locken und Brille", "girl-glasses": "Mädchen mit Brille",
@@ -219,13 +248,49 @@ export const t = {
   glossary: "Was bedeutet was?",
   glossaryNote: "Alle Symbole, Abzeichen und Begriffe",
   help: "So funktioniert’s",
-  helpNote: "Runden, Fehler, Wiederholen und Vormerken",
+  helpNote: "Runden, Wiederholen, Vormerken, Punkte, Konto und Bestenliste",
   changes: "Was ist neu",
   changesNote: "Was sich in jeder Version geändert hat",
   changedOn: day => new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" })
     .format(new Date(`${day}T12:00:00`)),
-  friends: "Freunde",
-  friendsNote: "Über einen Code verbinden, Bestenliste, Wochenwette",
+
+  // the leaderboard: the page under Konto, the line on the home screen, the sheet
+  board: "Bestenliste",
+  boardNote: "Mit Freunden um Punkte spielen",
+  boardNoteIn: code => `Gruppe ${showCode(code)}`,
+  boardSignIn: "Für die Bestenliste brauchst du ein Konto. Leg oben unter „Anmeldung“ eins an oder logg dich ein.",
+  boardNeedsName: "Gib oben im Konto zuerst deinen Namen ein. Den sehen die anderen in der Bestenliste.",
+  joinHead: "Einer Gruppe beitreten",
+  joinText: "Hast du einen Gruppencode bekommen? Gib ihn hier ein.",
+  groupCode: "Gruppencode",
+  groupCodePlaceholder: "ABC DEF",
+  join: "Beitreten",
+  newGroupHead: "Neue Gruppe",
+  newGroupText: "Leg eine Gruppe an und gib den Code an deine Freunde weiter. Alle, die ihn eingeben, sind in derselben Bestenliste.",
+  newGroup: "Gruppe anlegen",
+  yourGroup: "Deine Gruppe",
+  showCode: code => showCode(code),
+  shareCode: "Gib diesen Code an deine Freunde weiter.",
+  openBoard: "Bestenliste ansehen",
+  leaveGroup: "Gruppe verlassen",
+  confirmLeave: "Gruppe wirklich verlassen? Du verschwindest aus der Bestenliste. Mit dem Code kannst du jederzeit wieder beitreten.",
+  codeInvalid: "Ein Gruppencode hat sechs Zeichen, zum Beispiel ABC DEF.",
+  codeUnknown: "Diesen Gruppencode gibt es nicht. Schau noch einmal nach, ob er richtig ist.",
+  groupOffline: "Gerade keine Verbindung. Versuch es gleich noch einmal.",
+  groupFailed: "Das hat nicht geklappt.",
+  standing: (place, of) => `Platz ${place} von ${of} diese Woche`,
+  nobodyYet: "Bestenliste: Diese Woche hat noch niemand Punkte",
+  // The line under it: who is next, from board.rival().
+  rivalBehind: (gap, name) => `noch ${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} bis ${name}`,
+  rivalAhead: (gap, name) => `${gap === 1 ? "1 Punkt" : `${nf.format(gap)} Punkte`} vor ${name}`,
+  rivalTied: (name, others) => (others ? `gleichauf mit ${name} und ${others === 1 ? "1 anderen" : `${others} anderen`}` : `gleichauf mit ${name}`),
+  rivalAlone: "Gib den Code an deine Freunde weiter.",
+  thisWeek: "Diese Woche",
+  allTime: "Insgesamt",
+  answeredCount: n => (n === 1 ? "1 Frage" : `${nf.format(n)} Fragen`),
+  perDay: n => `${nf.format(n)} pro Tag`,
+  you: "(du)",
+  boardOffline: "Gerade keine Verbindung. Du siehst den letzten Stand.",
   deleteAccount: "Konto löschen",
   notYetBuilt: "kommt noch",
   lessonsLoaded: n => (n === 1 ? "1 Lektion geladen" : `${n} Lektionen geladen`),
@@ -250,7 +315,12 @@ export const t = {
   dueWord: "zu wiederholen",
   explainDue: "Fragen, die heute wieder dran sind. Der Abstand wird mit jeder richtigen Antwort größer: 1, 2, 4, 7, 14, 30 Tage.",
   explainStreak: "Die Tage hintereinander, an denen du dein Tagesziel geschafft hast. Verpasst du einen Tag, fängt sie wieder von vorn an.",
-  explainPoints: "10 Punkte für eine Frage, die du beim ersten Versuch richtig hast, 5 beim zweiten Versuch. Jede Frage zählt nur einmal am Tag, und es gibt höchstens 600 Punkte am Tag.",
+  explainPoints: "10 Punkte für eine Frage, die du beim ersten Versuch richtig hast, 5 beim zweiten Versuch. Jede Frage zählt nur einmal am Tag. Dazu kommen Extrapunkte. Höchstens 1000 Punkte am Tag.",
+  extrasWord: "Extrapunkte",
+  explainExtras: "25 für eine Runde ohne Fehler, 30 für das Tagesziel, 20 für eine gemeisterte Frage.",
+  masteredWord: "gemeistert",
+  explainMastered: "Eine Frage, die erst nach 30 Tagen wiederkommt.",
+  explainBoard: "Wer in deiner Gruppe wie viele Punkte hat.",
   dailyGoalWord: "Tagesziel",
   explainDailyGoal: "150 Punkte an einem Tag. Das sind fünfzehn Fragen, die du beim ersten Versuch richtig hast. Erst dann zählt der Tag für die Serie.",
   explainBronze: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 70 % deiner Antworten waren richtig.",
@@ -298,10 +368,33 @@ export const t = {
       "Hast du zu einer Aufgabe schon eine Frage geschrieben, ist das Fragezeichen in der Runde farbig. Tippst du darauf, siehst du deine Frage und kannst sie ändern.",
       "Unter „Meine Fragen“ steht über jeder Frage die Aufgabe, zu der du sie geschrieben hast. Tippst du auf eine Frage, kannst du sie ändern oder löschen. Mit dem Knopf daneben übst du genau diese Aufgabe noch einmal."
     ] },
-    { title: "Punkte, Tagesziel und Serie", paragraphs: [
-      "Für jede richtige Antwort bekommst du Punkte. Wenn du an einem Tag 150 Punkte erreichst, hast du dein Tagesziel geschafft.",
+    { title: "Punkte und Extrapunkte", paragraphs: [
+      "Für jede richtige Antwort bekommst du Punkte: 10, wenn sie beim ersten Versuch stimmt, und 5 beim zweiten. Jede Frage bringt nur einmal am Tag Punkte.",
+      "Extrapunkte gibt es zusätzlich:",
+      "– 25 für eine Runde ohne Fehler, wenn sie mindestens fünf Fragen hat. Ohne Fehler heißt: Du hattest jede Frage beim ersten Versuch richtig. Das gibt es für jede Übung einmal am Tag, und für „Wiederholen“ auch einmal am Tag.",
+      "– 30, wenn du dein Tagesziel schaffst. Einmal am Tag.",
+      "– 20, wenn du eine Frage gemeistert hast. Das heißt: Du hast sie so oft hintereinander richtig beantwortet, dass sie erst nach 30 Tagen wiederkommt. Für jede Frage gibt es das nur einmal.",
+      "Für vorgemerkte Fragen gibt es keine Extrapunkte für eine Runde ohne Fehler.",
+      "An einem Tag kannst du höchstens 1000 Punkte sammeln. Extrapunkte zählen mit."
+    ] },
+    { title: "Tagesziel und Serie", paragraphs: [
+      "Wenn du an einem Tag 150 Punkte erreichst, hast du dein Tagesziel geschafft.",
       "Jeden Tag, an dem du das Tagesziel schaffst, wird deine Serie um einen Tag länger. Verpasst du einen Tag, fängt die Serie wieder von vorn an.",
       "Was die Symbole, Zahlen und Abzeichen bedeuten, steht unter „Was bedeutet was?“."
+    ] },
+    { title: "Konto", paragraphs: [
+      "Mit einem Konto ist dein Fortschritt auf jedem Gerät da, auf dem du dich einloggst. Ohne Konto bleibt er nur auf diesem Gerät.",
+      "Loggst du dich aus, ist die App auf diesem Gerät leer. Dein Fortschritt ist nicht weg: Sobald du dich wieder einloggst, ist alles wieder da.",
+      "Übst du, während niemand eingeloggt ist, kommen diese Punkte in das Konto, mit dem sich danach jemand auf diesem Gerät einloggt."
+    ] },
+    { title: "Gruppe und Bestenliste", paragraphs: [
+      "In einer Gruppe spielst du mit deinen Freunden um Punkte. Jede Gruppe hat einen Gruppencode aus sechs Zeichen. Wer eine Gruppe anlegt, bekommt den Code und gibt ihn weiter. Wer ihn unter Konto → „Bestenliste“ eingibt, ist in derselben Gruppe. Dafür brauchst du ein Konto.",
+      "Auf der Startseite siehst du dann, auf welchem Platz du diese Woche stehst. Tippst du darauf, öffnet sich die ganze Bestenliste.",
+      "„Diese Woche“ zählt deine Punkte von Montag bis heute. Am Montag fängt jede Woche wieder bei null an.",
+      "„Insgesamt“ zählt deine Punkte pro Tag, seit du angefangen hast. Auch Tage, an denen du nicht übst, zählen mit. Wer jeden Tag ein bisschen übt, steht so weiter oben als jemand, der nur einmal sehr viel geübt hat.",
+      "Die anderen in deiner Gruppe sehen deinen Namen, deinen Avatar, deine Punkte, wie viele Fragen du diese Woche beantwortet hast und deine Serie. Deine Fehler, deine Antworten, „Meine Fragen“, „Vorgemerkt“ und womit du dich einloggst, sehen sie nicht. Niemand außerhalb deiner Gruppe sieht etwas.",
+      "Die Punkte der anderen kommen an, sobald ihre App wieder Verbindung hat.",
+      "Unter Konto → „Bestenliste“ kannst du die Gruppe jederzeit verlassen."
     ] }
   ],
 
@@ -320,7 +413,8 @@ export const t = {
     ],
     start: "Los geht’s",
     withAccount: "Mit Konto starten",
-    accountNote: "Mit einem Konto kommt dein Fortschritt auf jedes Gerät mit. Du kannst es auch später im Konto anlegen."
+    accountNote: "Mit einem Konto kommt dein Fortschritt auf jedes Gerät mit. Du kannst es auch später im Konto anlegen.",
+    loggedOutNote: "Du bist ausgeloggt. Log dich wieder ein, damit dein Fortschritt wieder da ist."
   },
 
   loading: "Einen Moment …",

@@ -3,9 +3,10 @@
 
 import { mergeStates } from "../app/merge.js";
 import { empty, clean, scoreAnswer, toggleReminder, addQuestion, editQuestion, removeQuestion,
-         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, isReminded, liveQuestions,
-         resetPoints } from "../app/state.js";
+         setName, setAccent, setAvatar, setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, setGroup, isReminded, liveQuestions,
+         resetPoints, payExtra } from "../app/state.js";
 import { currentStreak } from "../app/history.js";
+import { DAILY_MAX, TOP_LEVEL, reachesTop } from "../app/scheduler.js";
 
 let ran = 0, failed = 0;
 const is = (got, want, what) => {
@@ -83,9 +84,9 @@ const answerRight = (state, day, n, prefix) => {
 {
   // Two devices together cannot pay more than one day's maximum.
   const a = device("dA"), b = device("dB");
-  answerRight(a, TODAY, 50, "a");
-  answerRight(b, TODAY, 50, "b");
-  is(mergeStates(a, b, TODAY).day.points, 600, "the day is capped as a whole");
+  answerRight(a, TODAY, 60, "a");
+  answerRight(b, TODAY, 60, "b");
+  is(mergeStates(a, b, TODAY).day.points, DAILY_MAX, "the day is capped as a whole");
 }
 
 // --- a chapter read is read; the first time is the true one ------------------
@@ -211,6 +212,8 @@ const answerRight = (state, day, n, prefix) => {
   const theirs = device("dB");
   setAccent(mine, "teal", 500);
   setName(theirs, "Sofi", 600);
+  is(setName(clean(copy(theirs)), "  ", 700).settings.name, "Sofi", "a name once given cannot be emptied");
+  is(setName(clean({ version: 2 }), " Mia ", 700).settings.name, "Mia", "a first name is taken, trimmed");
   setName(mine, "Sofia", 100);
   // The other device answers after the colour was chosen here: its copy is
   // newer as a whole, but its colour is not.
@@ -245,11 +248,15 @@ const answerRight = (state, day, n, prefix) => {
   const both = mergeStates(mine, theirs, TODAY).settings;
   is([both.avatar, both.accent], ["owl", "teal"], "each setting travels on its own");
 
-  // A copy from before avatars existed has none, and gets the default.
-  is(clean(old({})).settings.avatar, "girl-long-hair", "an old copy gets the default avatar");
+  // A copy from before avatars existed has none, and keeps none.
+  is(clean(old({})).settings.avatar, "", "an old copy has no avatar");
   is(mergeStates(old({}), theirs, TODAY).settings.avatar, "owl", "and a real choice beats it");
-  is(clean({ version: 2, settings: { avatar: "../../evil" } }).settings.avatar, "girl-long-hair",
-     "an unknown avatar falls back to the default");
+  is(clean({ version: 2, settings: { avatar: "../../evil" } }).settings.avatar, "",
+     "an unknown avatar is dropped");
+  const before = clean({ version: 2, settings: { avatar: "girl-long-hair" } });   // an old app's default, never picked
+  is(mergeStates(clean({ version: 2 }), before, TODAY).settings.avatar, "girl-long-hair",
+     "a device without one takes the account's avatar, even one never picked");
+  is(mergeStates(before, clean({ version: 2 }), TODAY).settings.avatar, "girl-long-hair", "whichever way round");
 }
 
 // --- the two practice settings travel like the others -----------------------
@@ -344,6 +351,27 @@ const answerRight = (state, day, n, prefix) => {
   }
 }
 
+// --- a reset of the points takes the extra points with it -------------------
+{
+  const phone = device("dA", { questions: { a: q(TOP_LEVEL, 9, 0, "2026-11-08", "2026-12-08") } });
+  answerRight(phone, "2026-11-08", 15, "old");
+  payExtra(phone, "goal", 30, "2026-11-08");
+  payExtra(phone, "top:a", 20, "2026-11-08");
+  is(phone.points, 200, "before: 150 for the answers, 30 for the goal, 20 for the question at the top");
+  const at = new Date(2026, 10, 13, 9, 0).getTime();
+  const cloud = resetPoints(clean(copy(phone)), at);
+  answerRight(phone, "2026-11-13", 3, "later");
+  payExtra(phone, "round:due", 25, "2026-11-13");          // after the reset, not yet synced
+  for (const [m, what] of [[mergeStates(phone, cloud, TODAY), "phone into cloud"], [mergeStates(cloud, phone, TODAY), "cloud into phone"]]) {
+    is(m.points, 55, `${what}: the extras before the reset are gone, the one after it stays`);
+    is(Object.keys(m.log["2026-11"]["13"].extras), ["round:due"], `${what}: only the later mark is left`);
+    is(m.questions.a.level, TOP_LEVEL, `${what}: the question is still at the top`);
+  }
+  // The mark is gone, but the extra is paid for reaching the top, and a
+  // question already there cannot reach it again: the reset pays nothing twice.
+  is(reachesTop(phone.questions.a, { ...phone.questions.a }), false, "a question at the top does not reach it again");
+}
+
 // --- merging is safe to repeat ------------------------------------------------
 {
   const mine = old({ points: 500, questions: { a: q(2, 2, 1, "2026-11-28", "2026-11-30") },
@@ -354,6 +382,54 @@ const answerRight = (state, day, n, prefix) => {
   const once = mergeStates(mine, theirs, TODAY);
   const twice = mergeStates(once, theirs, TODAY);
   is(JSON.stringify(twice), JSON.stringify(once), "merging the same thing again changes nothing");
+}
+
+// --- a group joined and left on two devices -----------------------------------
+{
+  const a = clean({ version: 2, device: "dA" }), b = clean({ version: 2, device: "dB" });
+  setGroup(a, "abc def", 100);
+  is(a.settings.group, "ABCDEF", "a typed code is stored as a code");
+  is(mergeStates(b, a, TODAY).settings.group, "ABCDEF", "joining on one device joins the other");
+  const left = mergeStates(b, a, TODAY);
+  setGroup(left, "", 200);
+  is(mergeStates(a, left, TODAY).settings.group, "", "leaving later wins over the older join");
+  is(mergeStates(left, a, TODAY).settings.group, "", "whichever side is merged into which");
+  setGroup(a, "GHJKMN", 300);
+  is(mergeStates(left, a, TODAY).settings.group, "GHJKMN", "and joining again later wins over leaving");
+  setGroup(a, "ABC0EF", 400);
+  is(a.settings.group, "GHJKMN", "something that cannot be a code changes nothing");
+  is(clean({ settings: { group: "<script>" } }).settings.group, "", "nor does one from storage");
+}
+
+// --- extras paid on two devices -----------------------------------------------
+{
+  const dayOf = (by, extras = {}) => ({ lessons: [], badges: [], by, extras });
+  // Both offline on the same day, both reach the goal and finish a clean daily round.
+  const a = clean({ version: 2, device: "dA", log: { "2026-11": { "28": dayOf({ dA: { answered: 15, right: 15, points: 150 } },
+                                                                          { goal: 30, "round:due": 25 }) } } });
+  const b = clean({ version: 2, device: "dB", log: { "2026-11": { "28": dayOf({ dB: { answered: 16, right: 16, points: 160 } },
+                                                                          { goal: 30, "round:due": 25 }) } } });
+  const m = mergeStates(a, b, TODAY);
+  is(m.log["2026-11"]["28"].points, 150 + 160 + 30 + 25, "a goal and a round paid on both devices count once");
+  is(mergeStates(m, a, TODAY).log["2026-11"]["28"].points, 365, "and merging again changes nothing");
+
+  // The same question reaches the top on two devices, on different days.
+  const c = clean({ version: 2, device: "dA", log: { "2026-11": { "20": dayOf({ dA: { answered: 5, right: 5, points: 50 } }, { "top:k": 20 }) } } });
+  const d = clean({ version: 2, device: "dB", log: { "2026-11": { "22": dayOf({ dB: { answered: 5, right: 5, points: 50 } }, { "top:k": 20 }) } } });
+  const cd = mergeStates(c, d, TODAY);
+  is(cd.points, 50 + 50 + 20, "a top-level extra counts once, whichever device paid it");
+  is(cd.log["2026-11"]["20"].points, 70, "on the earlier day");
+
+  // The earlier day is full: counting it there would swallow it.
+  const e = clean({ version: 2, device: "dA", log: { "2026-11": {
+    "20": dayOf({ dA: { answered: 100, right: 100, points: DAILY_MAX } }, { "top:k": 20 }) } } });
+  const f = clean({ version: 2, device: "dB", log: { "2026-11": {
+    "20": dayOf({ dB: { answered: 0, right: 0, points: 0 } }),
+    "22": dayOf({ dB: { answered: 5, right: 5, points: 50 } }, { "top:k": 20 }) } } });
+  const ef = mergeStates(e, f, TODAY);
+  is(ef.points, DAILY_MAX + 70, "it counts on the first day that had room, so no total goes down");
+  ok(ef.points >= Math.max(e.points, f.points), "neither device's total is lowered");
+  is(mergeStates(f, e, TODAY).points, ef.points, "whichever side is merged into which");
 }
 
 // --- the property that matters, on random pairs ------------------------------
@@ -368,6 +444,7 @@ const answerRight = (state, day, n, prefix) => {
   const pick = list => list[Math.floor(rnd() * list.length)];
   const day = () => `2026-11-${String(10 + Math.floor(rnd() * 20)).padStart(2, "0")}`;
   const DEVICES = ["dA", "dB", "dC"];
+  const EXTRAS = [["goal", 30], ["round:due", 25], ["round:3083:u1", 25], ["top:u1-1", 20], ["top:u2-3", 20]];
 
   const someState = () => {
     const raw = rnd() < 0.3
@@ -392,7 +469,10 @@ const answerRight = (state, day, n, prefix) => {
         const tally = () => ({ answered: Math.floor(rnd() * 40), right: Math.floor(rnd() * 40),
                                points: Math.floor(rnd() * 300) });
         if (raw.version === 1) Object.assign(entry, tally());
-        else entry.by = Object.fromEntries(DEVICES.filter(() => rnd() < 0.5).map(dev => [dev, tally()]));
+        else {
+          entry.by = Object.fromEntries(DEVICES.filter(() => rnd() < 0.5).map(dev => [dev, tally()]));
+          entry.extras = Object.fromEntries(EXTRAS.filter(() => rnd() < 0.3).map(([id, p]) => [id, p]));
+        }
         raw.log["2026-11"][String(10 + d)] = entry;
       }
     }
@@ -439,6 +519,23 @@ const answerRight = (state, day, n, prefix) => {
       for (const side of [a, b]) {
         const e = side.log["2026-11"]?.[d];
         if (e && m.log["2026-11"][d].answered < e.answered) complain(`day ${d} lost answers`);
+      }
+    }
+    // Every extra either side paid is still marked, and a top-level extra
+    // counts on one day only, however many devices paid it.
+    for (const side of [a, b]) {
+      for (const [d, e] of Object.entries(side.log["2026-11"] ?? {})) {
+        for (const id of Object.keys(e.extras ?? {})) {
+          if (!(id in (m.log["2026-11"][d].extras ?? {}))) complain(`extra ${id} on ${d} lost`);
+        }
+      }
+    }
+    for (const id of ["top:u1-1", "top:u2-3"]) {
+      const marked = Object.keys(m.log["2026-11"] ?? {}).filter(d => id in (m.log["2026-11"][d].extras ?? {})).sort();
+      if (marked.length > 1) {
+        const without = clean(JSON.parse(JSON.stringify(m)));
+        for (const d of marked.slice(1)) delete without.log["2026-11"][d].extras[id];
+        if (clean(without).points !== m.points) complain(`${id} paid more than once`);
       }
     }
     for (const id of [...removedIds(a), ...removedIds(b)]) {

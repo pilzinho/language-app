@@ -13,8 +13,12 @@ export const SETTLED = 4;
 
 export const TOP_LEVEL = INTERVALS.length - 1;
 
-/** Points stop accruing beyond this in a day, so a marathon cannot buy a streak. */
-export const DAILY_MAX = 600;
+/**
+ * Points stop accruing beyond this in a day, so a marathon cannot buy a streak.
+ * 1000 since 0.6.0 (was 600): with the extras, 600 came after half an hour,
+ * and two keen members of a group sat level at the top of every week.
+ */
+export const DAILY_MAX = 1000;
 
 /** Reaching this counts the day as practised. */
 export const DAILY_GOAL = 150;
@@ -84,6 +88,14 @@ export function answer(record, correct, today, rand = Math.random) {
   next.dueAt = addDays(today, Math.max(1, days + shift));
   return next;
 }
+
+/**
+ * Whether an answer carried a question to the top level just now. Only the
+ * step onto the top counts: a question already there and answered right
+ * again did not get anywhere.
+ */
+export const reachesTop = (before, after) =>
+  (before?.level ?? 0) < TOP_LEVEL && (after?.level ?? 0) === TOP_LEVEL;
 
 export const isDue = (record, today) =>
   !!record && record.seen > 0 && (!record.dueAt || record.dueAt <= today);

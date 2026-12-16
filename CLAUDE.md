@@ -73,7 +73,16 @@ node tools/test-merge.mjs      # putting two devices' progress back together
 node tools/test-run.mjs        # what a round is made of, over sixty days
 node tools/test-firebase.mjs   # an app opened offline still connects once it is back online
 node tools/check-cache.mjs     # the service worker's precache list vs. what the app loads
+node tools/test-board.mjs      # weeks, points per day, places and what a group sees
 ```
+
+The Firestore rules are tested against the emulator, which needs Java:
+
+```
+firebase emulators:exec --only firestore --project demo-language-app "node tools/test-rules.mjs"
+```
+
+Run it before every deploy of `firestore.rules`.
 
 A new or renamed module also goes into `PRECACHE` in `sw.js`;
 `check-cache.mjs` fails until it does.

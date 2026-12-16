@@ -3,8 +3,8 @@
 // This module decides *what* is asked and *what an answer means*; it never
 // touches the page. The view renders it and hands the answers back here.
 
-import { drawRound, answer as reschedule, blank, dayOf, isDue, DAILY_GOAL } from "./scheduler.js";
-import { scoreAnswer, logDay } from "./state.js";
+import { drawRound, answer as reschedule, blank, dayOf, isDue, reachesTop, DAILY_GOAL } from "./scheduler.js";
+import { scoreAnswer, logDay, payExtra, EXTRA_ROUND, EXTRA_TOP, EXTRA_GOAL, ROUND_EXTRA_MIN } from "./state.js";
 import { currentStreak } from "./history.js";
 import { badgeFor, hasRead, markedItems } from "./progress.js";
 import { check, same } from "./answers.js";
@@ -99,7 +99,9 @@ export function dueRound(state, lessons, today = dayOf(), limit = 20) {
 }
 
 /**
- * Records one answer: the schedule, the points, the day's tally.
+ * Records one answer: the schedule, the points, the day's tally, and the
+ * extra for a question that has just reached the top level. `top` is what
+ * that extra paid, kept apart from `earned` so the round's end can name it.
  *
  * `schedule` is false for a second attempt within the same round. The schedule
  * should say whether the question was known when it was asked; a repeat two
@@ -111,14 +113,17 @@ export function record(state, { lesson, exercise, item }, response, today = dayO
                        { schedule = true } = {}) {
   const correct = check(exercise, item, response);
 
+  let reached = false;
   if (schedule) {
     const before = state.questions[item.key] ?? blank();
     state.questions[item.key] = reschedule(before, correct, today);
+    reached = reachesTop(before, state.questions[item.key]);
   }
   const earned = scoreAnswer(state, item.key, correct, today, { firstTry: schedule });
+  const top = reached ? payExtra(state, `top:${item.key}`, EXTRA_TOP, today) : 0;
   logDay(state, { lessonId: lesson.id }, today);
 
-  return { correct, earned };
+  return { correct, earned, top };
 }
 
 /**
@@ -164,19 +169,61 @@ export function retryCount(run) {
 }
 
 /**
- * Closes a round: the streak, the badge, the line in the day's log.
- * Done once at the end rather than per answer, because a badge announced in
- * the middle of a round would interrupt the only thing the screen is for.
+ * Which round-extra a round can earn, as the mark's name, or null.
  *
- * `earned` is what this round paid. The goal counts as reached *by this
- * round* only if the day stood below it before the round began: the fifth
- * round of a day is not a celebration of something done in the first.
+ *   exercise  one exercise practised on its own: once per exercise and day
+ *   due       what is due, mixed: once a day for the home screen's round
+ *             across every lesson, and once a day for each lesson's own,
+ *             so neither takes the other's extra
+ *   marked    bookmarked questions: never, or a learner could bookmark an
+ *             easy question and collect the extra on it all day
+ *   single    one saved question practised again: never
+ *
+ * Anything else, a round nobody said the kind of included, pays nothing.
  */
-export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
+export function roundExtraId({ kind, lessonId, exerciseId } = {}) {
+  if (kind === "exercise" && lessonId != null && exerciseId) return `round:${lessonId}:${exerciseId}`;
+  if (kind === "due") return lessonId != null ? `round:due:${lessonId}` : "round:due";
+  return null;
+}
+
+/**
+ * Closes a round: the extras, the streak, the badge, the line in the day's
+ * log. Done once at the end rather than per answer, because a badge announced
+ * in the middle of a round would interrupt the only thing the screen is for.
+ *
+ * `earned` is what this round paid before its end, answers and top-level
+ * extras together. The goal counts as reached *by this round* only if the day
+ * stood below it before the round began: the fifth round of a day is not a
+ * celebration of something done in the first.
+ *
+ * `round` describes the round for its extra: `{ kind, lessonId, exerciseId,
+ * size, clean }`. Clean means every question was right on its first try, so
+ * "Versuch's nochmal" never came up.
+ *
+ * `extras` in the result lists what the end paid, in the order the screen
+ * shows it: `{ kind: "round" | "goal", points }`.
+ */
+export function finish(state, lessons, today = dayOf(), { earned = 0, round = null } = {}) {
+  const startedAt = state.day.date === today ? state.day.points - earned : 0;
+  const extras = [];
+
+  const roundId = round?.clean && round.size >= ROUND_EXTRA_MIN ? roundExtraId(round) : null;
+  if (roundId) {
+    const points = payExtra(state, roundId, EXTRA_ROUND, today);
+    if (points) extras.push({ kind: "round", points });
+  }
+  // Paid at the end of the round that reaches the goal, or of the next one
+  // if the app was closed in between: the mark says whether it has been.
+  if (state.day.points >= DAILY_GOAL) {
+    const points = payExtra(state, "goal", EXTRA_GOAL, today);
+    if (points) extras.push({ kind: "goal", points });
+  }
+
   // The streak is for days of real work, not for opening the app: it is read
   // from the days on which the goal was reached.
   const reached = state.day.points >= DAILY_GOAL;
-  const reachedNow = reached && state.day.points - earned < DAILY_GOAL;
+  const reachedNow = reached && startedAt < DAILY_GOAL;
   const earnedBadges = [];
 
   for (const lesson of lessons) {
@@ -188,7 +235,7 @@ export function finish(state, lessons, today = dayOf(), { earned = 0 } = {}) {
     }
   }
 
-  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached, reachedNow };
+  return { streak: currentStreak(state.log, today), badges: earnedBadges, reached, reachedNow, extras };
 }
 
 const BADGES = ["bronze", "silver", "gold"];

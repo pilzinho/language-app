@@ -97,6 +97,29 @@ is(await cloud.start(options), true, "and start() again is a no-op that says it 
 is(calls.imports, importsAfter, "no further loads");
 is(calls.initializeApp, 1, "and still one Firebase");
 
+// --- signing in without an email address --------------------------------------
+is(cloud.signInAddress(" mia.k ", true), "mia.k@example.com", "a user name becomes an address nobody owns");
+is(cloud.accountLabel("sofia.b@example.com"), "sofia.b", "a user name account is shown by its user name");
+is(cloud.accountLabel("ferdi@example.org"), "ferdi@example.org", "an address is shown as it is");
+is(cloud.accountLabel(null), "", "no address, no label");
+is(cloud.signInAddress("Mia-K", true), "mia-k@example.com", "capitals are taken as small letters");
+is(cloud.signInAddress("mia k", true), null, "a space is not allowed");
+is(cloud.signInAddress("mia_k", true), null, "nor an underscore");
+is(cloud.signInAddress("ferdi@example.org", true), "ferdi@example.org", "with an @ it is an address, switch or not");
+is(cloud.signInAddress(" Mia@Example.org ", false), "Mia@Example.org", "an address is only trimmed");
+
+is(cloud.suggestUserName("Mia"), "mia", "a first name, in small letters");
+is(cloud.suggestUserName("Zoë"), "zoe", "accents dropped");
+is(cloud.suggestUserName("Jürgen Öztürk"), "juergen-oeztuerk", "umlauts written out, a space as a dash");
+is(cloud.suggestUserName("  Anna  Lena "), "anna-lena", "spaces trimmed and joined");
+is(cloud.suggestUserName("Groß"), "gross", "ß as ss");
+is(cloud.suggestUserName("Mia 🦊!"), "mia", "what cannot be in a user name is left out");
+is(cloud.suggestUserName(""), "", "no name, no suggestion");
+for (const name of ["Mia", "Zoë", "Jürgen Öztürk", "Anna-Lena", "Mia 🦊!", "Ángel"]) {
+  const suggested = cloud.suggestUserName(name);
+  is(cloud.signInAddress(suggested, true), `${suggested}@example.com`, `"${name}" gives a user name that signs in`);
+}
+
 if (failed) {
   console.error(`${failed} of ${ran} checks failed`);
   process.exit(1);

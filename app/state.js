@@ -4,6 +4,7 @@
 
 import { dayOf, addDays, DAILY_MAX, DAILY_GOAL } from "./scheduler.js";
 import { AVATARS, DEFAULT_AVATAR } from "./avatars.js";
+import { readCode } from "./board.js";
 
 // 2: the day's counts are kept per device, the streak is read from the log,
 //    deletions leave a mark, and settings carry the time they were changed.
@@ -51,13 +52,19 @@ export const empty = () => ({
               showEnglish: false,
               nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0,
               showEnglishAt: 0,
+              // The leaderboard group's code, "" for none. A choice like the
+              // others: leaving on one device takes the other device out too.
+              group: "", groupAt: 0,
               // When the welcome screen was first closed; 0 = not yet. Not a
               // choice but a fact, so it is never set back: once seen on any
               // device, it is seen on all of them.
               welcomedAt: 0 },
   // "2026-11" -> { "29": { answered, right, points, lessons, badges, goal,
-  //                        by: { <device>: { answered, right, points } } } }
-  // The totals are derived from `by`; `by` is what is stored and merged.
+  //                        by: { <device>: { answered, right, points } },
+  //                        extras: { "goal": 30, "round:3083:u2": 25, "top:<key>": 20 } } }
+  // The totals are derived from `by` and `extras`; those two are what is
+  // stored and merged. An extra is a mark, not a device's count: two devices
+  // that both pay the day's goal leave one mark, and it is paid once.
   log: {},
   // When the points were last set back to nothing (ms; 0 = never). A copy
   // from before it loses its points, days and best rounds when merged.
@@ -69,6 +76,18 @@ const count = value => Math.max(0, Math.trunc(Number(value)) || 0);
 const stamp = value => (Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0);
 const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const strings = list => (Array.isArray(list) ? [...new Set(list.filter(x => typeof x === "string" || typeof x === "number").map(String))] : []);
+
+/** What a mark in `extras` may be called. */
+const EXTRA_ID = /^(goal|round:[^\s]{1,80}|top:[^\s]{1,120})$/;
+
+function cleanExtras(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [id, points] of Object.entries(raw)) {
+    if (EXTRA_ID.test(id)) out[id] = Math.min(count(points), EXTRA_MAX);
+  }
+  return out;
+}
 
 function cleanTally(raw) {
   return { answered: count(raw?.answered), right: count(raw?.right), points: count(raw?.points) };
@@ -91,7 +110,7 @@ function cleanLogDay(raw) {
   }
   return { answered: 0, right: 0, points: 0,
            lessons: strings(raw.lessons), badges: strings(raw.badges),
-           goal: raw.goal === true, by };
+           goal: raw.goal === true, by, extras: cleanExtras(raw.extras) };
 }
 
 function cleanLog(raw) {
@@ -209,6 +228,8 @@ export function clean(raw) {
       autoCheckAt: stamp(raw.settings.autoCheckAt),
       autoNextAt: stamp(raw.settings.autoNextAt),
       showEnglishAt: stamp(raw.settings.showEnglishAt),
+      group: readCode(raw.settings.group) ?? "",
+      groupAt: stamp(raw.settings.groupAt),
       // A copy from before 0.4.0 has none, so everyone sees the welcome once.
       welcomedAt: stamp(raw.settings.welcomedAt)
     };
@@ -271,7 +292,7 @@ export function resetPoints(state, at = Date.now()) {
 export function dayEntry(state, day) {
   const month = (state.log[day.slice(0, 7)] ??= {});
   return (month[day.slice(8)] ??= {
-    answered: 0, right: 0, points: 0, lessons: [], badges: [], goal: false, by: {}
+    answered: 0, right: 0, points: 0, lessons: [], badges: [], goal: false, by: {}, extras: {}
   });
 }
 
@@ -281,13 +302,16 @@ export function dayEntry(state, day) {
  * whole, so two devices together cannot pay more than one day's maximum.
  */
 export function settle(state) {
+  const topAt = topDays(state.log);
   let sum = 0;
-  for (const days of Object.values(state.log)) {
-    for (const entry of Object.values(days)) {
+  for (const [month, days] of Object.entries(state.log)) {
+    for (const [dayNo, entry] of Object.entries(days)) {
+      const day = `${month}-${dayNo}`;
       const tallies = Object.values(entry.by ?? {});
       entry.answered = tallies.reduce((n, x) => n + x.answered, 0);
       entry.right = tallies.reduce((n, x) => n + x.right, 0);
-      entry.points = Math.min(DAILY_MAX, tallies.reduce((n, x) => n + x.points, 0));
+      entry.points = Math.min(DAILY_MAX,
+        tallies.reduce((n, x) => n + x.points, 0) + extrasOf(entry, day, topAt));
       if (entry.points >= DAILY_GOAL) entry.goal = true;
       sum += entry.points;
     }
@@ -298,6 +322,44 @@ export function settle(state) {
   state.day.answered = today?.answered ?? 0;
   state.day.right = today?.right ?? 0;
   return state;
+}
+
+/**
+ * The day each question's top-level extra counts on. Two devices offline may
+ * each pay it, on different days; after a merge both marks are there and only
+ * one may count. It counts on the earliest of those days that had room for
+ * it under DAILY_MAX — the day it was actually paid on, as far as can be told
+ * — so the merge never turns a paid extra into one swallowed by a full day.
+ * Room is judged without any top-level marks, so the choice for one question
+ * does not depend on the choice for another, nor on the order of the log.
+ */
+function topDays(log) {
+  const marked = {};    // id -> [{ day, room }]
+  for (const [month, days] of Object.entries(log)) {
+    for (const [dayNo, entry] of Object.entries(days)) {
+      const ids = Object.keys(entry.extras ?? {}).filter(id => id.startsWith("top:"));
+      if (!ids.length) continue;
+      const base = Object.values(entry.by ?? {}).reduce((n, x) => n + x.points, 0) +
+        Object.entries(entry.extras).reduce((n, [id, p]) => n + (id.startsWith("top:") ? 0 : p), 0);
+      for (const id of ids) (marked[id] ??= []).push({ day: `${month}-${dayNo}`, room: base < DAILY_MAX });
+    }
+  }
+  const at = {};
+  for (const [id, list] of Object.entries(marked)) {
+    list.sort((a, b) => (a.day < b.day ? -1 : 1));
+    at[id] = (list.find(x => x.room) ?? list[0]).day;
+  }
+  return at;
+}
+
+/** What a day's extras add up to, a top-level mark only on the day it counts. */
+function extrasOf(entry, day, topAt) {
+  let sum = 0;
+  for (const [id, points] of Object.entries(entry.extras ?? {})) {
+    if (id.startsWith("top:") && topAt[id] !== day) continue;
+    sum += points;
+  }
+  return sum;
 }
 
 /** Rolls the day over if the stored one is not today. Mutates and returns state. */
@@ -311,6 +373,38 @@ export function startDay(state, today = dayOf()) {
 /** Points for a right answer: the first try pays in full, a second try half. */
 export const POINTS_FIRST_TRY = 10;
 export const POINTS_RETRY = 5;
+
+/** Extras ("Extrapunkte"), each with how often it may be paid. */
+export const EXTRA_ROUND = 25;     // a round without a mistake: once per exercise and day
+export const EXTRA_TOP = 20;       // a question brought to the top level: once per question, ever
+export const EXTRA_GOAL = 30;      // the day's goal reached: once a day
+/** A round needs at least this many questions to pay its extra. */
+export const ROUND_EXTRA_MIN = 5;
+/** No mark is worth more than this, whatever a stored copy claims. */
+const EXTRA_MAX = 50;
+
+/** Whether a mark is already there: today for most, on any day for a top-level one. */
+export function hasExtra(state, id, today = dayOf()) {
+  if (id.startsWith("top:")) {
+    return Object.values(state.log).some(days => Object.values(days).some(e => id in (e.extras ?? {})));
+  }
+  return id in (state.log[today.slice(0, 7)]?.[today.slice(8)]?.extras ?? {});
+}
+
+/**
+ * Pays an extra, once, and returns what it added to the day: less than its
+ * value when the day was near DAILY_MAX, nothing when the day is full or it
+ * was paid before. A full day records no mark, so nothing is used up for
+ * nothing. Extras count towards DAILY_MAX like any other point.
+ */
+export function payExtra(state, id, points, today = dayOf()) {
+  startDay(state, today);
+  if (!EXTRA_ID.test(id) || hasExtra(state, id, today) || state.day.points >= DAILY_MAX) return 0;
+  const before = state.day.points;
+  dayEntry(state, today).extras[id] = points;
+  settle(state);
+  return state.day.points - before;
+}
 
 /**
  * Records one answer and the points it earned. A question pays once a day, so
@@ -406,10 +500,25 @@ export function removeQuestion(state, id, now = Date.now()) {
   return state;
 }
 
-/** Settings remember when each was changed, so the newer choice travels. */
+/**
+ * Settings remember when each was changed, so the newer choice travels.
+ * A name, once given, can change but not go back to nothing: the group's
+ * list shows it, and without one the learner would drop out of it.
+ */
 export function setName(state, name, now = Date.now()) {
-  state.settings.name = String(name).slice(0, 40);
+  const next = String(name).trim().slice(0, 40);
+  if (!next && state.settings.name) return state;
+  state.settings.name = next;
   state.settings.nameAt = now;
+  return state;
+}
+
+/** Joins a group by its code, or leaves with "". A code that cannot be one is ignored. */
+export function setGroup(state, code, now = Date.now()) {
+  const group = code ? readCode(code) : "";
+  if (group == null) return state;
+  state.settings.group = group;
+  state.settings.groupAt = now;
   return state;
 }
 
@@ -465,6 +574,10 @@ export const localStore = {
   owner() { return readJson(`${KEY}:owner`); },
   setOwner(uid) { return writeJson(`${KEY}:owner`, uid ?? null); },
   setAside(uid, state) { return writeJson(`${KEY}:aside:${uid}`, state); },
+  /** Whether some account's progress is set aside here: someone logged out. */
+  hasAside() {
+    try { return Object.keys(localStorage).some(key => key.startsWith(`${KEY}:aside:`)); } catch { return false; }
+  },
   takeBack(uid) {
     const kept = readJson(`${KEY}:aside:${uid}`);
     try { localStorage.removeItem(`${KEY}:aside:${uid}`); } catch { /* nothing to remove */ }

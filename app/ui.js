@@ -2,7 +2,7 @@
 // strings. Nothing here knows about lessons or progress.
 
 import { t } from "./text.js";
-import { avatarPath } from "./avatars.js";
+import { AVATARS, avatarPath } from "./avatars.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -12,6 +12,15 @@ const SVG = "http://www.w3.org/2000/svg";
  * square, like a thumb, is part of the figure.
  */
 export function avatar(id, size, alt = "") {
+  // None chosen yet: an outline figure in a dim circle, the same size.
+  if (!AVATARS.includes(id)) {
+    return svgEl("svg", { class: "avatar-img avatar-none", viewBox: "0 0 48 48",
+                          width: size, height: size, role: alt ? "img" : null,
+                          "aria-label": alt || null, "aria-hidden": alt ? null : "true" },
+      svgEl("circle", { cx: 24, cy: 24, r: 23, class: "avatar-none-ground" }),
+      svgEl("circle", { cx: 24, cy: 19, r: 7.5, class: "avatar-none-line" }),
+      svgEl("path", { d: "M10.5 39.5c2.2-7.2 7.4-11 13.5-11s11.3 3.8 13.5 11", class: "avatar-none-line" }));
+  }
   return el("img", { class: "avatar-img", src: avatarPath(id), alt,
                      width: String(size), height: String(size), decoding: "async" });
 }

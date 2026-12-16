@@ -69,7 +69,7 @@ function dayFacts({ reachedGoal, dayPoints, dailyGoal, streak }) {
 
 export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
   const { right, total, earned, streak, badges, reachedGoal, reachedGoalNow, isBest,
-          dayPoints, dailyGoal } = round;
+          dayPoints, dailyGoal, extras = [] } = round;
 
   const headline = badges.length
     ? { text: t.newBadge, mark: medal(badges[0].badge, 26), celebrate: true }
@@ -106,7 +106,13 @@ export function roundDone({ round, again, againLabel, onwards, onwardsLabel }) {
 
         scoreRing(right, total, headline.celebrate),
 
-        el("p", { class: "done-points" }, `+${earned}`)),
+        el("div", { class: "done-pay" },
+          el("p", { class: "done-points" }, `+${earned}`),
+          // What of that the extras paid, named, so a +25 is not a mystery.
+          extras.length
+            ? el("p", { class: "done-extras" }, extras.map(x => t.extraLine(x.points,
+                x.kind === "round" ? t.extraRound : x.kind === "goal" ? t.extraGoal : t.extraTop(x.count))).join(" · "))
+            : null)),
 
       dayFacts({ reachedGoal, dayPoints, dailyGoal, streak })),
 

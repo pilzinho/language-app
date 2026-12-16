@@ -5,7 +5,8 @@ import { el, clear, icon, announce } from "./ui.js";
 import { t } from "./text.js";
 import { load, save, clean, startDay, rememberDue, markRead, isReminded, toggleReminder, liveQuestions,
          addQuestion, editQuestion, removeQuestion, setName, setAccent, setAvatar,
-         setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, localStore } from "./state.js";
+         setAutoCheck, setAutoNext, setShowEnglish, setWelcomed, setGroup, localStore } from "./state.js";
+import { rank, rival, publicEntry, publicName, readCode } from "./board.js";
 import { dayOf, DAILY_GOAL } from "./scheduler.js";
 import { solutionOf, modeOf, isComplete, checksItself } from "./answers.js";
 import { dayRound, lessonStatus, hasRead, markKey, markedItems, chapterMarkKey, markedChapters } from "./progress.js";
@@ -19,6 +20,7 @@ import { roundDone } from "./views/round-done.js";
 import { history } from "./views/history.js";
 import { account, glossary, help, changes } from "./views/account.js";
 import { welcome } from "./views/welcome.js";
+import { boardPage, boardSheet } from "./views/leaderboard.js";
 import * as cloud from "./firebase.js";
 import { mergeStates } from "./merge.js";
 import * as pwa from "./pwa.js";
@@ -35,17 +37,23 @@ const app = {
   run: null,       // the round in progress, or null
   tab: "calendar",
   month: null,     // which month the calendar shows; set on first open
-  form: { email: "", password: "", busy: false, error: null },
+  form: { email: "", password: "", busy: false, error: null, noEmail: false },
+  // The group's public documents as last read, and when. Not part of the
+  // state: it is other people's, and read again rather than kept.
+  board: { code: null, members: null, at: 0, loading: false, offline: false },
+  boardView: "week",
+  boardOpened: false,
+  groupForm: { code: "", busy: false, error: null },
 };
 
 /** Everything that changes the state goes through here, so saving is not forgotten. */
-export function update(change) {
+export function update(change, { redraw = true } = {}) {
   change(app.state);
   save(app.state);
   // Firebase gathers these up: a round of ten questions is one write.
   cloud.push();
   applyAccent();
-  render();
+  if (redraw) render();
 }
 
 const hashOf = () => location.hash.replace(/^#\/?/, "");
@@ -77,6 +85,7 @@ function render() {
       state: app.state,
       profileLocked: profileLocked(),
       offerAccount: cloud.state.available !== false && !cloud.state.user,
+      loggedOut: !cloud.state.user && localStore.hasAside(),
       onAvatar: id => update(state => setAvatar(state, id)),
       onStart: () => update(state => setWelcomed(state)),
       // Seen counts here too: whoever chose the account has met the app.
@@ -91,13 +100,35 @@ function render() {
   if (name === "") {
     rememberDue(app.state, dayRound(app.state, app.lessons).due);
     save(app.state);
-    root.append(lessonList({
-      state: app.state,
-      lessons: app.lessons,
-      filter: app.filter,
-      onFilter: id => { app.filter = id; render(); },
-      updateReady: pwa.updateReady()
-    }));
+    loadBoard();
+    root.append(home());
+    return;
+  }
+
+  // The leaderboard as a sheet over the home screen.
+  if (name === "board") {
+    readBoardOnOpen();
+    root.append(sheetOfBoard(home(), "#/"));
+    return;
+  }
+
+  if (name === "account" && rest[0] === "board") {
+    const page = () => boardPage({
+      signedIn: !!cloud.state.user,
+      hasName: !!publicName(app.state.settings.name),
+      group: app.state.settings.group,
+      form: app.groupForm,
+      onCode: value => { app.groupForm.code = value; },
+      onJoin: () => joinGroup(app.groupForm.code),
+      onCreate: createGroup,
+      onLeave: leaveGroup
+    });
+    if (rest[1] === "list" && app.state.settings.group) {
+      readBoardOnOpen();
+      root.append(sheetOfBoard(page(), "#/account/board"));
+    } else {
+      root.append(page());
+    }
     return;
   }
 
@@ -122,7 +153,10 @@ function render() {
       // that last synced it, and so do name, avatar and colour. Changing them
       // here would change that account, not the person about to sign in.
       profileLocked: profileLocked(),
-      onName: value => update(state => setName(state, value)),
+      // No redraw: the field already shows the name, and the change fires as
+      // the field loses focus, which is when a finger is already pressing the
+      // next control. Redrawing then swaps that control out and the tap is lost.
+      onName: value => update(state => setName(state, value), { redraw: false }),
       onAvatar: id => update(state => setAvatar(state, id)),
       onAccent: id => update(state => setAccent(state, id)),
       onAutoCheck: on => update(state => setAutoCheck(state, on)),
@@ -130,11 +164,24 @@ function render() {
       onShowEnglish: on => update(state => setShowEnglish(state, on)),
       // Typing does not redraw: the caret would jump and the password field
       // would lose what is in it.
-      onForm: patch => Object.assign(app.form, patch),
-      onSignUp: () => enter(cloud.signUp, t.signUpFailed),
-      onSignIn: () => enter(cloud.signIn, t.signInFailed),
-      onSignOut: async () => { await cloud.signOutNow(); render(); },
+      // Except the switch for signing in without an email address, which
+      // changes the field.
+      // Turned on with the field empty, it suggests a user name from the first name.
+      onForm: (patch, { redraw = false } = {}) => {
+        Object.assign(app.form, patch);
+        if (patch.noEmail && !app.form.email.trim()) app.form.email = cloud.suggestUserName(app.state.settings.name);
+        if (redraw) render();
+      },
+      onSignUp: () => enter(cloud.signUp),
+      onSignIn: () => enter(cloud.signIn, { signingIn: true }),
+      onSignOut: async () => {
+        if (!confirm(t.confirmSignOut)) return;
+        await cloud.signOutNow();
+        location.hash = "#/";
+        render();
+      },
       onUpdate: pwa.updateReady() ? pwa.applyUpdate : null,
+      group: app.state.settings.group,
       onDelete: async () => {
         if (!confirm(t.confirmDelete)) return;
         await cloud.deleteAccount();
@@ -189,7 +236,7 @@ function render() {
   }
 
   if (name === "round") {
-    startRun(() => dueRound(app.state, app.lessons), "#/");
+    startRun(() => dueRound(app.state, app.lessons), "#/", { kind: "due" });
     root.append(runView());
     return;
   }
@@ -232,7 +279,7 @@ function lessonRoute(lesson, rest) {
   if (part === "marked" && arg === "run") {
     const list = `#/lesson/${lesson.id}/marked`;
     startRun(() => markedRound(app.state, lesson), list,
-             { mixed: true, after: { href: list, label: t.backToMarked } });
+             { mixed: true, kind: "marked", after: { href: list, label: t.backToMarked } });
     return runView();
   }
 
@@ -241,7 +288,7 @@ function lessonRoute(lesson, rest) {
     const found = markedItems(app.state, lesson).find(({ item }) => item.key === decodeURIComponent(arg));
     if (!found) { location.replace(list); return el("div"); }
     startRun(() => singleRound(lesson, found.exercise, found.item), list,
-             { mixed: true, after: { href: list, label: t.backToMarked, direct: true } });
+             { mixed: true, kind: "marked", after: { href: list, label: t.backToMarked, direct: true } });
     return runView();
   }
 
@@ -282,7 +329,7 @@ function lessonRoute(lesson, rest) {
     if (sub === "run") {
       if (!item) return null;
       startRun(() => singleRound(lesson, exercise, item), list,
-               { mixed: true, after: { href: list, label: t.backToMyQuestions, direct: true } });
+               { mixed: true, kind: "single", after: { href: list, label: t.backToMyQuestions, direct: true } });
       return runView();
     }
 
@@ -322,7 +369,8 @@ function lessonRoute(lesson, rest) {
     if (arg && !exercise) return null;
     startRun(
       () => exercise ? exerciseRound(app.state, lesson, exercise) : dueRound(app.state, [lesson]),
-      `#/lesson/${lesson.id}/exercises`
+      `#/lesson/${lesson.id}/exercises`,
+      exercise ? { kind: "exercise", lessonId: lesson.id, exerciseId: exercise.id } : { kind: "due", lessonId: lesson.id }
     );
     return runView();
   }
@@ -370,10 +418,50 @@ function lessonRoute(lesson, rest) {
  * else: the same two fields, the same busy flag, the same place for the
  * message when it fails.
  */
-async function enter(call, failedLabel) {
-  const { email, password } = app.form;
+/**
+ * What a failed sign-up or sign-in says, in words: Firebase's codes are for
+ * the console (firebase.js logs them). Firebase does not say which of name
+ * and password was wrong, nor whether the account exists; the older SDKs'
+ * codes mean the same.
+ */
+function authErrorText(code, asName) {
+  if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(code)) {
+    return t.wrongSignIn(asName);
+  }
+  if (code === "auth/email-already-in-use") return asName ? t.userNameTaken : t.emailTaken;
+  if (code === "auth/missing-password" || code === "auth/missing-email") {
+    return asName ? t.needUserNameAndPassword : t.needEmailAndPassword;
+  }
+  return {
+    "auth/weak-password": t.passwordTooShort,
+    "auth/password-does-not-meet-requirements": t.passwordTooShort,
+    "auth/invalid-email": t.emailInvalid,
+    "auth/too-many-requests": t.tooManyTries,
+    "auth/network-request-failed": t.groupOffline,
+    "auth/user-disabled": t.accountDisabled
+  }[code] ?? t.authFailed;
+}
+
+async function enter(call, { signingIn = false } = {}) {
+  const { email, password, noEmail } = app.form;
   if (!email.trim() || !password) {
-    app.form.error = t.needEmailAndPassword;
+    app.form.error = noEmail ? t.needUserNameAndPassword : t.needEmailAndPassword;
+    render();
+    return;
+  }
+  // Without an @ it cannot be an address. Logging in, it is taken as the user
+  // name it must be, switch or not; a new account is not guessed at, since it
+  // may be an address typed wrong.
+  const noAt = !email.includes("@");
+  if (noAt && !noEmail && !signingIn) {
+    app.form.error = t.notAnEmail;
+    render();
+    return;
+  }
+  const asName = noEmail || noAt;
+  const address = cloud.signInAddress(email, asName);
+  if (!address) {
+    app.form.error = t.userNameInvalid;
     render();
     return;
   }
@@ -381,13 +469,150 @@ async function enter(call, failedLabel) {
   app.form.error = null;
   render();
 
-  const done = await call(email.trim(), password);
+  const done = await call(address, password);
   app.form.busy = false;
   if (done) {
-    app.form = { email: "", password: "", busy: false, error: null };
+    app.form = { email: "", password: "", busy: false, error: null, noEmail };
   } else {
-    app.form.error = `${failedLabel}: ${cloud.state.error?.message ?? "?"}`;
+    app.form.error = authErrorText(cloud.state.error?.message, asName);
   }
+  render();
+}
+
+// --- the leaderboard ------------------------------------------------------------
+
+/** The home screen, also drawn behind the leaderboard sheet. */
+function home() {
+  return lessonList({
+    state: app.state,
+    lessons: app.lessons,
+    filter: app.filter,
+    onFilter: id => { app.filter = id; render(); },
+    updateReady: pwa.updateReady(),
+    standing: homeStanding()
+  });
+}
+
+/**
+ * The rows of the leaderboard for one view. The learner's own row is made
+ * from this device's state rather than read back: it is newer than what was
+ * last written, and the screen should agree with the points just earned.
+ */
+function boardRows(view) {
+  const { members, code } = app.board;
+  const me = cloud.state.user?.uid;
+  if (!members || code !== app.state.settings.group) return null;
+  const own = publicEntry(app.state, dayOf());
+  const list = members.filter(m => m.uid !== me);
+  if (own && me) list.push({ ...own, uid: me });
+  return rank(list, { view, today: dayOf() });
+}
+
+/** What the home screen says about the week: a place, that nobody has points yet, or nothing. */
+function homeStanding() {
+  if (!cloud.state.user || !app.state.settings.group) return null;
+  const rows = boardRows("week");
+  if (!rows?.length) return null;
+  if (rows.every(r => r.value === 0)) return { nobody: true };
+  const me = rows.find(r => r.uid === cloud.state.user.uid);
+  return me ? { place: me.place, of: rows.length, rival: rival(rows, me.uid) } : null;
+}
+
+function sheetOfBoard(behind, closeHref) {
+  return boardSheet({
+    rows: boardRows(app.boardView),
+    view: app.boardView,
+    me: cloud.state.user?.uid,
+    offline: app.board.offline,
+    behind, closeHref,
+    onView: id => { app.boardView = id; render(); }
+  });
+}
+
+/**
+ * The sheet reads the group afresh each time it is opened, but not on every
+ * redraw: the read itself ends in a redraw, which would read again, forever.
+ * Opening is a change of address, so the mark is cleared on each one.
+ */
+function readBoardOnOpen() {
+  // Before sign-in is known nothing is read, and the next redraw tries again.
+  if (!app.boardOpened) app.boardOpened = loadBoard({ force: true }) !== null;
+}
+
+/** How long the group's numbers are good for before the home screen reads them again. */
+const BOARD_FRESH_MS = 60_000;
+
+/**
+ * Reads the group's public documents, unless that was done a moment ago.
+ * Never waits on the screen: it redraws when the answer is in. Returns the
+ * read, or null when there was nothing to read.
+ */
+function loadBoard({ force = false } = {}) {
+  const code = app.state.settings.group;
+  if (!cloud.state.user || !code || app.board.loading) return null;
+  if (!force && app.board.code === code && Date.now() - app.board.at < BOARD_FRESH_MS) return null;
+  return readBoard(code);
+}
+
+async function readBoard(code) {
+  app.board.loading = true;
+  const members = await cloud.groupMembers(code);
+  app.board.loading = false;
+  app.board.at = Date.now();
+  if (members) Object.assign(app.board, { code, members, offline: false });
+  else app.board.offline = true;
+  redrawQuietly();
+}
+
+/**
+ * Joins a group by a typed code. The order matters: the code is checked, then
+ * kept in the state, then synced, which writes this learner's public document
+ * — the rules only let a member read the group once their own document says
+ * they are in it — and only then is the group read.
+ */
+async function joinGroup(typed, { checked = false } = {}) {
+  const form = app.groupForm;
+  const code = readCode(typed);
+  if (!code) { form.error = t.codeInvalid; render(); return; }
+  form.busy = true; form.error = null; render();
+  const found = checked ? "ok" : await cloud.findGroup(code);
+  if (found !== "ok") {
+    form.busy = false;
+    form.error = { invalid: t.codeInvalid, unknown: t.codeUnknown, offline: t.groupOffline }[found] ?? t.groupFailed;
+    render();
+    return;
+  }
+  update(state => setGroup(state, code));
+  // The group is joined either way; without a sync the others do not see it
+  // yet, and the list cannot be read until they can.
+  const synced = await cloud.flush();
+  app.groupForm = { code: "", busy: false, error: synced ? null : t.groupOffline };
+  // Read for this code even if another read is still under way.
+  if (synced) await readBoard(code);
+  render();
+}
+
+async function createGroup() {
+  app.groupForm.busy = true; app.groupForm.error = null; render();
+  const code = await cloud.newGroup();
+  if (!code) {
+    app.groupForm.busy = false;
+    app.groupForm.error = navigator.onLine === false ? t.groupOffline : t.groupFailed;
+    render();
+    return;
+  }
+  await joinGroup(code, { checked: true });
+}
+
+/** Leaves the group: out of the state first, so no sync writes the document back, then the document. */
+async function leaveGroup() {
+  if (!confirm(t.confirmLeave)) return;
+  app.groupForm.busy = true; render();
+  update(state => setGroup(state, ""));
+  await cloud.unpublish();
+  await cloud.flush();
+  app.board = { code: null, members: null, at: 0, loading: false, offline: false };
+  app.groupForm = { code: "", busy: false, error: null };
   render();
 }
 
@@ -399,7 +624,7 @@ function nextExerciseAfter(lesson, exercise) {
 }
 
 /** Opens a round unless one is already running for this very screen. */
-function startRun(draw, back, { mixed = false, after = null } = {}) {
+function startRun(draw, back, { mixed = false, after = null, kind = null, lessonId = null, exerciseId = null } = {}) {
   // A round in progress survives a detour to a chapter and back, but opening
   // a different exercise has to start a different round.
   if (app.run && app.run.href === location.hash && app.run.at < app.run.queue.length) return;
@@ -411,8 +636,10 @@ function startRun(draw, back, { mixed = false, after = null } = {}) {
         at: 0,
         attempts: new Map(),                     // index -> how often asked
         outcomes: new Map(),                     // index -> [right?, right?]
-        response: null, result: null, earned: 0, right: 0,
+        response: null, result: null, earned: 0, top: 0, topCount: 0, right: 0,
         href: location.hash, back,
+        // Which round-extra this round can earn (run.js, roundExtraId).
+        round: { kind, lessonId, exerciseId },
         // A round of bookmarked questions may come from one exercise, but it
         // is not a round of that exercise: no best round, no "next exercise".
         mixed,
@@ -470,6 +697,8 @@ function runView() {
       run.outcomes.set(index, [...(run.outcomes.get(index) ?? []), run.result.correct]);
     });
     run.earned += run.result.earned;
+    run.top += run.result.top;
+    if (run.result.top) run.topCount += 1;
     if (run.result.correct && attempt === 1) run.right += 1;
     // The verdict appears on the screen; a screen reader is told as well.
     const { exercise: ex, item: it } = run.items[index];
@@ -538,7 +767,10 @@ function runView() {
           isBest = (state.best[single.id] ?? null) !== null;
           state.best[single.id] = share;
         }
-        run.done = finish(state, lessons, undefined, { earned: run.earned });
+        run.done = finish(state, lessons, undefined, {
+          earned: run.earned + run.top,
+          round: { ...run.round, size: total, clean: right === total }
+        });
       });
 
       // One task practised from a list is not a round to sum up: straight
@@ -550,7 +782,13 @@ function runView() {
       }
 
       app.lastRound = {
-        right, total, earned: run.earned, isBest,
+        right, total, isBest,
+        // Everything the round paid, and the extras in it named one by one.
+        earned: run.earned + run.top + run.done.extras.reduce((n, x) => n + x.points, 0),
+        extras: [
+          ...(run.top ? [{ kind: "top", points: run.top, count: run.topCount }] : []),
+          ...run.done.extras
+        ],
         // The day's own figures, so the goal can be shown as a distance rather
         // than a yes or no: "noch 30 Punkte" says what to do, "nicht erreicht"
         // only says you failed.
@@ -787,5 +1025,5 @@ function keepOrResetScroll(before) {
   target?.focus({ preventScroll: true });
 }
 
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => { app.boardOpened = false; render(); });
 boot();

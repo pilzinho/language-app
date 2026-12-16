@@ -5,6 +5,7 @@
 import { el, svgEl, icon, medal } from "../ui.js";
 import { t } from "../text.js";
 import { avatarChoice } from "./account.js";
+import { APP_AVATAR } from "../avatars.js";
 
 /**
  * The picture above the text: the avatar inside a progress ring, with the
@@ -31,7 +32,7 @@ function hero(current, onAvatar, locked) {
     el("span", { class: "welcome-deco welcome-chip welcome-streak", "aria-hidden": "true" },
       icon("flame", 15), "3"),
     el("span", { class: "welcome-deco welcome-chip welcome-plus", "aria-hidden": "true" }, "+10"),
-    el("div", { class: "welcome-avatar" }, avatarChoice(current, onAvatar, locked, 96)));
+    el("div", { class: "welcome-avatar" }, avatarChoice(current, onAvatar, locked, 96, current || APP_AVATAR)));
 }
 
 // No name field: nothing shows the name yet, so asking for it here had no
@@ -39,7 +40,8 @@ function hero(current, onAvatar, locked) {
 //
 // The second button leads to signing in. It is left out where it means
 // nothing: already signed in, or Firebase not reachable at all.
-export function welcome({ state, profileLocked = false, offerAccount = true, onAvatar, onStart, onAccount }) {
+export function welcome({ state, profileLocked = false, offerAccount = true, loggedOut = false,
+                          onAvatar, onStart, onAccount }) {
   const w = t.welcome;
   return el("div", { class: "screen welcome" },
     hero(state.settings.avatar, onAvatar, profileLocked),
@@ -56,6 +58,6 @@ export function welcome({ state, profileLocked = false, offerAccount = true, onA
       el("button", { class: "button button--wide button--primary", type: "button", onclick: onStart }, w.start),
       offerAccount ? [
         el("button", { class: "button button--wide", type: "button", onclick: onAccount }, w.withAccount),
-        el("p", { class: "welcome-note" }, w.accountNote)
+        el("p", { class: "welcome-note" }, loggedOut ? w.loggedOutNote : w.accountNote)
       ] : null));
 }

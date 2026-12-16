@@ -15,6 +15,7 @@ import { mergeStates } from "./merge.js";
 import { localStore } from "./state.js";
 import { currentStreak } from "./history.js";
 import { dayOf } from "./scheduler.js";
+import { publicEntry, newCode, readCode } from "./board.js";
 
 /** How long to wait before writing the state up, so a round is one write. */
 const SETTLE_MS = 4000;
@@ -25,6 +26,7 @@ let auth = null;
 let db = null;
 let pending = null;      // the debounce handle
 let pulled = false;      // whether this session has read what is up there
+let onPulled = [];       // waiting for the first read: see whenPulled()
 let hooks = null;        // what start() was given: how to read and adopt the local copy
 let listeners = new Set();
 
@@ -33,7 +35,10 @@ export const state = {
   user: null,            // { uid, email }
   status: "offline",     // offline | ready | working | error
   error: null,
-  lastSync: null
+  lastSync: null,
+  // What went wrong with the group, apart from syncing: the leaderboard can
+  // fail (a rule, a lost code) while progress syncs perfectly well.
+  groupError: null
 };
 
 function announce() {
@@ -48,6 +53,8 @@ export function onChange(listener) {
 function fail(error, where) {
   state.status = "error";
   state.error = { where, message: String(error?.code || error?.message || error) };
+  // The code is for whoever looks into it; the screen says it in words.
+  console.warn(`Firebase (${where}):`, error);
   announce();
   return null;
 }
@@ -170,6 +177,8 @@ async function begin({ readLocal, adopt, onUser }) {
 
   loaded.auth.onAuthStateChanged(auth, async user => {
     pulled = false;
+    published = null;
+    state.groupError = null;
     clearTimeout(pending);
     if (!user) {
       state.user = null;
@@ -178,7 +187,7 @@ async function begin({ readLocal, adopt, onUser }) {
       onUser?.(null);
       return;
     }
-    state.user = { uid: user.uid, email: user.email };
+    state.user = { uid: user.uid, email: user.email, label: accountLabel(user.email) };
     state.status = "working";
     announce();
 
@@ -187,10 +196,15 @@ async function begin({ readLocal, adopt, onUser }) {
     // merged into this one, and whatever was set aside for this account
     // earlier comes back. Progress from before any sign-in has no owner and
     // goes into the first account that signs in.
+    // After logging out the device belongs to nobody and starts empty; what
+    // was practised since joins the account's own copy as it comes back.
     const owner = localStore.owner();
     if (owner && owner !== user.uid) {
       localStore.setAside(owner, readLocal());
       adopt(localStore.takeBack(user.uid), { replace: true });
+    } else if (!owner) {
+      const kept = localStore.takeBack(user.uid);
+      if (kept) adopt(kept);
     }
     localStore.setOwner(user.uid);
     onUser?.(state.user);
@@ -233,6 +247,7 @@ async function pullAndMerge(local) {
     if (snap.metadata.fromCache) return waiting();
     const merged = mergeStates(local, remoteOf(snap));
     pulled = true;
+    for (const done of onPulled.splice(0)) done(true);
     state.status = "ready";
     state.error = null;
     return merged;
@@ -295,6 +310,7 @@ async function pushNow() {
     state.lastSync = Date.now();
     state.status = "ready";
     state.error = null;
+    await publish(merged);
     announce();
     return true;
   } catch (error) {
@@ -322,6 +338,190 @@ export function flush() {
   return pushNow();
 }
 
+// --- the group ------------------------------------------------------------------
+//
+// What a group sees of a learner is a second, small document, public/{uid},
+// written next to the private one and only while the learner is in a group.
+// The rules in firestore.rules let only members of the same group read it.
+
+const publicRef = uid => sdk.store.doc(db, "public", uid);
+const codeRef = code => sdk.store.doc(db, "codes", code);
+let published = null;    // what this session last wrote, to skip identical writes
+const GONE = "gone";     // ...or that it took the document away
+
+/**
+ * Writes this learner's public document, if they are in a group and it has
+ * changed. Never in the way of syncing: a failure here is reported as a group
+ * error and the progress stays synced.
+ */
+async function publish(next) {
+  const entry = publicEntry(next, dayOf());
+  // Out of the group, or no name to show: the document must not be there.
+  // Leaving deletes it at once, but not when the phone was offline then, so
+  // every sync after it checks once more. Never in a group, nothing to do.
+  if (!entry) return next.settings.groupAt > 0 && published !== GONE ? removePublic() : false;
+  const key = JSON.stringify(entry);
+  if (key === published) return true;
+  // The rules want a first day or none at all, never null.
+  const { firstDay, ...rest } = entry;
+  try {
+    await sdk.store.setDoc(publicRef(state.user.uid), {
+      ...rest, ...(firstDay ? { firstDay } : {}),
+      updatedAt: sdk.store.serverTimestamp()
+    });
+    published = key;
+    state.groupError = null;
+    return true;
+  } catch (error) {
+    if (!isOffline(error)) state.groupError = String(error?.code || error?.message || error);
+    return false;
+  }
+}
+
+/**
+ * Looks a typed code up. Returns "ok", "unknown" (no such group, or not a
+ * group), "invalid" (cannot be a code), or "offline". The answer comes from
+ * the server, never from the cache: a code someone just made is not in it.
+ */
+export async function findGroup(typed) {
+  const code = readCode(typed);
+  if (!code) return "invalid";
+  if (!state.user || !db || !(await whenPulled())) return "offline";
+  try {
+    const snap = await sdk.store.getDocFromServer(codeRef(code));
+    return snap.exists() && snap.data()?.kind === "group" ? "ok" : "unknown";
+  } catch (error) {
+    if (isOffline(error)) return "offline";
+    state.groupError = String(error?.code || error?.message || error);
+    announce();
+    return "unknown";
+  }
+}
+
+/**
+ * Makes a new group and returns its code, or null. A code that is already
+ * taken is simply drawn again: the rules let a code be created once, so two
+ * learners can never end up sharing one by chance.
+ */
+export async function newGroup(rand = Math.random) {
+  if (!state.user || !db || !(await whenPulled())) return null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = newCode(rand);
+    try {
+      const made = await sdk.store.runTransaction(db, async tx => {
+        const snap = await tx.get(codeRef(code));
+        if (snap.exists()) return false;
+        tx.set(codeRef(code), { uid: state.user.uid, kind: "group", createdAt: sdk.store.serverTimestamp() });
+        return true;
+      });
+      if (made) return code;
+    } catch (error) {
+      if (isOffline(error)) return null;
+      state.groupError = String(error?.code || error?.message || error);
+      announce();
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Takes this learner's public document away: on leaving a group. The state
+ * has been told first (setGroup(state, "")), so the next sync does not write
+ * it back.
+ */
+export async function unpublish() {
+  published = null;
+  if (!state.user || !db) return false;
+  return removePublic();
+}
+
+async function removePublic() {
+  try {
+    await sdk.store.deleteDoc(publicRef(state.user.uid));
+    published = GONE;
+    return true;
+  } catch (error) {
+    if (!isOffline(error)) { state.groupError = String(error?.code || error?.message || error); announce(); }
+    return false;
+  }
+}
+
+/**
+ * Waits for this session's first read of the account, for at most `ms`.
+ * A group is only looked up or made after it: before, the account may not be
+ * known yet, which is not the same as having no connection.
+ */
+function whenPulled(ms = 8000) {
+  if (pulled) return Promise.resolve(true);
+  return new Promise(resolve => {
+    onPulled.push(resolve);
+    setTimeout(() => resolve(false), ms);
+  });
+}
+
+/**
+ * The public documents of a group: the leaderboard's rows, each with its
+ * `uid`. null when they cannot be read — offline with nothing cached, or the
+ * learner's own document not yet up, which the rules need first.
+ */
+export async function groupMembers(code) {
+  if (!state.user || !db || !code) return null;
+  try {
+    const snap = await sdk.store.getDocs(sdk.store.query(
+      sdk.store.collection(db, "public"), sdk.store.where("group", "==", code)));
+    // When the document was last written, as a day on this device: a streak
+    // is only as current as that (board.js, shownStreak).
+    return snap.docs.map(d => {
+      const at = d.data().updatedAt?.toDate?.();
+      return { ...d.data(), uid: d.id, updatedAt: undefined, seen: at ? dayOf(at) : null };
+    });
+  } catch (error) {
+    if (!isOffline(error)) { state.groupError = String(error?.code || error?.message || error); announce(); }
+    return null;
+  }
+}
+
+/**
+ * What the sign-in field holds, as the address Firebase signs in with. With
+ * "Ich habe keine E-Mail-Adresse" on, a user name becomes <name>@example.com,
+ * a domain reserved for exactly this and owned by nobody, so no mail is ever
+ * sent anywhere. A name with an @ in it is taken as an address as it is.
+ * Returns null for a user name with characters it may not have.
+ */
+/**
+ * How an account is named on the screen: a user name as the child typed it,
+ * since <name>@example.com means nothing to them; an address as it is.
+ */
+export function accountLabel(email) {
+  const value = String(email ?? "");
+  return value.endsWith("@example.com") ? value.slice(0, -"@example.com".length) : value;
+}
+
+export function signInAddress(typed, noEmail) {
+  const value = String(typed ?? "").trim();
+  if (!noEmail || value.includes("@")) return value;
+  const name = value.toLowerCase();
+  return /^[a-z0-9.-]+$/.test(name) ? `${name}@example.com` : null;
+}
+
+/**
+ * A user name to start from, made from the first name: what a child would
+ * type themselves, in the characters a user name may have. "Zoë" gives
+ * "zoe", "Jürgen" "juergen", "Anna Lena" "anna-lena". Only a suggestion: the
+ * child can change it, and it is what they write down, so it never follows
+ * the first name around afterwards.
+ */
+export function suggestUserName(name) {
+  return String(name ?? "").trim().toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^a-z0-9.-]/g, "")
+    .replace(/-{2,}/g, "-").replace(/\.{2,}/g, ".")
+    .replace(/^[.-]+|[.-]+$/g, "");
+}
+
 export async function signUp(email, password) {
   const loaded = await load();
   if (!loaded || !auth) return fail("no-firebase", "signUp");
@@ -343,11 +543,20 @@ export async function signIn(email, password) {
 export async function signOutNow() {
   if (!auth) return false;
   // Whatever is on this device goes up before the door closes.
-  if (state.user) await flush();
+  const uid = state.user?.uid;
+  if (uid) await flush();
   try {
     await sdk.auth.signOut(auth);
-    return true;
   } catch (error) { return fail(error, "signOut"); }
+  // Logged out, the device shows nobody's progress: the account's copy is set
+  // aside here (in case the last answers did not reach the cloud) and comes
+  // back at the next login, and the app starts as on a new device.
+  if (uid && hooks) {
+    localStore.setAside(uid, hooks.readLocal());
+    localStore.setOwner(null);
+    hooks.adopt(null, { replace: true });
+  }
+  return true;
 }
 
 /**
@@ -361,12 +570,17 @@ export async function deleteAccount() {
   clearTimeout(pending);
   // Nothing may write the document back while the account goes.
   pulled = false;
-  try {
-    await sdk.store.deleteDoc(docRef());
-  } catch (error) {
-    // The document may not exist. Carry on to the account itself.
-    if (error?.code !== "not-found") fail(error, "deleteData");
+  // What the group sees goes first: once the account is gone, nobody could
+  // delete it any more, and it would sit in the leaderboard for good.
+  for (const ref of [publicRef(state.user.uid), docRef()]) {
+    try {
+      await sdk.store.deleteDoc(ref);
+    } catch (error) {
+      // The document may not exist. Carry on to the account itself.
+      if (error?.code !== "not-found") fail(error, "deleteData");
+    }
   }
+  published = null;
   try {
     await sdk.auth.deleteUser(auth.currentUser);
     localStore.setOwner(null);

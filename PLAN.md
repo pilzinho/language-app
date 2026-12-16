@@ -327,7 +327,7 @@ Ein Nebeneffekt des niedrigen Deckels: Jede Veröffentlichung der Funktion legt 
 
 Weitere Möglichkeiten, die sich in anderen Apps bewährt haben, als Auswahl für später: tägliche Aufgaben wie „heute zwanzig Fragen“, ein Wochen-Duell gegen einen Freund, ein Level aus den Gesamtpunkten, ein kurzer Rückblick am Monatsende, Farbthemen gegen Bonuspunkte und ein Hinweis in einer Übung, der keine Punkte kostet.
 
-### Der erste Schritt: Bestenliste für die Testerinnen und Tester (0.5.0)
+### Der erste Schritt: Bestenliste für die Testerinnen und Tester (0.6.0)
 
 Festgelegt am 10. Dezember 2026 mit Ferdi, noch nicht gebaut. Anlass: Die App geht an seine Nichten und Neffen als Testerinnen und Tester, Kinder mit je einem eigenen Handy und eigenem Konto. Eine Bestenliste soll ihnen einen Grund geben, dranzubleiben und gegeneinander zu spielen. Dieser Abschnitt ist der Auftrag für die Sitzung, die das baut; wo er vom Plan darüber abweicht, gilt er.
 
@@ -338,9 +338,22 @@ Festgelegt am 10. Dezember 2026 mit Ferdi, noch nicht gebaut. Anlass: Die App ge
 **Die Bestenliste hat zwei Ansichten**, umschaltbar mit „Diese Woche | Insgesamt“:
 
 - **Diese Woche** (Standard): die Punkte von Montag bis heute, nach Gerätedatum wie der Verlauf.
-- **Insgesamt**: **Punkte pro Tag seit dem ersten Übungstag**, gezählt über alle Kalendertage, auch die ohne Übung. Wer vor drei Monaten angefangen hat, liegt damit nicht von selbst vorn, und regelmäßiges Üben zahlt sich aus. Gezeigt wird die Zahl gerundet, darunter klein die Gesamtpunkte. Wer seit weniger als sieben Tagen dabei ist, steht unten als „neu dabei“ und wird nicht gereiht — sonst gewinnt ein einziger langer erster Tag.
+- **Insgesamt**: **Punkte pro Tag seit dem ersten Übungstag**, gezählt über alle Kalendertage, auch die ohne Übung. Wer vor drei Monaten angefangen hat, liegt damit nicht von selbst vorn, und regelmäßiges Üben zahlt sich aus. Gezeigt wird die Zahl gerundet, darunter klein die Gesamtpunkte. Wer seit weniger als sieben Tagen dabei ist, steht unten als „neu dabei“ und wird nicht gereiht — sonst gewinnt ein einziger langer erster Tag. (Ersetzt durch die Sieben-Tage-Untergrenze, siehe unten.)
 
 Jede Zeile: Avatar, Vorname, Zahl, Serie. Die eigene Zeile in der Arbeitsfarbe. Bei Gleichstand teilen sich beide den Platz.
+
+*Geändert am 11. Dezember 2026 mit Ferdi:* **Kein „neu dabei“ mehr.** Sieben Tage zu warten, bis man in „Insgesamt“ auftaucht, entmutigt. Stattdessen teilt „Insgesamt“ durch **mindestens sieben Tage**: Wer neu ist, steht vom ersten Tag an in der Liste, und ein einzelner langer erster Tag zählt wie ein Siebtel davon pro Tag, schießt also niemanden nach oben. Ab dem achten Tag ändert sich nichts. In „Diese Woche“ stand ohnehin jeder ab dem ersten Punkt in der Liste.
+
+*Ebenfalls festgelegt beim Formulieren der Texte:* In der App heißt es durchgehend **„Freunde“**, nie „Familie“ (auch nicht „Freunde und Familie“). Eine Frage, die erst nach 30 Tagen wiederkommt, heißt **„gemeistert“** — „Stufe“ ist für Kinder zu abstrakt, und „sicher“ ist schon vergeben (vier richtige Antworten). Die Zeile in den Zeilen der Woche zeigt neben den Punkten die Zahl der beantworteten Fragen, und die eigene Zeile trägt zusätzlich „(du)“, damit sie auch ohne Farbe zu erkennen ist.
+
+*Ebenfalls am 11. Dezember 2026 mit Ferdi, beim Bauen der Bildschirme:*
+
+- **Benutzername vorgeschlagen.** Wird „Ich habe keine E-Mail-Adresse“ eingeschaltet und das Feld ist leer, steht dort der Vorname, passend gemacht („Zoë“ → `zoe`, „Anna Lena“ → `anna-lena`, Umlaute ausgeschrieben). Nur ein Vorschlag: Aus dem Vornamen selbst wird das Konto nicht gemacht, weil sich der Name ändern kann, über alle Kinder hinweg eindeutig sein müsste und Umlaute und Leerzeichen nicht in einen Benutzernamen passen.
+- **„Einloggen“ und „Ausloggen“** statt „Anmelden“ und „Abmelden“: „anmelden“ heißt auch „sich registrieren“, und Ferdi hat deshalb selbst den falschen Knopf erwischt. Die Überschrift bleibt „Anmeldung“, sie steht über beidem, Konto anlegen und Einloggen. Ist der Schalter an, ist „Konto anlegen“ der hervorgehobene Knopf — ein Benutzername ist fast immer neu. Falsches Passwort oder unbekannter Name: „Benutzername (bzw. E-Mail) oder Passwort stimmt nicht. Hast du schon ein Konto? Sonst tippe auf „Konto anlegen“.“
+- **Die Startseite zeigt eine kleine Karte** unter den Karten des Tages: „Platz 2 von 5 diese Woche“, darunter ein Balken und eine Zeile zum Nächsten — „noch 30 Punkte bis Mia“, als Erste „50 Punkte vor Mia“, bei Gleichstand „gleichauf mit Mia (und 2 anderen)“, allein in der Gruppe „Gib den Code an deine Freunde weiter.“ Der Balken zeigt die eigenen Punkte gegen den Platz direkt darüber, voll als Erste oder bei Gleichstand. Gewählt aus fünf Entwürfen; nur Text hing zu lose zwischen den Karten.
+- **Wer aufhört, verliert die Flamme auch in der Liste.** Eine Serie wird nur gezeigt, wenn das Dokument dieses Mitglieds heute oder gestern geschrieben wurde; sonst ist sie unterbrochen, auch wenn das Dokument noch die alte Zahl trägt.
+- **„Insgesamt“ zählt alle Punkte**, auch die aus der Zeit, bevor das Tagesprotokoll sie pro Gerät festhielt (`pointsBase`) — dieselbe Zahl wie oben auf der Startseite.
+- **Wer die Gruppe verlässt, verschwindet sicher.** Das öffentliche Dokument wird beim Verlassen gelöscht; klappt das nicht (offline, App geschlossen), löscht es der nächste Abgleich. Ebenso, wenn der Name gelöscht wird.
 
 **Der Name wird hier gefragt.** Der Willkommensbildschirm fragt nicht mehr nach dem Namen (entschieden am 10. Dezember 2026). Wer einer Gruppe beitritt oder eine anlegt und noch keinen Namen hat, gibt ihn dabei ein, mit dem Satz „So sehen dich die anderen“. Ohne Namen gibt es keinen Beitritt, sonst stünde eine leere Zeile in der Liste.
 
@@ -354,7 +367,15 @@ Jede Zeile: Avatar, Vorname, Zahl, Serie. Die eigene Zeile in der Arbeitsfarbe. 
 | Eine Frage auf Stufe 6 (30 Tage) gebracht | 20 | einmal je Frage, für immer |
 | Tagesziel erreicht | 30 | einmal am Tag |
 
-„Ohne Fehler“ heißt: im ersten Durchgang alles richtig, „Versuch’s nochmal“ kam nicht vor. Runden aus „Vorgemerkt“ zahlen den Runden-Zuschlag nicht, sonst ließe sich eine leichte Frage zum Sammeln vormerken. Die Begrenzungen sind da, damit sich niemand durch Wiederholen derselben Übung nach oben spielt. Zuschläge zählen in die Tagesobergrenze (600) und gehen wie die Antwortpunkte ins Tagesprotokoll **je Gerät** (`log … by.<device>.points`), sonst geht beim Zusammenführen zweier Geräte etwas verloren oder wird doppelt gezählt; `test-merge.mjs` muss das mit abdecken. Was am Rundenende gezahlt wurde, zeigt das Rundenende als eigene Zeile („+25 Runde ohne Fehler“). Das Tagesziel bleibt bei 150 Punkten; ob es mit Zuschlägen zu leicht wird, zeigt der Test.
+„Ohne Fehler“ heißt: im ersten Durchgang alles richtig, „Versuch’s nochmal“ kam nicht vor. Runden aus „Vorgemerkt“ zahlen den Runden-Zuschlag nicht, sonst ließe sich eine leichte Frage zum Sammeln vormerken. Die Begrenzungen sind da, damit sich niemand durch Wiederholen derselben Übung nach oben spielt. Zuschläge zählen in die Tagesobergrenze (600, inzwischen 1000, siehe unten) und gehen wie die Antwortpunkte ins Tagesprotokoll **je Gerät** (`log … by.<device>.points`), sonst geht beim Zusammenführen zweier Geräte etwas verloren oder wird doppelt gezählt; `test-merge.mjs` muss das mit abdecken. Was am Rundenende gezahlt wurde, zeigt das Rundenende als eigene Zeile („+25 Runde ohne Fehler“). Das Tagesziel bleibt bei 150 Punkten; ob es mit Zuschlägen zu leicht wird, zeigt der Test.
+
+*Beim Bauen geändert, am 10. Dezember 2026 mit Ferdi:* Die Zuschläge stehen **nicht** in `by.<device>.points`, sondern als **Marke im Tagesprotokoll**: `log … extras = { "goal": 30, "round:3083:u2": 25, "top:<key>": 20 }`. Grund: Zwei Geräte ohne Netz, die am selben Tag beide das Tagesziel zahlen, hätten je Gerät 30 eingetragen, und die Summe über die Geräte hätte es doppelt gezählt. Eine Marke ist beim Zusammenführen einfach da oder nicht, gezählt wird sie einmal; die Tagespunkte sind Antwortpunkte aller Geräte plus Marken, gedeckelt bei der Tagesobergrenze. Der Stufe-6-Zuschlag gilt für immer: Tragen ihn zwei Geräte an verschiedenen Tagen ein, zählt er an dem frühesten dieser Tage, der unter der Obergrenze noch Platz hatte — so senkt das Zusammenführen keine Summe. Ein voller Tag zahlt keinen Zuschlag und setzt auch keine Marke. Die **Wiederholen-Runden** zählen je als eine Übung: die auf der Startseite über alle Lektionen (`round:due`) und die einer Lektion unter „Übungen“ (`round:due:<Lektion>`), je einmal am Tag, damit keine der anderen den Zuschlag wegnimmt. Der Zuschlag bleibt dabei bei 25, obwohl eine solche Runde bis zu 20 Fragen hat und eine Übung meist 10: Die längere Runde zahlt schon über die Antwortpunkte mehr, und eine Zahl für alle Runden ist für Kinder leichter zu erklären (entschieden am 11. Dezember 2026 mit Ferdi). Folgen weitere 20 Fragen, zahlt nur die erste fehlerfreie Runde des Tages den Zuschlag. Das Tagesziel wird am Rundenende gezahlt; wurde die Runde vorher verlassen, am Ende der nächsten.
+
+*Ebenfalls am 11. Dezember 2026 mit Ferdi:* Die **Tagesobergrenze steigt von 600 auf 1000** (`DAILY_MAX` in `app/scheduler.js`). Mit den Zuschlägen waren 600 Punkte nach vier, fünf fehlerfreien Runden erreicht, etwa einer halben Stunde; zwei eifrige Kinder hätten jede Woche gleichauf oben gestanden, und wer weiterübt, hätte nur noch „+0“ gesehen. 1000 lässt Fleiß länger zählen, bremst aber weiter einen Marathontag. Die Wochenobergrenze in den Regeln wird damit 7000.
+
+*Am 15. Dezember 2026 mit Ferdi, beim Testen:* **Ein Name, einmal eingetragen, lässt sich ändern, aber nicht mehr leeren** (`setName` in `app/state.js`), ob mit Gruppe oder ohne. Vorher verschwand, wer in einer Gruppe den Namen löschte, wortlos aus allen Listen, weil ohne Namen kein Eintrag in `public` geschrieben wird. Leert man das Feld, kommt der alte Name zurück, darunter „Dein Name kann nicht leer sein. Du kannst ihn aber ändern.“ Am Anfang bleibt der Name freiwillig: Ohne Gruppe sieht ihn niemand. Den Namen ganz zu sperren, sobald man eingeloggt ist, haben wir verworfen: Ein Tippfehler bliebe für immer, und Kinder wechseln gern den Spitznamen; wer sich in der kleinen Testgruppe „Thomas“ nennt, klärt die Gruppe unter sich. Beim selben Test gefunden: Das Speichern des Namens zeichnete die Seite neu, während der Finger schon auf dem nächsten Knopf lag, und der Tipp ging verloren; der Name wird jetzt ohne Neuzeichnen gespeichert.
+
+*Am 16. Dezember 2026 mit Ferdi:* **Ausloggen macht die App auf dem Gerät leer.** Vorher blieb nach dem Ausloggen alles sichtbar, Punkte, Lektionen, Übungen, und nur eine kleine Zeile im Konto sagte, dass man ausgeloggt ist; man konnte weiterüben, ohne es zu merken. Jetzt fragt „Ausloggen“ erst nach („Wirklich ausloggen? Danach ist die App auf diesem Gerät leer. Dein Fortschritt bleibt in deinem Konto und ist wieder da, sobald du dich einloggst.“), dann wird der Stand des Kontos auf dem Gerät beiseitegelegt (`localStore.setAside`, falls die letzten Antworten die Cloud noch nicht erreicht haben), das Gerät gehört niemandem mehr, und die App beginnt wie auf einem neuen Gerät mit dem Willkommensbildschirm. Dort steht unter den Knöpfen „Du bist ausgeloggt. Log dich wieder ein, damit dein Fortschritt wieder da ist.“ Beim nächsten Einloggen kommt der beiseitegelegte Stand zurück, zusammengeführt mit dem, was inzwischen auf dem Gerät geübt wurde; wer ausgeloggt übt und sich dann einloggt, bringt diese Punkte in sein Konto (wie schon bisher: Fortschritt ohne Konto kommt ins erste Konto, das sich einloggt). Verworfen: alles stehen lassen und nur deutlich markieren — auf einem geteilten Gerät hilft das nicht, und „ausgeloggt, aber alles da“ bleibt ein seltsamer Zustand. **Dazu ein leerer Avatar:** Wer noch keinen ausgesucht hat, sieht im Konto und auf der Startseite statt des Mädchens mit langen Haaren eine Umrissfigur in einem gestrichelten Kreis, auf einem neuen Gerät wie nach dem Ausloggen. Der Willkommensbildschirm zeigt dann weiter das Mädchen aus dem App-Symbol (`APP_AVATAR`): ohne Figur wirkte er leer. Beim selben Test: **Einloggen nimmt eine Eingabe ohne „@“ immer als Benutzernamen**, auch wenn der Schalter „Ich habe keine E-Mail-Adresse“ aus ist (vorher kam „auth/invalid-email“); umgekehrt ging eine Adresse mit „@“ schon immer, auch mit Schalter. Beim Anlegen eines Kontos wird nicht geraten, weil „stefan“ auch eine vertippte Adresse sein kann; dort steht „Das ist keine E-Mail-Adresse. Hast du keine? Dann schalte „Ich habe keine E-Mail-Adresse“ ein.“ Der Hinweis unter „Anmeldung“ heißt jetzt „Mit einem Konto ist dein Fortschritt auf all deinen Geräten verfügbar. Üben kannst du aber auch ohne.“ — der alte klang, als bräuchte man kein Konto. Nach dem Ausloggen erscheint der Willkommensbildschirm jedes Mal wieder; das ist gewollt, er sagt dort, dass man ausgeloggt ist. Mit Schalter steht jetzt unter dem Feld „Benutzername“ „Nur kleine Buchstaben, Ziffern, Punkt und Bindestrich.“ und unter „Passwort“ „Schreib dir beides auf, damit du dich immer wieder einloggen kannst.“ — vorher stand beides als langer Block unter dem Schalter, an keinem Feld. Der alte Satz „Ohne E-Mail-Adresse lässt sich ein vergessenes Passwort nicht zurückholen“ ist weg: „Passwort vergessen?“ gibt es in der App auch mit E-Mail-Adresse noch nicht. **Keine Firebase-Codes mehr auf dem Bildschirm:** Jeder Fehler beim Anlegen und Einloggen hat einen deutschen Satz (Passwort zu kurz, Benutzername oder Adresse schon vergeben, keine gültige Adresse, zu viele Versuche, keine Verbindung, Konto gesperrt, sonst „Das hat nicht geklappt. Versuch es später noch einmal.“). Eingeloggt fällt die rote Zeile „Meldung: …“ weg; nur „Konto löschen“ sagt mehr, nämlich wenn Firebase ein frisches Einloggen verlangt. Die Codes gehen in die Konsole. Ein Konto mit Benutzernamen heißt auf der Karte „sofia.b“ statt „sofia.b@example.com“, und das Beispiel im Feld ist „sofia.b“. Wer schon einen hat, behält ihn; beim Zusammenführen schlägt ein Avatar keinen. Die Bestenliste bekommt dafür `"none"`, weil die Regeln dort eine Kennung verlangen und so nicht neu ausgeliefert werden müssen.
 
 Die **zweite Währung** gleichen Namens aus dem Plan oben (zum Ausgeben für Joker und Wetteinsätze) kommt mit diesem Schritt **nicht**: Ohne Joker und Wette gibt es nichts, wofür man sie ausgeben könnte. Damit die Wörter nicht durcheinandergeraten, heißen die Zuschläge in der App „Extrapunkte“.
 
@@ -373,13 +394,15 @@ Die **zweite Währung** gleichen Namens aus dem Plan oben (zum Ausgeben für Jok
 
 `codes/{code}` = `{ uid, kind: "group", createdAt }`, nur anlegen, nie ändern (die Regel steht schon). Die Bestenliste ist eine Abfrage `where("group", "==", code)`.
 
-**Firestore-Regeln.** `public/{uid}` ist heute für **jedes** angemeldete Konto lesbar (`firestore.rules`, mit dem Vermerk, vor Fremden nachzuschärfen). Neu: lesen nur das eigene Dokument und die mit derselben Gruppe; schreiben und löschen nur das eigene; erlaubt nur die Felder oben, `name` als Text bis 20 Zeichen, `weekPoints` als ganze Zahl von 0 bis 4200 (sieben Tage zu je 600), `group` nur ein Code, den es in `codes` gibt. Vor dem Ändern die **ausgelieferten** Regeln lesen (Firebase-MCP-Server, siehe `CLAUDE.md`), im Emulator prüfen, und die neuen Regeln **vor** der Fassung ausliefern: Alte Fassungen schreiben nach `public` nichts und merken davon nichts.
+**Firestore-Regeln.** `public/{uid}` ist heute für **jedes** angemeldete Konto lesbar (`firestore.rules`, mit dem Vermerk, vor Fremden nachzuschärfen). Neu: lesen nur das eigene Dokument und die mit derselben Gruppe; schreiben und löschen nur das eigene; erlaubt nur die Felder oben, `name` als Text bis 20 Zeichen, `weekPoints` als ganze Zahl von 0 bis 7000 (sieben Tage zu je 1000), `group` nur ein Code, den es in `codes` gibt. Vor dem Ändern die **ausgelieferten** Regeln lesen (Firebase-MCP-Server, siehe `CLAUDE.md`), im Emulator prüfen, und die neuen Regeln **vor** der Fassung ausliefern: Alte Fassungen schreiben nach `public` nichts und merken davon nichts.
+
+*Ausgeliefert am 11. Dezember 2026* aus dem Zweig `leaderboard`, nach 58 Prüfungen im Emulator (`tools/test-rules.mjs`, siehe `CLAUDE.md`). `codes` ist seither nur einzeln abrufbar, nicht mehr als Liste. Bis `leaderboard` zusammengeführt ist, liegt in `scaffold` und `main` noch die alte `firestore.rules`: **von dort keine Regeln ausliefern**, sonst sind die Gruppen-Regeln wieder weg.
 
 **Mogeln.** Mehr als die Obergrenzen und die sichtbare Zahl der Antworten neben den Punkten gibt es in diesem Schritt nicht. Serverzeit und die Regel „Punkte steigen nur“ bleiben, wie oben beschrieben, für später.
 
 **Aufbau im Code**, nach der Regel aus `CLAUDE.md` (Rechnen ohne DOM, Ansichten ohne Rechnen):
 
-- `app/board.js`, ohne DOM: `weekStart(day)`, `weekTotals(log, today)`, `totals(log)`, `publicEntry(state, today)`, `rank(entries, { view, today })` für beide Ansichten samt „neu dabei“ und geteilten Plätzen.
+- `app/board.js`, ohne DOM: `weekStart(day)`, `weekTotals(log, today)`, `totals(log)`, `publicEntry(state, today)`, `rank(entries, { view, today })` für beide Ansichten mit geteilten Plätzen.
 - Die Zuschläge dort, wo heute gepunktet wird: `scoreAnswer` in `app/state.js`, das Rundenende in `finish` (`app/run.js`), die Stufe in `answer` (`app/scheduler.js` liefert, ob Stufe 6 neu erreicht wurde; gezahlt wird in `state.js`). Die Zahlen als Konstanten neben `POINTS_FIRST_TRY`.
 - Ansichten: das Blatt mit der Bestenliste, die Zeile auf der Startseite, die Seite „Bestenliste“ im Konto, das Anmeldeformular mit dem Schalter „Ich habe keine E-Mail-Adresse“. Alle Texte in `app/text.js`.
 - Tests: `tools/test-board.mjs` (Woche über Monats- und Jahresgrenzen, Punkte pro Tag, die Sieben-Tage-Grenze, Gleichstand), die Zuschläge in `test-core.mjs` samt ihrer Begrenzungen, das Zusammenführen in `test-merge.mjs`. Neue Module in `PRECACHE` in `sw.js`.
@@ -387,7 +410,7 @@ Die **zweite Währung** gleichen Namens aus dem Plan oben (zum Ausgeben für Jok
 
 **Fassung 0.5.0**: Neues für die Lernenden, also die mittlere Zahl. Regeln vorher ausliefern.
 
-Ebenfalls festgelegt: Die Seite im Konto heißt „Bestenliste“, eine Gruppe hat keine Höchstzahl an Mitgliedern (es ist eine Familie), und „neu dabei“ gilt für die ersten sieben Tage.
+Ebenfalls festgelegt: Die Seite im Konto heißt „Bestenliste“, eine Gruppe hat keine Höchstzahl an Mitgliedern (es ist eine Familie), und „neu dabei“ galt für die ersten sieben Tage (am 11. Dezember ersetzt, siehe oben).
 
 ## Fragen stellen
 
@@ -714,6 +737,39 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 
 ## Stand
 
+**16. Dezember 2026: Bestenliste getestet und eingecheckt.** Auf dem Zweig
+`leaderboard` (Arbeitsverzeichnis `language-app-leaderboard`) eingecheckt,
+nicht hochgeschoben, nicht veröffentlicht. Ferdi hat die Testschritte 1
+(Einloggen mit Benutzername) bis 3 (Startseite und Liste) auf zwei Tabs und am
+Telefon durchgespielt. Dabei dazugekommen, alles oben unter dem 15. und 16.
+Dezember beschrieben: Name lässt sich nicht mehr leeren, Ausloggen macht das
+Gerät leer, leerer Avatar, Einloggen ohne „@“ als Benutzername, Hinweise an den
+Feldern, deutsche Sätze statt Firebase-Codes, „Konto“ in „So funktioniert’s“.
+Noch nicht durchgespielt: Testschritte 4 bis 8 (Extrapunkte, Punkte auf null,
+Verlassen, Englisch und Kapitel-Lesezeichen aus 0.5.x, Telefon im Detail).
+Offen: Release 0.6.0 (Eintrag in `CHANGELOG.md` fehlt noch, `app/changes.js`
+hat ihn), dann zusammenführen nach `scaffold` und `main`. Offene Frage:
+Namen beim Beitreten abfragen statt „Gib oben im Konto zuerst deinen Namen
+ein“ — durch die neue Regel, dass ein Name nicht mehr leer werden kann, weniger
+dringend.
+
+**14. Dezember 2026: Bestenliste gebaut, wird 0.6.0.** Auf dem Zweig
+`leaderboard` in einem eigenen Arbeitsverzeichnis, noch nicht eingecheckt und
+nicht veröffentlicht. 0.5.0 bis 0.5.2 (neue Übungen, Englisch, Punkte auf null)
+sind eingearbeitet; weil 0.5.0 damit vergeben ist, wird die Bestenliste 0.6.0.
+Gruppe anlegen, beitreten, verlassen, die Liste mit „Diese Woche | Insgesamt“
+und Balken, die Karte auf der Startseite, Extrapunkte, Einloggen mit
+Benutzername. Die Firestore-Regeln für `public` und `codes` sind schon
+ausgeliefert und mit dem Emulator geprüft (`tools/test-rules.mjs`). Mit zwei
+Testkonten (Thomas, Stefan) im eingebauten Browser durchgespielt; Code- und
+Sicherheitsprüfung gelaufen, die gefundenen Fehler behoben. Punkte auf null
+nimmt die Extrapunkte vor dem Tag mit (Test in `test-merge.mjs`). Offen:
+Release 0.6.0 mit beiden Changelogs. Beim Testen aufgefallen: Eine ältere
+Fassung der App, die dasselbe Konto benutzt, schreibt den Stand ohne `group`
+und `extras` zurück; die neue Fassung stellt beides beim nächsten Abgleich
+wieder her, solange sie es auf dem Gerät noch hat. Deshalb sollten beim
+Verteilen von 0.6.0 alle aktualisieren.
+
 **1. Dezember 2026.** Gearbeitet wird auf dem Zweig `scaffold`. Hochschieben
 geht nur von Ferdis Rechner (`git push origin scaffold`); aus einer
 Arbeitsumgebung heraus ist es gesperrt. Wie weit der Zweig gegenüber `origin`
@@ -936,7 +992,7 @@ Als Nächstes, in dieser Reihenfolge sinnvoll:
       - Ob `navigator.storage.persist()` angefragt werden soll — ohne Konto ist
         gelöschter Speicher der einzige Weg, Fortschritt wirklich zu verlieren.
 - [ ] **Vokabellisten** von Sofia einarbeiten, dazu das Vorlesen.
-- [ ] **Bestenliste für die Testerinnen und Tester (0.5.0)** — festgelegt, nicht
+- [ ] **Bestenliste für die Testerinnen und Tester (0.6.0)** — festgelegt, nicht
       gebaut; der Auftrag steht unter „Gamification und Freunde“ → „Der erste
       Schritt“. Gruppencode, Anmelden mit Benutzernamen, „Diese Woche |
       Insgesamt“, Blatt auf der Startseite, Extrapunkte. Nichts mehr offen.

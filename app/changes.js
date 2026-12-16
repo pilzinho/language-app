@@ -7,6 +7,18 @@
 
 export const CHANGES = [
   {
+    version: "0.6.0",
+    date: "2026-12-14",
+    lines: [
+      "Mit Freunden um Punkte spielen: Leg unter Konto → „Bestenliste“ eine Gruppe an oder tritt mit einem Gruppencode bei.",
+      "Auf der Startseite siehst du, auf welchem Platz du diese Woche stehst.",
+      "Neu sind Extrapunkte: für eine Runde ohne Fehler, für das Tagesziel und für jede gemeisterte Frage.",
+      "Du kannst jetzt bis zu 1000 Punkte am Tag sammeln.",
+      "Einloggen geht auch ohne E-Mail-Adresse, mit einem Benutzernamen. Die Knöpfe „Anmelden“ und „Abmelden“ heißen jetzt „Einloggen“ und „Ausloggen“.",
+      "Beim Ausloggen wird die App auf diesem Gerät leer. Loggst du dich wieder ein, ist alles wieder da."
+    ]
+  },
+  {
     version: "0.5.2",
     date: "2026-12-13",
     lines: ["Wenn du in einer Übung „Grundlagen“ öffnest, kannst du das Kapitel wieder mit einem Finger nach unten schieben. Der Knopf „Zurück zur Aufgabe“ bleibt dabei unten stehen."]

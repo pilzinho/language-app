@@ -95,14 +95,14 @@ function practiceSettings(settings, onAutoCheck, onAutoNext, onShowEnglish, lock
  * redraws the screen, which closes the card. The welcome screen uses it too,
  * larger.
  */
-export function avatarChoice(current, onAvatar, locked, size = 64) {
+export function avatarChoice(current, onAvatar, locked, size = 64, shown = current) {
   const id = "avatar-card";
   // Locked: the picture alone, without the pencil that says it can be changed.
-  if (locked) return el("span", { class: "avatar-edit" }, avatar(current, size));
+  if (locked) return el("span", { class: "avatar-edit" }, avatar(shown, size));
   return [
     el("button", { class: "avatar-edit", type: "button", popovertarget: id,
-                   "aria-haspopup": "dialog", "aria-label": t.changeAvatar },
-      avatar(current, size),
+                   "aria-haspopup": "dialog", "aria-label": current ? t.changeAvatar : t.chooseAvatar },
+      avatar(shown, size),
       el("span", { class: "avatar-edit-mark" }, icon("pencil", 14))),
     el("div", { id, popover: "auto", class: "popover-card", role: "dialog", "aria-label": t.avatar },
       el("h2", { class: "block-head" }, t.avatar),
@@ -149,10 +149,13 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
       el("div", { class: "card who" },
         el("span", { class: "avatar" }, avatar(picture, 52)),
         el("span", { class: "row-body" },
-          el("p", { class: "row-title" }, name || cloud.user.email),
+          el("p", { class: "row-title" }, name || cloud.user.label || cloud.user.email),
           el("p", { class: `row-note${cloud.status === "error" ? " is-wrong" : ""}` }, line))),
-      cloud.status === "error" && cloud.error
-        ? el("p", { class: "block-note is-wrong" }, t.errorDetail(cloud.error.message))
+      // Only deleting the account says more than the status line: the rest
+      // is a sync that will be tried again, and its code helps nobody here.
+      cloud.status === "error" && cloud.error?.where === "deleteAccount"
+        ? el("p", { class: "block-note is-wrong" },
+             cloud.error.message === "auth/requires-recent-login" ? t.deleteNeedsLogin : t.deleteFailed)
         : null,
       el("div", { class: "pair" },
         el("button", { class: "button", type: "button", onclick: onSignOut }, t.signOut),
@@ -161,15 +164,29 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
   }
 
   // Signed out: one form, two buttons. Registering and signing in take the
-  // same two fields, so they are not two screens.
+  // same two fields, so they are not two screens. Without an email address
+  // the first field takes a user name instead; main.js turns it into one.
+  const noEmail = !!form.noEmail;
   const email = el("input", {
-    class: "text-field", type: "email", value: form.email, autocomplete: "email",
-    inputmode: "email", placeholder: t.emailPlaceholder,
+    class: "text-field", value: form.email,
+    ...(noEmail
+      ? { type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false",
+          placeholder: t.userNamePlaceholder, "aria-describedby": "user-name-hint" }
+      : { type: "email", autocomplete: "email", inputmode: "email", placeholder: t.emailPlaceholder }),
     oninput: event => onForm({ email: event.target.value })
   });
+  const noEmailSwitch = el("div", { class: "row setting no-email" },
+    el("span", { class: "row-body" },
+      el("p", { class: "row-title", id: "no-email-title" }, t.noEmail)),
+    el("button", {
+      class: `switch${noEmail ? " is-on" : ""}`, type: "button", role: "switch",
+      "aria-checked": String(noEmail), "aria-labelledby": "no-email-title",
+      onclick: () => onForm({ noEmail: !noEmail, error: null }, { redraw: true })
+    }, el("span", { class: "switch-knob" })));
   const password = el("input", {
     class: "text-field", type: "password", value: form.password,
     autocomplete: "current-password", placeholder: t.passwordPlaceholder,
+    "aria-describedby": noEmail ? "password-hint" : null,
     oninput: event => onForm({ password: event.target.value })
   });
 
@@ -177,19 +194,25 @@ function signInBlock({ cloud, form, onForm, onSignIn, onSignUp, onSignOut, onDel
     // Said where the form is, so nobody takes it for a gate: everything in
     // the app works without an account.
     optional ? el("p", { class: "block-note" }, t.accountOptional) : null,
-    el("label", { class: "field" }, el("span", {}, t.email), email),
-    el("label", { class: "field" }, el("span", {}, t.password), password),
+    // Without an email address each field says what it needs right under it.
+    el("label", { class: "field" }, el("span", {}, noEmail ? t.userName : t.email), email,
+      noEmail ? el("small", { class: "field-hint", id: "user-name-hint" }, t.userNameHint) : null),
+    el("label", { class: "field" }, el("span", {}, t.password), password,
+      noEmail ? el("small", { class: "field-hint", id: "password-hint" }, t.writeItDown) : null),
+    noEmailSwitch,
     form.error ? el("p", { class: "block-note is-wrong" }, form.error) : null,
+    // Without an email address the child is almost always new (user names came
+    // with 0.6.0), so creating the account is the button that stands out.
     el("div", { class: "pair" },
-      el("button", { class: "button", type: "button",
+      el("button", { class: noEmail ? "button button--primary" : "button", type: "button",
                      disabled: form.busy ? "" : null, onclick: onSignUp }, t.signUp),
-      el("button", { class: "button button--primary", type: "button",
+      el("button", { class: noEmail ? "button" : "button button--primary", type: "button",
                      disabled: form.busy ? "" : null, onclick: onSignIn }, t.signInNow)));
 }
 
 export function account({ state, lessons, cloud, form, profileLocked = false,
                           onName, onAvatar, onAccent, onAutoCheck, onAutoNext, onShowEnglish, onForm,
-                          onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null }) {
+                          onSignIn, onSignUp, onSignOut, onDelete, onUpdate = null, group = "" }) {
   const name = state.settings.name;
 
   return el("div", { class: "screen" },
@@ -219,10 +242,23 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
           class: "text-field", type: "text", value: name, maxlength: "40",
           autocomplete: "given-name",
           readonly: profileLocked ? "" : null,
-          "aria-describedby": profileLocked ? "profile-locked" : null,
-          onchange: profileLocked ? null : event => onName(event.target.value.trim())
+          "aria-describedby": profileLocked ? "profile-locked" : "name-kept",
+          // Emptied after a name was given: the old one comes back with a
+          // word why, here in the field, without a redraw (see main.js).
+          // The field remembers the last name it saved: saving does not
+          // redraw, so `name` from when the page was drawn may be old.
+          onchange: profileLocked ? null : event => {
+            const field = event.target;
+            const value = field.value.trim();
+            const before = field.dataset.saved ?? name;
+            const kept = !value && before;
+            field.value = kept ? before : value;
+            document.getElementById("name-kept").hidden = !kept;
+            if (!kept) { field.dataset.saved = value; onName(value); }
+          }
         }))),
-    profileLocked ? el("p", { id: "profile-locked", class: "block-note" }, t.profileLocked) : null,
+    profileLocked ? el("p", { id: "profile-locked", class: "block-note" }, t.profileLocked)
+                  : el("p", { id: "name-kept", class: "block-note", hidden: "", "aria-live": "polite" }, t.nameKept),
 
     section(t.signIn,
       signInBlock({ cloud, form, name, picture: state.settings.avatar, optional: !profileLocked,
@@ -239,7 +275,8 @@ export function account({ state, lessons, cloud, form, profileLocked = false,
         linkRow({ href: "#/account/help", name: t.help, note: t.helpNote, mark: "book" }),
         linkRow({ href: "#/account/glossary", name: t.glossary, note: t.glossaryNote, mark: "question" }),
         linkRow({ href: "#/account/changes", name: t.changes, note: t.changesNote, mark: "idea" }),
-        linkRow({ name: t.friends, note: t.friendsNote, mark: "person", soon: true }))),
+        linkRow({ href: "#/account/board", name: t.board,
+                  note: group ? t.boardNoteIn(group) : t.boardNote, mark: "people" }))),
 
     el("p", { class: "lesson-code" },
       el("a", { href: "#/account/changes" }, t.version(VERSION)),
@@ -305,7 +342,10 @@ export function glossary() {
       entry(el("span", { class: "entry-word" }, "150"), t.dailyGoalWord, t.explainDailyGoal),
       entry(icon("flame", 22), t.streak, t.explainStreak),
       entry(el("span", { class: "entry-word" }, "+10"), t.pointsLabel, t.explainPoints),
-      entry(el("span", { class: "entry-word" }, "DE"), t.germanyWord, t.explainGermany)),
+      entry(el("span", { class: "entry-word" }, "DE"), t.germanyWord, t.explainGermany),
+      entry(el("span", { class: "entry-word" }, "+25"), t.extrasWord, t.explainExtras),
+      entry(el("span", { class: "entry-word" }, "30"), t.masteredWord, t.explainMastered),
+      entry(icon("people", 22), t.board, t.explainBoard)),
 
     section(t.badges,
       entry(medal("bronze", 22), t.badge.bronze, t.explainBronze),

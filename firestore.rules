@@ -2,10 +2,12 @@ rules_version = '2';
 
 // Who may read and write what.
 //
-// This file is a faithful copy of what is deployed. It was read back from the
-// project on 2026-11-30 rather than written from memory, because deploying
-// replaces the live rules wholesale: anything missing here would be silently
-// removed from a working project.
+// Deploying replaces the live rules wholesale: anything missing here is
+// silently removed from a working project. Before changing this file, read
+// the deployed rules back (Firebase MCP server, see CLAUDE.md) and compare.
+// Last compared on 2026-12-11: the deployed rules were the 2026-11-30 version
+// of this file; public/ and codes/ held no documents. The group rules below
+// are tested against the emulator by tools/test-rules.mjs.
 //
 // Firestore denies anything no rule matches, so there is no catch-all at the
 // end. A `match /{document=**} { allow read, write: if false; }` would look
@@ -15,6 +17,50 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() { return request.auth != null; }
+
+    // The alphabet of group codes, as in app/board.js.
+    function codePattern() { return "^[2-9A-HJKMNP-Z]{6}$"; }
+
+    // Whether the signed-in learner's own public document is in this group.
+    // Its absence means no group, and no reading anyone else's.
+    function sameGroup(group) {
+      let mine = /databases/$(database)/documents/public/$(request.auth.uid);
+      return exists(mine) && get(mine).data.group == group;
+    }
+
+    function isDay(value) {
+      return value is string && value.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    function count(value, most) {
+      return value is int && value >= 0 && value <= most;
+    }
+
+    // The fields of public/{uid} and nothing else. The limits follow the
+    // app's own: a name of at most 20 characters, a week of at most seven
+    // days at DAILY_MAX (1000). They stop nonsense, not a determined cheat,
+    // who writes from their own device with their own sign-in (PLAN.md).
+    // `firstDay` is left out, not null, before the first answer.
+    function validPublic(d) {
+      return d.keys().hasOnly(["name", "avatar", "group", "week", "weekPoints", "weekAnswered",
+                               "totalPoints", "firstDay", "streak", "updatedAt"])
+        && d.keys().hasAll(["name", "avatar", "group", "week", "weekPoints", "weekAnswered",
+                            "totalPoints", "streak", "updatedAt"])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 20
+        && d.avatar is string && d.avatar.matches("^[a-z0-9-]{1,40}$")
+        && d.group is string && d.group.matches(codePattern())
+        && exists(/databases/$(database)/documents/codes/$(d.group))
+        && get(/databases/$(database)/documents/codes/$(d.group)).data.kind == "group"
+        && isDay(d.week)
+        && count(d.weekPoints, 7000)
+        && count(d.weekAnswered, 100000)
+        && count(d.totalPoints, 100000000)
+        && (!("firstDay" in d) || isDay(d.firstDay))
+        && count(d.streak, 100000)
+        && d.updatedAt == request.time;
+    }
+
     // A learner's progress: questions, chapters read, points, the day log.
     // Theirs alone in both directions — nobody else has any business here.
     // The app writes users/{uid}/state/current.
@@ -22,20 +68,32 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // What friends may see of each other: first name, points, streak, badges.
-    // Any signed-in account can read any of these. With two or three people
-    // that is fine; it wants tightening to an actual friends list before this
-    // is given to anyone outside that circle.
+    // What the members of one group see of each other, and nothing else:
+    // first name, avatar, this week's points and answers, all-time points,
+    // the first day, the streak. Mistakes, answers, bookmarks and the sign-in
+    // address stay in users/{uid}. A learner in no group has no document.
+    //
+    // Readable by its owner, and by anyone whose own document names the same
+    // group. The leaderboard is the query where("group", "==", code); Firestore
+    // accepts it because every document it can return passes this rule.
     match /public/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if signedIn() && (request.auth.uid == uid || sameGroup(resource.data.group));
+      allow create, update: if signedIn() && request.auth.uid == uid && validPublic(request.resource.data);
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
-    // Six characters that connect two accounts. Create only: a code is never
-    // edited, and disconnecting happens on the friends list, not here.
+    // A group code: six characters without 0, O, 1, I and L. Looked up one at
+    // a time by the code someone typed, never listed. Created once by the
+    // member who starts the group, never changed, never deleted: a code that
+    // vanished would leave its members pointing at nothing.
     match /codes/{code} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && code.matches(codePattern())
+        && request.resource.data.keys().hasOnly(["uid", "kind", "createdAt"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind == "group"
+        && request.resource.data.createdAt == request.time;
     }
 
     // A short prod from one learner to another. The sender may send it, the

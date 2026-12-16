@@ -20,7 +20,7 @@ const FILTERS = [
  */
 export const FILTERS_FROM = 5;
 
-export function lessonList({ state, lessons, filter = "all", onFilter, updateReady = false }) {
+export function lessonList({ state, lessons, filter = "all", onFilter, updateReady = false, standing = null }) {
   const round = dayRound(state, lessons);
   const statuses = new Map(lessons.map(l => [l.id, lessonStatus(state, l)]));
   const filtering = lessons.length >= FILTERS_FROM;
@@ -30,6 +30,7 @@ export function lessonList({ state, lessons, filter = "all", onFilter, updateRea
   return el("div", { class: "screen" },
     statusBar(state, updateReady),
     dailyRound(round, state),
+    standing ? standingLine(standing) : null,
     el("h2", { class: "section-title" }, t.lessons),
     filtering ? el("nav", { class: "chips", "aria-label": t.lessons },
       FILTERS.map(f => el("button", {
@@ -73,6 +74,32 @@ function statusBar(state, updateReady) {
         class: `icon-button${updateReady ? " has-dot" : ""}`, href: "#/account",
         "aria-label": updateReady ? `${t.account} · ${t.updateReady}` : t.account
       }, avatar(state.settings.avatar, 34))));
+}
+
+/**
+ * Where the learner stands in their group this week, under the day's cards.
+ * The reason to come back tomorrow; a tap opens the whole list.
+ */
+function standingLine(standing) {
+  const r = standing.rival;
+  return el("a", { class: "card standing", href: "#/board" },
+    el("span", { class: "standing-head" },
+      icon("people", 18),
+      el("span", { class: "standing-text" }, standing.nobody ? t.nobodyYet : t.standing(standing.place, standing.of)),
+      icon("forward", 14)),
+    // How far to the next place, as the gap would look on the list.
+    r && r.kind !== "alone"
+      ? el("span", { class: "bar", "aria-hidden": "true" },
+          el("span", { class: "bar-fill", style: { width: `${Math.round(Math.min(1, Math.max(0, r.share)) * 100)}%` } }))
+      : null,
+    r ? el("span", { class: "standing-next" }, rivalText(r)) : null);
+}
+
+function rivalText(r) {
+  if (r.kind === "behind") return t.rivalBehind(r.gap, r.name);
+  if (r.kind === "ahead") return t.rivalAhead(r.gap, r.name);
+  if (r.kind === "tied") return t.rivalTied(r.name, r.others);
+  return t.rivalAlone;
 }
 
 function dailyRound(round, state) {

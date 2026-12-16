@@ -2,12 +2,13 @@
 // and the derived numbers. Run before committing a change to any of them.
 //   node tools/test-core.mjs
 
-import { INTERVALS, SETTLED, DAILY_MAX, blank, answer, isDue, hasOpenMistake,
-         isSettled, drawRound, addDays, daysBetween } from "../app/scheduler.js";
-import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, toggleReminder, VERSION } from "../app/state.js";
+import { INTERVALS, SETTLED, DAILY_MAX, DAILY_GOAL, TOP_LEVEL, blank, answer, isDue, hasOpenMistake,
+         isSettled, drawRound, addDays, daysBetween, reachesTop } from "../app/scheduler.js";
+import { empty, clean, startDay, scoreAnswer, logDay, editQuestion, toggleReminder, payExtra, hasExtra, VERSION,
+         EXTRA_ROUND, EXTRA_TOP, EXTRA_GOAL } from "../app/state.js";
 import { exerciseStatus, lessonStatus, dayRound, badgeFor, markKey, markedItems, chapterMarkKey,
          markedChapters } from "../app/progress.js";
-import { retryLater, finish } from "../app/run.js";
+import { retryLater, finish, roundExtraId } from "../app/run.js";
 import { currentStreak, longestStreak } from "../app/history.js";
 
 let failed = 0, ran = 0;
@@ -306,11 +307,11 @@ is(Object.keys(back.scored).length, 1, "what already earned points survives");
 is(back.log["2026-11"]["29"].right, 3, "and the day's line in the log");
 is(back.log["2026-11"]["20"].points, 90, "and every other day in it");
 is(Object.keys(back.questions).length, 1, "the questions themselves survive");
-is(back.settings, { name: "Sofia", accent: "teal", avatar: "girl-long-hair",
+is(back.settings, { name: "Sofia", accent: "teal", avatar: "",
                    autoCheck: true, autoNext: "off", showEnglish: false,
                    nameAt: 0, accentAt: 0, avatarAt: 0, autoCheckAt: 0, autoNextAt: 0,
-                   showEnglishAt: 0, welcomedAt: 0 },
-   "and the settings, with the default avatar and practice settings");
+                   showEnglishAt: 0, group: "", groupAt: 0, welcomedAt: 0 },
+   "and the settings, with no avatar yet and the default practice settings");
 
 // A state written by the app must read back identically a second time.
 const twice = clean(JSON.parse(JSON.stringify(back)));
@@ -359,6 +360,81 @@ is(back.day.points, 50, "and to the day");
   toggleReminder(s, chapterMarkKey("L", "g1"), 500);
   is(markedChapters(s, lesson).map(m => m.chapter.id), ["g3"], "taken off again");
   is(Object.keys(clean(JSON.parse(JSON.stringify(s))).reminders).length, 3, "chapter bookmarks survive a save");
+}
+
+// --- extra points and how often they pay -------------------------------------
+{
+  const lesson = { id: "x", chapters: [], exercises: [] };
+  const fill = (s, n, day = TODAY) => { for (let i = 0; i < n; i += 1) scoreAnswer(s, `fill-${day}-${i}`, true, day); };
+  const one = { kind: "exercise", lessonId: "3083", exerciseId: "u2", size: 10, clean: true };
+
+  is(roundExtraId(one), "round:3083:u2", "an exercise round's mark names the exercise");
+  is(roundExtraId({ kind: "due" }), "round:due", "the home screen's mixed round has one mark");
+  is(roundExtraId({ kind: "due", lessonId: "3083" }), "round:due:3083", "a lesson's own review round has its own");
+  is(roundExtraId({ kind: "single" }), null, "one saved question practised again: no round extra");
+  is(roundExtraId({}), null, "a round of no stated kind: no round extra");
+  is(roundExtraId({ kind: "marked" }), null, "bookmarked rounds never pay the round extra");
+
+  let s = empty();
+  fill(s, 10);
+  let end = finish(s, [lesson], TODAY, { earned: 100, round: one });
+  is(end.extras, [{ kind: "round", points: EXTRA_ROUND }], "a clean round of ten pays 25");
+  is(s.day.points, 125, "and it is in the day");
+  end = finish(s, [lesson], TODAY, { earned: 0, round: one });
+  is(end.extras, [], "the same exercise again the same day: nothing");
+  end = finish(s, [lesson], TODAY, { earned: 0, round: { ...one, exerciseId: "u3" } });
+  is(end.extras.map(x => x.kind), ["round", "goal"], "another exercise pays, and the goal (150) is reached with it");
+  is(s.day.points, 125 + EXTRA_ROUND + EXTRA_GOAL, "both extras are in the day");
+  ok(end.reached && end.reachedNow, "the goal was reached by this round");
+  end = finish(s, [lesson], TODAY, { earned: 0, round: { ...one, exerciseId: "u4" } });
+  is(end.extras.map(x => x.kind), ["round"], "the goal pays once a day");
+  ok(!end.reachedNow, "and is not cheered again");
+
+  s = empty(); fill(s, 4);
+  is(finish(s, [lesson], TODAY, { earned: 40, round: { ...one, size: 4 } }).extras, [], "fewer than five questions: no round extra");
+  is(finish(s, [lesson], TODAY, { earned: 0, round: { ...one, clean: false } }).extras, [], "a round with a second try: no round extra");
+  is(finish(s, [lesson], TODAY, { earned: 0, round: { kind: "marked", size: 10, clean: true } }).extras, [], "a bookmarked round: no round extra");
+  is(finish(s, [lesson], TODAY).extras, [], "a round with nothing said about it pays nothing extra");
+
+  s = empty(); fill(s, 5);
+  const home = { kind: "due", size: 20, clean: true }, own = { kind: "due", lessonId: "3083", size: 8, clean: true };
+  is(finish(s, [lesson], TODAY, { round: home }).extras.length, 1, "the home review round pays");
+  is(finish(s, [lesson], TODAY, { round: home }).extras, [], "its second helping the same day does not");
+  is(finish(s, [lesson], TODAY, { round: own }).extras.length, 1, "a lesson's review round pays on its own mark");
+
+  // The goal reached in a round that was left before its end is paid at the next end.
+  s = empty(); fill(s, 15);
+  ok(!hasExtra(s, "goal", TODAY), "the goal extra is not paid per answer");
+  end = finish(s, [lesson], TODAY, { earned: 0, round: { kind: "marked", size: 1, clean: true } });
+  is(end.extras, [{ kind: "goal", points: EXTRA_GOAL }], "it is paid at the next round's end");
+  ok(!end.reachedNow, "but that round did not reach it");
+
+  // Top level: once per question, ever.
+  let r = { level: TOP_LEVEL - 1, seen: 9, wrong: 0, dueAt: null, lastAt: "2026-10-01" };
+  const up = answer(r, true, TODAY);
+  ok(reachesTop(r, up), "the step onto the top level is seen");
+  ok(!reachesTop(up, answer(up, true, addDays(TODAY, 40))), "staying on top is not reaching it");
+  s = empty();
+  is(payExtra(s, "top:k1", EXTRA_TOP, TODAY), EXTRA_TOP, "a question on the top level pays 20");
+  is(payExtra(s, "top:k1", EXTRA_TOP, addDays(TODAY, 60)), 0, "and never again, even after falling and climbing back");
+  is(payExtra(s, "top:k2", EXTRA_TOP, TODAY), EXTRA_TOP, "another question pays its own");
+  is(payExtra(s, "nonsense", 99, TODAY), 0, "an unknown mark is refused");
+
+  // The daily cap covers the extras.
+  s = empty(); fill(s, DAILY_MAX / 10 - 1);
+  is(payExtra(s, "goal", EXTRA_GOAL, TODAY), 10, "near the cap, an extra pays only up to it");
+  is(s.day.points, DAILY_MAX, "the day stops at the cap");
+  is(payExtra(s, "round:due", EXTRA_ROUND, TODAY), 0, "a full day pays no extra");
+  ok(!hasExtra(s, "round:due", TODAY), "and leaves no mark used up for nothing");
+  is(scoreAnswer(s, "late", true, TODAY), 0, "nor any answer");
+
+  // Stored, cleaned and read back.
+  s = empty(); fill(s, 5); payExtra(s, "round:due", EXTRA_ROUND, TODAY);
+  const back = clean(JSON.parse(JSON.stringify(s)));
+  is(back.day.points, 75, "extras survive a save and load");
+  const forged = clean({ version: 2, log: { "2026-11": { "29": { by: {}, extras: { goal: 5000, "evil key": 30 } } } } });
+  is(forged.log["2026-11"]["29"].extras, { goal: 50 }, "a forged extra is cut down, an unknown one dropped");
+  ok(DAILY_GOAL === 150, "the goal is still 150");
 }
 
 // ----------------------------------------------------------------------------

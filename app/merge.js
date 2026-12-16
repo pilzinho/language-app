@@ -41,8 +41,15 @@ function mergeQuestion(mine, theirs) {
 const union = (a, b) => [...new Set([...a, ...b])].sort();
 const byRank = list => [...list].sort((x, y) => BADGE_ORDER.indexOf(y) - BADGE_ORDER.indexOf(x));
 
-function mergeLogDay(mine = { lessons: [], badges: [], goal: false, by: {} },
-                     theirs = { lessons: [], badges: [], goal: false, by: {} }) {
+function mergeLogDay(mine = { lessons: [], badges: [], goal: false, by: {}, extras: {} },
+                     theirs = { lessons: [], badges: [], goal: false, by: {}, extras: {} }) {
+  // An extra is a mark: either side having it means it was paid. The same
+  // mark carries the same value on both; the larger is taken all the same,
+  // so the result does not depend on the order.
+  const extras = {};
+  for (const id of union(Object.keys(mine.extras ?? {}), Object.keys(theirs.extras ?? {}))) {
+    extras[id] = Math.max(mine.extras?.[id] ?? 0, theirs.extras?.[id] ?? 0);
+  }
   const by = {};
   for (const device of union(Object.keys(mine.by), Object.keys(theirs.by))) {
     const a = mine.by[device], b = theirs.by[device];
@@ -58,7 +65,8 @@ function mergeLogDay(mine = { lessons: [], badges: [], goal: false, by: {} },
     // The best first: it is the one the history list shows.
     badges: byRank(union(mine.badges, theirs.badges)),
     goal: mine.goal || theirs.goal,
-    by
+    by,
+    extras
   };
 }
 
@@ -184,12 +192,15 @@ export function mergeStates(mineRaw, theirsRaw, today = dayOf()) {
   const autoCheck = pick(mine, theirs, "autoCheck", "autoCheckAt", { chosen: true });
   const autoNext = pick(mine, theirs, "autoNext", "autoNextAt", { chosen: true });
   const showEnglish = pick(mine, theirs, "showEnglish", "showEnglishAt", { chosen: true });
+  // Joining or leaving a group: the later one is meant, like any choice.
+  const group = pick(mine, theirs, "group", "groupAt");
   out.settings = { name: name.name, nameAt: name.nameAt,
                    accent: accent.accent, accentAt: accent.accentAt,
                    avatar: avatar.avatar, avatarAt: avatar.avatarAt,
                    autoCheck: autoCheck.autoCheck, autoCheckAt: autoCheck.autoCheckAt,
                    autoNext: autoNext.autoNext, autoNextAt: autoNext.autoNextAt,
                    showEnglish: showEnglish.showEnglish, showEnglishAt: showEnglish.showEnglishAt,
+                   group: group.group, groupAt: group.groupAt,
                    // Seen on either side is seen: the earliest real time, 0 only if neither.
                    welcomedAt: [mine.settings.welcomedAt, theirs.settings.welcomedAt]
                      .filter(Boolean).sort((x, y) => x - y)[0] ?? 0 };

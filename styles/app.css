@@ -873,6 +873,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: 38px; line-height: 1; color: var(--accent);
 }
 .done--celebrate .done-points { color: var(--celebrate); }
+/* Directly under the number it explains, quiet: it names, it does not cheer. */
+.done-pay { display: flex; flex-direction: column; align-items: center; gap: var(--gap-2); }
+.done-extras { font-size: 14px; color: var(--muted); text-align: center; }
 
 /* Two facts about the day, read as sentences. No fill, no box and no rules
    between them: they are not buttons, and the screen is quiet enough that
@@ -1044,6 +1047,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    what overhangs the square, like a thumb, is part of the figure. */
 .avatar-img { display: block; flex: none; object-fit: contain; }
 
+/* No avatar chosen yet: an outline figure in a dim circle. */
+.avatar-none-ground { fill: var(--surface-2); stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.avatar-none-line { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; }
+
 /* The picker, built like the colour swatches: selection is an outline, which
    sits outside the box and changes nothing about the picture. */
 .avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
@@ -1088,6 +1095,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > span { color: var(--muted); font-size: var(--t-tiny); }
+.field-hint { color: var(--muted); font-size: var(--t-tiny); line-height: 1.4; }
 .text-field {
   min-height: var(--tap);
   padding: 0 14px; border: 0; border-radius: var(--r-medium);
@@ -1303,3 +1311,55 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin-top: var(--gap-1); text-align: center;
   font-size: 13px; line-height: 1.4; color: var(--muted);
 }
+
+/* --- the leaderboard ---------------------------------------------------------- */
+
+/* Under the day's cards: a small card, so it reads as something to tap like
+   them, with the gap to the next place as a bar like the day's goal. */
+.standing { display: flex; flex-direction: column; gap: var(--gap-2); color: var(--ink); text-decoration: none; }
+.standing-head { display: flex; align-items: center; gap: 9px; font-size: 17px; }
+.standing-head > .icon:first-child { color: var(--accent-ink); }
+.standing-head > .icon:last-child { color: var(--muted); }
+.standing-text { flex-grow: 1; }
+.standing .bar { margin-top: 0; }
+.standing-next { color: var(--muted); font-size: var(--t-small); }
+
+.board-body { display: flex; flex-direction: column; gap: var(--gap-3); padding-bottom: var(--gap-5); }
+.board-body > p { margin-top: 0; }
+.board-views { margin-top: var(--gap-3); }
+.board-wait { padding: var(--gap-4) 4px; }
+
+.board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.board-row {
+  display: flex; align-items: center; gap: var(--gap-3);
+  min-height: 60px; padding: var(--gap-2) var(--gap-3);
+  border-radius: var(--r-medium);
+}
+/* Your own row in the working colour, and "(du)" for anyone who cannot tell. */
+.board-row.is-me { background: var(--accent-soft); }
+.board-place {
+  flex: none; width: 22px; text-align: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--muted);
+}
+.board-row.is-me .board-place { color: var(--accent-ink); }
+.board-avatar { flex: none; display: inline-flex; }
+.board-who { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.board-bar { margin: 2px 0 1px; }
+.board-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-you { font-weight: 400; color: var(--muted); }
+.board-streak { display: inline-flex; align-items: center; gap: 4px; color: var(--celebrate); font-size: var(--t-tiny); }
+.board-number { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.board-value { font-family: var(--font-display); font-weight: 700; font-size: var(--t-head); line-height: 1.1; }
+.board-under { color: var(--muted); font-size: var(--t-tiny); }
+
+/* The group's code, large enough to read out to someone across the table. */
+.group-code-card { display: flex; flex-direction: column; align-items: center; gap: var(--gap-2); padding: var(--gap-5) var(--gap-4); }
+.group-code {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--t-display); letter-spacing: 0.12em;
+}
+.group-code-field { text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* A heading is focused only so a screen reader starts there when a sheet
+   opens; it cannot be acted on, so it gets no ring. */
+h2[tabindex="-1"]:focus { outline: none; }

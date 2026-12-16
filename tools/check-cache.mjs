@@ -109,7 +109,8 @@ if (needed.has("manifest.webmanifest")) {
 // and the precache list must be the same 22 (or however many) — a file the
 // list lacks can never be picked, an id without a file is a broken picture.
 const { AVATARS, DEFAULT_AVATAR, avatarPath } = await import(pathToFileURL(join(root, "app/avatars.js")).href);
-if (!AVATARS.includes(DEFAULT_AVATAR)) fail(`app/avatars.js: the default ${DEFAULT_AVATAR} is not in the list`);
+// The default is none (an outline figure), or else one of the pictures.
+if (DEFAULT_AVATAR && !AVATARS.includes(DEFAULT_AVATAR)) fail(`app/avatars.js: the default ${DEFAULT_AVATAR} is not in the list`);
 if (new Set(AVATARS).size !== AVATARS.length) fail("app/avatars.js lists an avatar twice");
 for (const id of AVATARS) {
   if (!existsSync(join(root, avatarPath(id)))) fail(`avatar without a file: ${avatarPath(id)}`);
