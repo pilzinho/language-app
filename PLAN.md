@@ -57,14 +57,16 @@ Die App hat drei Bildschirme: eine Übersicht aller Lektionen, die Lektion selbs
 | Punkte | Punkte für jede richtige Antwort, sichtbar auf der Übersicht | Stufe 2 |
 | Tagesserie | Zählt aufeinanderfolgende Tage mit mindestens einer Übungsrunde | Stufe 2 |
 | Abzeichen | Bronze, Silber, Gold je Lektion, abhängig von der Fehlerquote | Stufe 2 |
-| Wochenziel | Selbst gesetzte Zahl an Runden pro Woche, mit Fortschrittsring | Später |
-| Erinnerung | Hinweis auf Fälliges und Vorgemerktes beim Öffnen der App | Später |
+| Wochenziel | Selbst gesetzte Zahl an Tagen pro Woche mit erreichtem Tagesziel, mit Fortschrittsring | Als Nächstes (0.7.0) |
+| Erinnerung | Benachrichtigung aufs Handy bei geschlossener App, wenn Fragen dran sind oder die Serie reißt | Nach dem Test entscheiden |
 | Wiederholungsplan | Jede Frage zählt ihre Fehler und kommt je nach Stufe früher oder später wieder | Stufe 1 |
 | Schwierigkeit je Bereich | Leicht bis schwer, von Hand gesetzt oder aus den eigenen Fehlern gemessen | Stufe 1 |
 | Vormerken | Einzelne Frage vormerken und die vorgemerkten gesammelt üben | Gebaut (0.4.0) |
 | Freunde über Code | Ein kurzer Code verbindet zwei Konten, beide sehen die Punkte des anderen | Stufe 2 |
 | Bestenliste | Punkte der laufenden Woche im Vergleich mit den verbundenen Freunden | Stufe 2 |
-| Bonuspunkte ausgeben | Joker für die Serie, freischaltbare Farbthemen, Hinweise ohne Punktverlust | Später |
+| Joker | Rettet die Serie an einem verpassten Tag, verdient mit dem Wochenziel | Als Nächstes (0.7.0) |
+| Serien-Abzeichen | Für 7, 30 und 100 Tage Serie | Als Nächstes (0.7.0) |
+| Bonuspunkte ausgeben | Freischaltbare Farbthemen, Hinweise ohne Punktverlust | Später |
 | Stups an Freunde | Kurze Anstupser, die beim nächsten Öffnen der App erscheinen | Später |
 | Frage stellen | Zu jedem Grundlagen-Schritt und jeder Übung eine Frage absenden, die gespeichert wird | Stufe 1 |
 | Lehrer sieht Fragen | Ein Konto mit Lehrer-Rolle liest die Fragen der verbundenen Lernenden und antwortet | Später |
@@ -291,7 +293,7 @@ Die Zahlen sind ein Vorschlag und später leicht zu ändern:
 
 **Bonuspunkte** sind eine zweite Währung. Es gibt sie für erreichte Tagesziele und neue Abzeichen, nicht für einzelne Antworten. Ausgeben kann man sie für:
 
-- Einen Joker, der eine gerissene Serie rettet
+- Einen Joker, der eine gerissene Serie rettet (überholt: Joker werden verdient, siehe „Der nächste Schritt“)
 - Den Einsatz für eine Wochenwette
 
 **Freunde über einen Code.** Jedes Konto bekommt einen sechsstelligen Code. Wer ihn eingibt, verbindet die beiden Konten in beide Richtungen; trennen geht jederzeit einseitig.
@@ -315,6 +317,8 @@ Die Punkte schreibt jeder von seinem eigenen Gerät, mit seinen eigenen Zugangsd
 
 **Stups.** Ein kurzer Anstupser an einen Freund, höchstens einer pro Tag und Person. In zwei Ausbaustufen, und beide kommen zuletzt. Zuerst still: Der Stups wird abgelegt und erscheint, sobald der Freund die App das nächste Mal öffnet. Das kostet nichts und braucht kein Zahlungsmittel. Danach als echte Benachrichtigung aufs Handy.
 
+**Erinnerung** (entschieden am 16. Dezember 2026 mit Ferdi). Ein Hinweis beim Öffnen der App fällt weg: Die Karte „Wiederholen“ auf der Startseite sagt schon, was dran ist. Helfen kann eine Erinnerung nur, solange die App zu ist. Ohne Server geht das nicht verlässlich: Eine Zahl am App-Symbol wird nur aktuell, wenn die App läuft, und eine Benachrichtigung ohne Server kommt nur in Chrome auf Android, wann der Browser will, und auf dem iPhone gar nicht. Deshalb vorerst nichts bauen; wer mag, stellt sich einen täglichen Wecker. Zeigt der Test, dass die Kinder das Üben schlicht vergessen, kommt gleich die echte Benachrichtigung („Noch 40 Punkte, dann hält deine Serie“), zu einer festen Uhrzeit. Sie braucht dieselbe Einrichtung wie der Stups aufs Handy, also beides zusammen.
+
 **Zu den Kosten von Push.** Die Zustellung selbst ist kostenlos: Firebase Cloud Messaging berechnet nichts, in unbegrenzter Menge. Geld kostet allenfalls das Auslösen. Ein Anstupser kann nicht vom Gerät aus verschickt werden, weil dafür ein geheimer Schlüssel nötig wäre, der in einer Web-App nicht sicher liegt. Es braucht also eine kleine Funktion bei Google dazwischen, und die verlangt den Blaze-Tarif mit hinterlegtem Zahlungsmittel.
 
 Abgesichert wird das durch eine **Ausgabenobergrenze von 50 Cent** auf die Funktionen. Google hält bei Erreichen des Betrags weitere kostenpflichtige Nutzung von selbst an und gibt sie zum Monatsanfang wieder frei; Firebase empfiehlt diese Obergrenze für Funktionen ausdrücklich. Ein reines Warn-Budget genügt dafür nicht, es bremst nichts. Dazu ein zweites Warn-Budget über einen Cent, damit eine E-Mail kommt, sobald überhaupt der erste Cent anfällt.
@@ -329,7 +333,7 @@ Weitere Möglichkeiten, die sich in anderen Apps bewährt haben, als Auswahl fü
 
 ### Der erste Schritt: Bestenliste für die Testerinnen und Tester (0.6.0)
 
-Festgelegt am 10. Dezember 2026 mit Ferdi, noch nicht gebaut. Anlass: Die App geht an seine Nichten und Neffen als Testerinnen und Tester, Kinder mit je einem eigenen Handy und eigenem Konto. Eine Bestenliste soll ihnen einen Grund geben, dranzubleiben und gegeneinander zu spielen. Dieser Abschnitt ist der Auftrag für die Sitzung, die das baut; wo er vom Plan darüber abweicht, gilt er.
+Festgelegt am 10. Dezember 2026 mit Ferdi, veröffentlicht am 16. Dezember 2026 als 0.6.0. Anlass: Die App geht an seine Nichten und Neffen als Testerinnen und Tester, Kinder mit je einem eigenen Handy und eigenem Konto. Eine Bestenliste soll ihnen einen Grund geben, dranzubleiben und gegeneinander zu spielen. Dieser Abschnitt ist der Auftrag für die Sitzung, die das baut; wo er vom Plan darüber abweicht, gilt er.
 
 **Eine Gruppe statt Freundschaften.** Statt paarweiser Freunde mit eigenem Code (oben) gibt es einen **Gruppencode**: Wer eine Gruppe anlegt, bekommt sechs Zeichen aus einem Alphabet ohne 0, O, 1, I und L; wer sie eingibt, ist in derselben Bestenliste. Für eine Familie ist das ein Code im Familienchat statt vieler einzelner Verbindungen. Jedes Konto ist in höchstens einer Gruppe und kann sie jederzeit verlassen. Paarweise Freunde, Wochenwette und Stups können später darauf aufbauen.
 
@@ -413,6 +417,20 @@ Die **zweite Währung** gleichen Namens aus dem Plan oben (zum Ausgeben für Jok
 **Fassung 0.5.0**: Neues für die Lernenden, also die mittlere Zahl. Regeln vorher ausliefern.
 
 Ebenfalls festgelegt: Die Seite im Konto heißt „Bestenliste“, eine Gruppe hat keine Höchstzahl an Mitgliedern (es ist eine Familie), und „neu dabei“ galt für die ersten sieben Tage (am 11. Dezember ersetzt, siehe oben).
+
+### Der nächste Schritt: Wochenziel, Joker und Serien-Abzeichen (0.7.0)
+
+Ausgesucht am 16. Dezember 2026 mit Ferdi, noch nicht gebaut. Die drei hängen zusammen: **Das Wochenziel bringt Joker, Joker schützen die Serie, lange Serien bringen Abzeichen.**
+
+**Entschieden: Joker werden verdient, nicht gekauft.** Für jedes erreichte Wochenziel gibt es einen. Kaufen bräuchte eine zweite Währung neben den Punkten, weil ausgegebene Punkte in der Bestenliste zurückwerfen würden; zwei Sorten Punkte verwirren Kinder, und es gäbe vorerst nur eine Sache zu kaufen.
+
+Der Rest ist so vorgeschlagen und wird mit den Texten und dem Platz auf der Startseite vor dem Bauen mit Ferdi abgestimmt:
+
+- **Wochenziel.** An wie vielen Tagen der Woche man das Tagesziel erreichen will, mindestens 4, höchstens 7. Tage statt Runden (so stand es früher hier), weil auch die Serie Tage zählt und ein langer Sonntag keine Woche ersetzt. Ein Ring auf der Startseite („3 von 5 Tagen“), Montag bis Sonntag wie die Bestenliste. Ein niedrigeres Ziel gilt erst ab dem nächsten Montag.
+- **Joker.** Wird an einem verpassten Tag von selbst eingesetzt; beim nächsten Öffnen sagt die App „Ein Joker hat deine Serie gerettet.“ Der Tag zählt nicht zur Serie und bringt keine Punkte, im Kalender bekommt er ein eigenes Zeichen. Höchstens 2 auf Vorrat.
+- **Serien-Abzeichen.** Für 7, 30 und 100 Tage, für immer wie die Abzeichen der Lektionen. Frühere Serien zählen mit.
+
+Reihenfolge: Abzeichen zuerst, dann Wochenziel, dann Joker, zusammen als 0.7.0.
 
 ## Fragen stellen
 
@@ -739,7 +757,7 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 
 ## Stand
 
-**16. Dezember 2026: Version 0.6.0 fertig.** Die Testschritte 4 bis 8 sind
+**16. Dezember 2026: Version 0.6.0 veröffentlicht.** Die Testschritte 4 bis 8 sind
 mit Ferdi durchgespielt: Extrapunkte und Tagesziel, Punkte auf null (Testkonto
 Stefan, in der Cloud-Kopie gesetzt; App und Bestenliste folgten), Gruppe
 verlassen und wieder beitreten, Englisch und Kapitel-Lesezeichen, Telefon in
@@ -750,8 +768,10 @@ Tastatur die Knöpfe über die Frage, und ein Tipp auf ein unterstrichenes Wort
 nicht im Browser gespielt. Dabei geändert: „Antworten“ statt „Fragen“,
 Gruppencode ohne Leerzeichen, zwei Texte (siehe „Der erste Schritt“). Beide
 Changelogs sind geschrieben, `leaderboard` ist nach `scaffold` und `main`
-zusammengeführt. Als Nächstes schiebt Ferdi beide Zweige hoch, dann
-aktualisieren alle.
+zusammengeführt und von Ferdi hochgeschoben, GitHub Pages liefert 0.6.0 aus.
+Als Nächstes: alle Geräte aktualisieren und beobachten, wie die Kinder damit
+üben; dann Wochenziel, Joker und Serien-Abzeichen als 0.7.0 bauen (siehe „Der
+nächste Schritt“). Offen bleibt, welche Lektionen dazukommen.
 
 **16. Dezember 2026: Bestenliste getestet und eingecheckt.** Auf dem Zweig
 `leaderboard` (Arbeitsverzeichnis `language-app-leaderboard`) eingecheckt,
@@ -1051,6 +1071,7 @@ Das Aussehen der App legen wir fest, sobald dieser Plan steht. Die fertige Lekti
 Diese Fragen sind noch offen:
 
 - [ ] Welche Lektionen kommen als Nächstes dazu?
+- [ ] Nach ein bis zwei Wochen Test: Vergessen die Kinder das Üben? Dann Benachrichtigungen aufs Handy bauen (siehe „Erinnerung“ unter „Gamification und Freunde“).
 - [ ] Vor dem Wechsel auf Blaze: Obergrenze von 50 Cent setzen, Warn-Budget über einen Cent anlegen, beides in der Konsole als aktiv bestätigen.
 
 Später möglich, ohne dass der jetzige Aufbau dafür umgebaut werden muss:
