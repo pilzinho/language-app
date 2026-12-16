@@ -25,7 +25,7 @@ export function boardPage({ signedIn, hasName, group, form, onCode, onJoin, onCr
       el("section", { class: "block" },
         el("h2", { class: "block-head" }, t.yourGroup),
         el("div", { class: "card group-code-card" },
-          el("p", { class: "group-code", "aria-label": [...group].join(" ") }, t.showCode(group)),
+          el("p", { class: "group-code", "aria-label": [...group].join(" ") }, group),
           el("p", { class: "muted" }, t.shareCode)),
         el("a", { class: "button button--wide button--primary", href: "#/account/board/list" }, t.openBoard),
         error,
@@ -62,7 +62,7 @@ export function boardPage({ signedIn, hasName, group, form, onCode, onJoin, onCr
 function boardRow(row, view, me, top) {
   const mine = row.uid === me;
   const [number, under] = view === "week"
-    ? [String(row.value), t.answeredCount(row.weekAnswered ?? 0)]
+    ? [String(row.value), t.answerCount(row.weekAnswered ?? 0)]
     : [t.perDay(row.value), t.points(row.totalPoints ?? 0)];
   return el("li", { class: `board-row${mine ? " is-me" : ""}` },
     el("span", { class: "board-place" }, String(row.place)),

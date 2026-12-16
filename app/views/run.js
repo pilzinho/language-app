@@ -6,6 +6,7 @@
 
 import { el, icon } from "../ui.js";
 import { t } from "../text.js";
+import { keepKeyboardAway, showField } from "./keyboard.js";
 import { modeOf, gapParts, gapAnswers, gapMarks, tapBank, optionsOf, same, solutionOf, checksItself } from "../answers.js";
 
 /**
@@ -227,8 +228,8 @@ function tappable(item, english) {
  * order; what is found nowhere stays in `left`. A tap opens a small bubble
  * above the word, which lets every touch through and closes on the next one,
  * so it never stands between the learner and the field or the answers. The
- * tap does not take the focus from a field being typed in, which would close
- * the keyboard.
+ * tap neither closes the keyboard while something is being typed nor opens it
+ * when it is away (keepKeyboardAway).
  */
 function wordMarker(targets) {
   const left = [...targets];
@@ -312,7 +313,7 @@ function inlineWord(text, target) {
     away = event => { if (!button.contains(event.target)) close(); };
     document.addEventListener("pointerdown", away, true);
   };
-  button.onpointerdown = event => event.preventDefault();
+  button.onpointerdown = event => { event.preventDefault(); keepKeyboardAway(event); };
   button.onclick = () => (tip.hidden ? open() : close());
   return button;
 }
@@ -337,7 +338,7 @@ function glossPill(target, shown, onEnglish) {
                   target.de ? el("span", { class: "gloss-tag", "aria-hidden": "true" }, "DE") : null]));
   };
   show(shown);
-  button.onpointerdown = event => event.preventDefault();
+  button.onpointerdown = event => { event.preventDefault(); keepKeyboardAway(event); };
   // In place rather than by a redraw, which would close it again.
   button.onclick = () => {
     const open = !button.classList.contains("is-open");
@@ -398,7 +399,14 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     after.append(verdict);
     // On a short screen the verdict opens below the fold of the scrolling
     // middle; the learner has to see it to know what happened.
-    queueMicrotask(() => verdict.scrollIntoView({ block: "nearest" }));
+    // Only the middle scrolls, never the page: while a keyboard is closing the
+    // page is taller than the screen, and would jump up and back.
+    queueMicrotask(() => {
+      const box = verdict.getBoundingClientRect();
+      const room = middle.getBoundingClientRect();
+      const under = box.bottom - room.bottom;
+      if (under > 0) middle.scrollTop += Math.min(under, box.top - room.top);
+    });
   }
 
   // The three tools live in the foot, which is stuck to the bottom of the
@@ -429,7 +437,8 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     : autoCheck && checksItself(mode)
       ? el("div", { class: "button button--wide auto-note" }, icon("bolt", 17), t.checksItself)
       : el("button", { class: "button button--wide button--primary", type: "button",
-                       "data-focus": "action", disabled: ready ? null : "", onclick: () => onCheck() },
+                       "data-focus": "action", disabled: ready ? null : "",
+                       onpointerdown: keepKeyboardAway, onclick: () => onCheck() },
           t.checkAnswer);
 
   // Typing has to keep the caret, so it reports the value without a redraw and
@@ -467,7 +476,7 @@ export function runScreen({ run, bar, retry = null, onRespond, onType, onCheck, 
     });
     // Once the keyboard is up it covers the lower half of the screen, so the
     // field is brought into what is left of it.
-    field.onfocus = () => setTimeout(() => field.scrollIntoView({ block: "center" }), 300);
+    field.onfocus = () => setTimeout(() => showField(field), 300);
   }
   // A typing question wants the keyboard without a second tap.
   if (fields.length) queueMicrotask(() => fields[0].focus({ preventScroll: true }));

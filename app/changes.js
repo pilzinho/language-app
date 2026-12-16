@@ -8,7 +8,7 @@
 export const CHANGES = [
   {
     version: "0.6.0",
-    date: "2026-12-14",
+    date: "2026-12-16",
     lines: [
       "Mit Freunden um Punkte spielen: Leg unter Konto → „Bestenliste“ eine Gruppe an oder tritt mit einem Gruppencode bei.",
       "Auf der Startseite siehst du, auf welchem Platz du diese Woche stehst.",

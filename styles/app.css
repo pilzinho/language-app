@@ -570,7 +570,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    the same place from the first question to the last, whatever opens above
    them and however short the screen is. */
 .run {
-  height: 100dvh; overflow: hidden;
+  /* Held at its full height while a keyboard shrinks the page: keyboard.js. */
+  height: var(--held-height, 100dvh); overflow: hidden;
+  container: run / size;
   max-width: 440px; margin-inline: auto;
   display: flex; flex-direction: column;
   padding:
@@ -657,7 +659,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    phone the reserved slots shrink with it: they exist to stop the screen
    moving, and a slot that pushes the Prüfen button out of reach costs more
    than it saves. The numbers are the same maxima, measured at this size. */
-@media (max-height: 720px) {
+/* Asked of the round, not of the window: a keyboard that shrinks the window
+   would otherwise switch the sizes and move the question. 684px inside the
+   round's padding is a 720px screen. */
+@container run (max-height: 684px) {
   .ask { font-size: 24px; }
   .run-middle { gap: var(--gap-5); padding: var(--gap-4) 6px; }
   .card-word { min-height: 40px; padding: 0 12px; font-size: 15px; }

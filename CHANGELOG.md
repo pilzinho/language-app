@@ -11,6 +11,62 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.6.0 — 2026-12-16
+
+### Added
+- The leaderboard. A learner with an account starts a group or joins one by a
+  six-character code (Konto → Bestenliste), and is in one group at most. The
+  list has two views: this week's points, Monday to today, and points per
+  calendar day since the first day, divided by at least seven. Equal numbers
+  share a place. The numbers come from `app/board.js` (no DOM), the screens
+  from `app/views/leaderboard.js`. The home screen shows the week's place and
+  the gap to the next learner as a card that opens the list.
+- `public/{uid}`: what a group sees of a learner (name, avatar, group, week,
+  points, answers, first day, streak). Written with the private document, only
+  while `settings.group` is set, and deleted on leaving and with the account.
+  `codes/{code}` holds the groups. `firestore.rules` lets only members of the
+  same group read an entry; tested with `tools/test-rules.mjs` against the
+  emulator and deployed before this release.
+- Extra points ("Extrapunkte"): 25 for a round of at least five questions
+  without a mistake, once per exercise and day; 30 for the day's goal, once a
+  day; 20 for a question reaching the top level, once ever. They are marks in
+  the day's log (`extras`), not part of a device's count, so two devices
+  merged never pay one twice. Rounds of bookmarked or single saved questions
+  pay no round extra. The end of a round names what it paid.
+- Accounts without an email address: a user name, stored as
+  `<name>@example.com`. Logging in takes anything without an "@" as a user
+  name. Such a password cannot be reset by mail.
+- "So funktioniert's" has sections on points, the account and the group.
+
+### Changed
+- A day pays at most 1000 points, up from 600 (`DAILY_MAX`).
+- Logging out asks first and empties the device. The account's copy is set
+  aside and merged back at the next login.
+- "Anmelden"/"Abmelden" are now "Einloggen"/"Ausloggen", and failed logins
+  say why in German instead of showing Firebase's code.
+- A name, once given, can be changed but not emptied: the group's list needs
+  one. Saving it no longer redraws the page, which used to swallow the next tap.
+- No avatar until one is chosen; an outline figure stands in.
+- Verlauf and the leaderboard say "Antworten" instead of "Fragen" for what
+  they always counted: every answer, second tries included.
+
+### Fixed
+- In Android browsers that shrink the page for the keyboard (Chrome lays it
+  over the page), the foot of a round slid up over the question. A round now
+  keeps its full height while typing, so the foot stays covered as in Chrome
+  (`app/views/keyboard.js`, `--held-height`). The question does not move
+  either: the sizes for short screens follow the round's height, not the
+  window's, the field is only scrolled to when it is out of sight, and the
+  verdict scrolls the middle of the round, never the page.
+- Tapping a word for its English no longer opens the keyboard. The answer
+  field had the focus without its keyboard, and Android opens it on the next
+  touch anywhere. With the keyboard already up, typing goes on as before.
+
+### Note
+- A copy still on 0.5.x that syncs the same account writes the state back
+  without `group` and `extras`. A device on 0.6.0 that still has them puts
+  them back at its next sync, but every device should update.
+
 ## 0.5.2 — 2026-12-13
 
 ### Fixed

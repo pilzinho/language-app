@@ -4,9 +4,6 @@
 
 const nf = new Intl.NumberFormat("de-DE");
 
-/** A group code as people read it out: "ABC DEF". */
-const showCode = code => `${code.slice(0, 3)} ${code.slice(3)}`;
-
 export const t = {
 
   // status
@@ -257,19 +254,18 @@ export const t = {
   // the leaderboard: the page under Konto, the line on the home screen, the sheet
   board: "Bestenliste",
   boardNote: "Mit Freunden um Punkte spielen",
-  boardNoteIn: code => `Gruppe ${showCode(code)}`,
+  boardNoteIn: code => `Gruppe ${code}`,
   boardSignIn: "Für die Bestenliste brauchst du ein Konto. Leg oben unter „Anmeldung“ eins an oder logg dich ein.",
   boardNeedsName: "Gib oben im Konto zuerst deinen Namen ein. Den sehen die anderen in der Bestenliste.",
   joinHead: "Einer Gruppe beitreten",
   joinText: "Hast du einen Gruppencode bekommen? Gib ihn hier ein.",
   groupCode: "Gruppencode",
-  groupCodePlaceholder: "ABC DEF",
+  groupCodePlaceholder: "ABCDEF",
   join: "Beitreten",
   newGroupHead: "Neue Gruppe",
   newGroupText: "Leg eine Gruppe an und gib den Code an deine Freunde weiter. Alle, die ihn eingeben, sind in derselben Bestenliste.",
   newGroup: "Gruppe anlegen",
   yourGroup: "Deine Gruppe",
-  showCode: code => showCode(code),
   shareCode: "Gib diesen Code an deine Freunde weiter.",
   openBoard: "Bestenliste ansehen",
   leaveGroup: "Gruppe verlassen",
@@ -287,7 +283,8 @@ export const t = {
   rivalAlone: "Gib den Code an deine Freunde weiter.",
   thisWeek: "Diese Woche",
   allTime: "Insgesamt",
-  answeredCount: n => (n === 1 ? "1 Frage" : `${nf.format(n)} Fragen`),
+  // Answers, not questions: a second try in the same round counts as one more.
+  answerCount: n => (n === 1 ? "1 Antwort" : `${nf.format(n)} Antworten`),
   perDay: n => `${nf.format(n)} pro Tag`,
   you: "(du)",
   boardOffline: "Gerade keine Verbindung. Du siehst den letzten Stand.",
@@ -322,7 +319,7 @@ export const t = {
   explainMastered: "Eine Frage, die erst nach 30 Tagen wiederkommt.",
   explainBoard: "Wer in deiner Gruppe wie viele Punkte hat.",
   dailyGoalWord: "Tagesziel",
-  explainDailyGoal: "150 Punkte an einem Tag. Das sind fünfzehn Fragen, die du beim ersten Versuch richtig hast. Erst dann zählt der Tag für die Serie.",
+  explainDailyGoal: "150 Punkte an einem Tag. Das sind zum Beispiel fünfzehn Fragen, die du beim ersten Versuch richtig hast. Erst dann zählt der Tag für die Serie.",
   explainBronze: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 70 % deiner Antworten waren richtig.",
   explainSilver: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 85 % deiner Antworten waren richtig.",
   explainGold: "Du hast jede Übung einer Lektion mindestens eine Runde lang geübt und 95 % deiner Antworten waren richtig. Ein Abzeichen behältst du für immer.",
@@ -392,7 +389,7 @@ export const t = {
       "Auf der Startseite siehst du dann, auf welchem Platz du diese Woche stehst. Tippst du darauf, öffnet sich die ganze Bestenliste.",
       "„Diese Woche“ zählt deine Punkte von Montag bis heute. Am Montag fängt jede Woche wieder bei null an.",
       "„Insgesamt“ zählt deine Punkte pro Tag, seit du angefangen hast. Auch Tage, an denen du nicht übst, zählen mit. Wer jeden Tag ein bisschen übt, steht so weiter oben als jemand, der nur einmal sehr viel geübt hat.",
-      "Die anderen in deiner Gruppe sehen deinen Namen, deinen Avatar, deine Punkte, wie viele Fragen du diese Woche beantwortet hast und deine Serie. Deine Fehler, deine Antworten, „Meine Fragen“, „Vorgemerkt“ und womit du dich einloggst, sehen sie nicht. Niemand außerhalb deiner Gruppe sieht etwas.",
+      "Die anderen in deiner Gruppe sehen deinen Namen, deinen Avatar, deine Punkte, wie viele Antworten du diese Woche gegeben hast und deine Serie. Deine Fehler, was du geantwortet hast, „Meine Fragen“, „Vorgemerkt“ und womit du dich einloggst, sehen sie nicht. Niemand außerhalb deiner Gruppe sieht etwas.",
       "Die Punkte der anderen kommen an, sobald ihre App wieder Verbindung hat.",
       "Unter Konto → „Bestenliste“ kannst du die Gruppe jederzeit verlassen."
     ] }
@@ -409,7 +406,7 @@ export const t = {
     points: [
       { icon: "book", head: "Lernen", text: "Lektionen erklären ein Thema, das du danach üben kannst." },
       { icon: "repeat", head: "Wiederholen", text: "Jeden Tag ein bisschen, damit es im Kopf bleibt." },
-      { icon: "people", head: "Spaß haben", text: "Lerne zusammen mit Freunden und Familie: Wer sammelt die meisten Punkte?" }
+      { icon: "people", head: "Spaß haben", text: "Lerne zusammen mit Freunden: Wer sammelt die meisten Punkte?" }
     ],
     start: "Los geht’s",
     withAccount: "Mit Konto starten",

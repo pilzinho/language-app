@@ -24,7 +24,7 @@ function calendar({ state, at, today, onMonth }) {
     if (day === today) classes.push("is-today");
     if (day > today) classes.push("is-ahead");
     grid.append(el("span", { class: classes.join(" "),
-                             title: practised ? t.questionCount(entry.answered) : null },
+                             title: practised ? t.answerCount(entry.answered) : null },
       String(Number(day.slice(8)))));
   }
 
@@ -49,7 +49,7 @@ function dayRow(day) {
     el("span", { class: "row-body" },
       el("p", { class: "row-title" }, t.dayName(day.day)),
       el("p", { class: "row-note" },
-        `${t.questionCount(day.answered)} ${t.fromLessons((day.lessons ?? []).length)} · ${t.rightShare(share)}`)),
+        `${t.answerCount(day.answered)} ${t.fromLessons((day.lessons ?? []).length)} · ${t.rightShare(share)}`)),
     (day.badges ?? []).length ? medal(day.badges[0], 16) : null,
     el("span", { class: "day-points" }, `+${day.points}`));
 }
