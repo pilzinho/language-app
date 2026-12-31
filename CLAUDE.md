@@ -53,7 +53,9 @@ question, give it a new key and let the old one fall away.
 ## Lessons
 
 `lessons/<id>.js`, one ES module per lesson. The contract is in
-`lessons/FORMAT.md` — read it before touching a lesson file. Before committing:
+`lessons/FORMAT.md` — read it before touching a lesson file. Write for an adult
+first, with children of 10 to 14 reading along: simple language, neutral
+content, nothing childish (see "Writing chapters" there). Before committing:
 
 ```
 node tools/check-lesson.mjs lessons/<id>.js

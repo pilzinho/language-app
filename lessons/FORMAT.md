@@ -40,7 +40,12 @@ ones: see "Writing chapters".
 
 ## Writing chapters
 
-The learners are children reading on a phone. A chapter should give them a
+The main learner is an adult; children of 10 to 14 may use the app too. Keep
+the language simple, but the content neutral: work, travel, friends and home
+rather than ponies, homework and "Mama". Nothing unsuitable for a ten-year-old.
+Vary the names. This goes for chapters and exercises alike.
+
+Everyone reads on a phone. A chapter should give them a
 feel for the grammar through examples, not a table to learn by heart. These
 rules grow as each chapter is reviewed; follow them from the first draft.
 
