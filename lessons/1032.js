@@ -28,7 +28,7 @@ export default {
       "id": "g3",
       "title": "Einfache Präpositionen",
       "difficulty": "easy",
-      "html": "<p>Einfache Präpositionen bestehen aus <b>einem Wort</b>. Jede braucht ihren Kasus. Hier sind sie nach Kasus sortiert, jede Gruppe mit einer kleinen Geschichte.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k akk\">Akkusativ</span></h3>\n<p>Lena läuft <b>durch den</b> Park, <b>um den</b> See und <b>gegen den</b> Wind. Sie läuft <b>ohne ihren</b> Hund. Sie kauft ein Eis <b>für ihren</b> Bruder.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">durch</div><div><p class=\"m\">von einer Seite zur anderen Seite</p><p>Wir gehen <b>durch den</b> Park.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">für</div><div><p class=\"m\">jemand bekommt etwas; Zweck</p><p>Das Geschenk ist <b>für meine</b> Mutter.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gegen</div><div><p class=\"m\">Kontakt mit Kraft; dagegen sein</p><p>Er ist <b>gegen den</b> Baum gefahren.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ohne</div><div><p class=\"m\">nicht mit</p><p>Ich gehe nie <b>ohne meinen</b> Schlüssel aus dem Haus.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">um</div><div><p class=\"m\">rund herum; bei der Uhrzeit</p><p>Wir sitzen <b>um den</b> Tisch. / <b>um</b> 8 Uhr</p></div></div>\n  <div class=\"prow\"><div class=\"w\">bis</div><div><p class=\"m\">Ende einer Zeit oder Strecke; meistens ohne Artikel. Mit Artikel wird es zweiteilig: <em>bis zum Bahnhof</em>.</p><p>Ich bleibe <b>bis</b> Montag.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">entlang</div><div><p class=\"m\">an der Seite von etwas; steht <b>hinter</b> dem Nomen</p><p>Wir gehen <b>den</b> Fluss <b>entlang</b>.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> In Lenas Geschichte endet jeder Artikel auf <b>-en</b>: <em>den, ihren</em>. Das ist der Akkusativ bei <em>der</em>-Wörtern.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k dat\">Dativ</span></h3>\n<p>Tim wohnt <b>seit einem</b> Jahr <b>bei seinem</b> Onkel. Jeden Morgen kommt er <b>aus dem</b> Haus und fährt <b>mit dem</b> Bus <b>zu seinem</b> Freund. <b>Nach dem</b> Unterricht kommt er <b>von seinem</b> Freund zurück.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">aus</div><div><p class=\"m\">Herkunft; aus einem Raum heraus</p><p>Sie kommt <b>aus der</b> Schweiz.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">bei</div><div><p class=\"m\">an einem Ort, bei einer Person</p><p>Ich wohne noch <b>bei meinen</b> Eltern.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">mit</div><div><p class=\"m\">zusammen mit; Verkehrsmittel</p><p>Ich fahre <b>mit dem</b> Bus zur Arbeit.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nach</div><div><p class=\"m\">später als; Richtung zu Städten und Ländern</p><p><b>Nach dem</b> Essen gehen wir spazieren.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">seit</div><div><p class=\"m\">von einem Moment in der Vergangenheit bis jetzt</p><p>Ich lerne <b>seit einem</b> Jahr Deutsch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">von</div><div><p class=\"m\">Herkunft; wem gehört etwas</p><p>Das ist ein Brief <b>von meinem</b> Freund.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zu</div><div><p class=\"m\">Ziel (Person oder Ort); <em>zu dem</em> wird <em>zum</em></p><p>Ich gehe morgen <b>zum</b> Arzt.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ab</div><div><p class=\"m\">Startpunkt (Zeit oder Ort)</p><p><b>Ab nächster</b> Woche habe ich Urlaub.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gegenüber</div><div><p class=\"m\">auf der anderen Seite</p><p>Die Bäckerei ist <b>gegenüber dem</b> Bahnhof.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">außer</div><div><p class=\"m\">alle, nur diese Person oder Sache nicht</p><p>Alle <b>außer meinem</b> Bruder sind da.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> In Tims Geschichte endet jeder Artikel auf <b>-em</b>: <em>dem, einem, seinem</em>. Das ist der Dativ bei <em>der</em>- und <em>das</em>-Wörtern.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k gen\">Genitiv</span></h3>\n<p><b>Wegen des</b> Regens bleibt die Klasse drinnen. <b>Statt des</b> Sportunterrichts schauen alle einen Film. <b>Während des</b> Films ist es ganz still.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">wegen</div><div><p class=\"m\">Grund (warum?)</p><p><b>Wegen des</b> Regens bleiben wir zu Hause.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">während</div><div><p class=\"m\">zur gleichen Zeit</p><p><b>Während des</b> Films war es ganz still.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">trotz</div><div><p class=\"m\">etwas passiert, obwohl …</p><p><b>Trotz der</b> Kälte gehen wir schwimmen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">statt / anstatt</div><div><p class=\"m\">an Stelle von (beide Wörter bedeuten dasselbe)</p><p><b>Statt eines</b> Autos kaufe ich ein Fahrrad.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">innerhalb</div><div><p class=\"m\">drinnen; in einer Zeit</p><p><b>Innerhalb einer</b> Woche war alles fertig.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">außerhalb</div><div><p class=\"m\">draußen, nicht drinnen</p><p>Wir wohnen <b>außerhalb der</b> Stadt.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> Beim Genitiv steht <em>des</em>, und das Nomen bekommt ein <b>-s</b>: <em>des Regen<b>s</b>, des Film<b>s</b></em>. Den Genitiv benutzt man vor allem beim Schreiben. Im Alltag sagen viele Leute auch <em>wegen dem Regen</em> (Dativ).</p>"
+      "html": "<p>Einfache Präpositionen bestehen aus <b>einem Wort</b>. Jede braucht ihren Kasus. Hier sind sie nach Kasus sortiert, jede Gruppe mit einer kleinen Geschichte.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k akk\">Akkusativ</span></h3>\n<p>Lena läuft <b>durch den</b> Park, <b>um den</b> See und <b>gegen den</b> Wind. Sie läuft <b>ohne ihren</b> Hund. Sie kauft ein Eis <b>für ihren</b> Bruder.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">durch</div><div><p class=\"m\">von einer Seite zur anderen Seite</p><p>Wir gehen <b>durch den</b> Park.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">für</div><div><p class=\"m\">jemand bekommt etwas; Zweck</p><p>Das Geschenk ist <b>für meine</b> Mutter.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gegen</div><div><p class=\"m\">Kontakt mit Kraft; dagegen sein</p><p>Er ist <b>gegen den</b> Baum gefahren.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ohne</div><div><p class=\"m\">nicht mit</p><p>Ich gehe nie <b>ohne meinen</b> Schlüssel aus dem Haus.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">um</div><div><p class=\"m\">rund herum; bei der Uhrzeit</p><p>Wir sitzen <b>um den</b> Tisch. / <b>um</b> 8 Uhr</p></div></div>\n  <div class=\"prow\"><div class=\"w\">bis</div><div><p class=\"m\">Ende einer Zeit oder Strecke; meistens ohne Artikel. Mit Artikel wird es zweiteilig: <em>bis zum Bahnhof</em>.</p><p>Ich bleibe <b>bis</b> Montag.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">entlang</div><div><p class=\"m\">an der Seite von etwas; steht <b>hinter</b> dem Nomen</p><p>Wir gehen <b>den</b> Fluss <b>entlang</b>.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> In Lenas Geschichte endet jeder Artikel auf <b>-en</b>: <em>den, ihren</em>. Das ist der Akkusativ bei <em>der</em>-Wörtern.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k dat\">Dativ</span></h3>\n<p>Tim wohnt <b>seit einem</b> Jahr <b>bei seinem</b> Onkel. Jeden Morgen kommt er <b>aus dem</b> Haus und fährt <b>mit dem</b> Bus <b>zu seinem</b> Freund. <b>Nach dem</b> Unterricht kommt er <b>von seinem</b> Freund zurück.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">aus</div><div><p class=\"m\">Herkunft; aus einem Raum heraus</p><p>Sie kommt <b>aus der</b> Schweiz.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">bei</div><div><p class=\"m\">an einem Ort, bei einer Person</p><p>Ich wohne noch <b>bei meinen</b> Eltern.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">mit</div><div><p class=\"m\">zusammen mit; Verkehrsmittel</p><p>Ich fahre <b>mit dem</b> Bus zur Arbeit.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nach</div><div><p class=\"m\">später als; Richtung zu Städten und Ländern</p><p><b>Nach dem</b> Essen gehen wir spazieren.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">seit</div><div><p class=\"m\">von einem Moment in der Vergangenheit bis jetzt</p><p>Ich lerne <b>seit einem</b> Jahr Deutsch.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">von</div><div><p class=\"m\">Herkunft; wem gehört etwas</p><p>Das ist ein Brief <b>von meinem</b> Freund.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">zu</div><div><p class=\"m\">Ziel (Person oder Ort); <em>zu dem</em> wird <em>zum</em></p><p>Ich gehe morgen <b>zum</b> Arzt.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">ab</div><div><p class=\"m\">Startpunkt (Zeit oder Ort)</p><p><b>Ab nächster</b> Woche habe ich Urlaub.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gegenüber</div><div><p class=\"m\">auf der anderen Seite</p><p>Die Bäckerei ist <b>gegenüber dem</b> Bahnhof.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">außer</div><div><p class=\"m\">alle, nur diese Person oder Sache nicht</p><p>Alle <b>außer meinem</b> Bruder sind da.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> In Tims Geschichte endet jeder Artikel auf <b>-em</b>: <em>dem, einem, seinem</em>. Das ist der Dativ bei <em>der</em>- und <em>das</em>-Wörtern.</p>\n\n<h3 class=\"grp\">Präpositionen mit <span class=\"k gen\">Genitiv</span></h3>\n<p><b>Wegen des</b> Regens bleibt das Team drinnen. <b>Statt des</b> Ausflugs schauen alle einen Film. <b>Während des</b> Films ist es ganz still.</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">wegen</div><div><p class=\"m\">Grund (warum?)</p><p><b>Wegen des</b> Regens bleiben wir zu Hause.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">während</div><div><p class=\"m\">zur gleichen Zeit</p><p><b>Während des</b> Films war es ganz still.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">trotz</div><div><p class=\"m\">etwas passiert, obwohl …</p><p><b>Trotz der</b> Kälte gehen wir schwimmen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">statt / anstatt</div><div><p class=\"m\">an Stelle von (beide Wörter bedeuten dasselbe)</p><p><b>Statt eines</b> Autos kaufe ich ein Fahrrad.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">innerhalb</div><div><p class=\"m\">drinnen; in einer Zeit</p><p><b>Innerhalb einer</b> Woche war alles fertig.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">außerhalb</div><div><p class=\"m\">draußen, nicht drinnen</p><p>Wir wohnen <b>außerhalb der</b> Stadt.</p></div></div>\n</div>\n<p class=\"tip\"><b>Schau genau hin:</b> Beim Genitiv steht <em>des</em>, und das Nomen bekommt ein <b>-s</b>: <em>des Regen<b>s</b>, des Film<b>s</b></em>. Den Genitiv benutzt man vor allem beim Schreiben. Im Alltag sagen viele Leute auch <em>wegen dem Regen</em> (Dativ).</p>"
     },
     {
       "id": "g4",
@@ -71,7 +71,7 @@ export default {
       "items": [
         {
           "key": "u1-p3we",
-          "text": "Opa geht ohne {seinen} Hut spazieren.",
+          "text": "Karim geht ohne {seinen} Hut spazieren.",
           "hint": "sein Hut",
           "why": "ohne + Akkusativ, maskulin: sein → seinen",
           "gloss": {
@@ -81,7 +81,7 @@ export default {
         },
         {
           "key": "u1-rnah",
-          "text": "Opa fährt gern mit {der} Eisenbahn.",
+          "text": "Sara fährt gern mit {der} Eisenbahn.",
           "hint": "die Eisenbahn",
           "why": "mit + Dativ, feminin: die → der",
           "gloss": {
@@ -101,7 +101,7 @@ export default {
         },
         {
           "key": "u1-5tf7",
-          "text": "Mama backt einen Kuchen für {den} Elternabend.",
+          "text": "Nina backt einen Kuchen für {den} Elternabend.",
           "hint": "der Elternabend",
           "why": "für + Akkusativ, maskulin: der → den",
           "gloss": {
@@ -171,7 +171,7 @@ export default {
         },
         {
           "key": "u1-eshi",
-          "text": "Nach {dem} Feierabend spielt Papa mit uns.",
+          "text": "Nach {dem} Feierabend spielt Ali mit uns Karten.",
           "hint": "der Feierabend",
           "why": "nach + Dativ, maskulin: der → dem",
           "gloss": {
@@ -344,7 +344,7 @@ export default {
         },
         {
           "key": "u1-051d",
-          "text": "Die Kinder spielen mit {den} Steinen.",
+          "text": "Die Arbeiter bauen eine Mauer mit {den} Steinen.",
           "hint": "die Steine",
           "why": "mit + Dativ Plural: die → den, das Nomen bekommt -n",
           "gloss": {
@@ -459,7 +459,7 @@ export default {
         },
         {
           "key": "u2-tl6a",
-          "text": "Die Kinder spielen {im} Hof.",
+          "text": "Die Nachbarn grillen {im} Hof.",
           "hint": "in + der Hof",
           "why": "Wo? → Dativ: in dem = im",
           "gloss": {
@@ -1081,7 +1081,7 @@ export default {
         },
         {
           "key": "u4-tvla",
-          "text": "Nach der Schule bin ich bei der Tagesmutter.",
+          "text": "Nach der Arbeit hole ich mein Kind bei der Tagesmutter ab.",
           "answer": 0,
           "why": "nach und bei = einfach",
           "gloss": {
@@ -1227,7 +1227,7 @@ export default {
         },
         {
           "key": "u4-uy4h",
-          "text": "Vom Sessel aus sieht Opa fern.",
+          "text": "Vom Sessel aus sieht Felix fern.",
           "answer": 1,
           "why": "von … aus = zweiteilig (vom = von dem)",
           "gloss": {
@@ -1411,7 +1411,7 @@ export default {
         },
         {
           "key": "u5-zc7u",
-          "text": "{Auf} die Umfrage {hin} plant die Schule ein Sommerfest.",
+          "text": "{Auf} die Umfrage {hin} plant die Firma ein Sommerfest.",
           "why": "auf … hin = als Reaktion auf die Umfrage",
           "gloss": {
             "word": "Umfrage",
@@ -2439,13 +2439,13 @@ export default {
             "der Eisenbahn",
             "fahren",
             "wir",
-            "zu Oma"
+            "zu Julia"
           ],
           "accepted": [
-            "Wir fahren mit der Eisenbahn zu Oma",
-            "Mit der Eisenbahn fahren wir zu Oma",
-            "Zu Oma fahren wir mit der Eisenbahn",
-            "Wir fahren zu Oma mit der Eisenbahn"
+            "Wir fahren mit der Eisenbahn zu Julia",
+            "Mit der Eisenbahn fahren wir zu Julia",
+            "Zu Julia fahren wir mit der Eisenbahn",
+            "Wir fahren zu Julia mit der Eisenbahn"
           ],
           "gloss": {
             "word": "Eisenbahn",

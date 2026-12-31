@@ -7,6 +7,11 @@
 
 export const CHANGES = [
   {
+    version: "0.7.1",
+    date: "2026-12-31",
+    lines: ["Einige Beispielsätze in beiden Lektionen sind neu. Dein Fortschritt und deine Punkte bleiben."]
+  },
+  {
     version: "0.7.0",
     date: "2026-12-16",
     lines: [

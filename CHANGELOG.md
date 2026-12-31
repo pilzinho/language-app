@@ -11,6 +11,17 @@ Versions are `major.minor.patch`: `0.x.y` while the app is in beta. The last
 number for fixes, the middle one for something new. Commits on `scaffold`
 between releases are not listed one by one.
 
+## 0.7.1 — 2026-12-31
+
+### Changed
+- Example sentences in lessons 1032 and 3083 that sounded written for small
+  children are more neutral: 19 exercise items and some chapter examples, with
+  more varied names. Keys, blanks, options and answer positions are as they
+  were, so progress stays; only the build item `u8-p3fp` has a new card
+  (*zu Julia*).
+- `gloss` follows where its word is gone (*Prüfung*, *gratulieren*), and three
+  `inGermany` notes went with *Bub* and *Schularbeit*.
+
 ## 0.7.0 — 2026-12-16
 
 ### Added

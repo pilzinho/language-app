@@ -758,6 +758,15 @@ Die Bilder sind mit Gemini für dieses Projekt erzeugt und liegen als PNG in `im
 
 ## Stand
 
+**31. Dezember 2026: Version 0.7.1 veröffentlicht, Beispielsätze neutraler.**
+Die App ist vor allem für einen erwachsenen Menschen gedacht, Kinder von 10 bis
+14 nutzen sie vielleicht mit. Darum klingen kindliche Sätze in 1032 und 3083
+jetzt neutraler, mit wechselnden Namen: 19 Übungssätze und einige Beispiele in
+den Kapiteln, von Ferdi einzeln ausgewählt. Die Schlüssel bleiben, der
+Fortschritt also auch. Beide Changelogs sind geschrieben, alle Tests laufen.
+Nicht geprüft: die neuen Sätze in der laufenden App. Die deutsche README
+(`README.de.md`) ist von Ferdi freigegeben und aus `README.md` verlinkt.
+
 **17. Dezember 2026: Version 0.7.0 veröffentlicht.** Wochenziel, Joker,
 Serien-Abzeichen und der neue Verlauf sind eingecheckt, nach `main`
 zusammengeführt und hochgeschoben. Ferdi hat die App vorher am Telefon über das

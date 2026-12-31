@@ -22,13 +22,13 @@ export default {
       "id": "g2",
       "title": "Verben mit fester Präposition",
       "difficulty": "easy",
-      "html": "<p>Schau dir diese zwei Sätze an:</p>\n<ul class=\"bul\">\n  <li><em>Das Handy liegt <b>auf</b> dem Tisch.</em> – <em>auf</em> heißt hier „oben“.</li>\n  <li><em>Ich freue mich <b>auf</b> den Ausflug.</em> – Hier ist nichts oben.</li>\n</ul>\n<p>Im zweiten Satz gehört <em>auf</em> einfach zum Verb: <b>sich freuen auf</b>. Viele Verben haben so eine <b>feste Präposition</b>. Sie hat keine eigene Bedeutung wie Ort oder Zeit, und oft ist sie anders als in deiner Sprache. Darum lernst du das Verb immer mit seiner Präposition: <em>warten auf, träumen von, sprechen mit</em>.</p>\n\n<h3>Welcher Kasus?</h3>\n<p><em>Wo?</em> oder <em>Wohin?</em> hilft hier nicht. Aber die Präposition gibt dir einen Hinweis:</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">auf · für · über · um <span class=\"k akk\">Akk</span></div><div><p class=\"m\">meistens Akkusativ</p><p><em>sich freuen auf, sich entscheiden für, sich ärgern über, sich kümmern um</em></p><p><em>Wir warten <b>auf das</b> Taxi.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">von · mit · zu <span class=\"k dat\">Dat</span></div><div><p class=\"m\">immer Dativ</p><p><em>träumen von, sich beschäftigen mit, gratulieren zu</em></p><p><em>Ich träume <b>von einem</b> Pferd.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">vor · nach · aus <span class=\"k dat\">Dat</span></div><div><p class=\"m\">immer Dativ</p><p><em>Angst haben vor, fragen nach, bestehen aus</em></p><p><em>Das Kind hat Angst <b>vor der</b> Spinne.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">an · in</div><div><p class=\"m\">beides: das lernst du mit jedem Verb</p><p><em>denken an, sich verlieben in</em> + Akkusativ<br><em>teilnehmen an</em> + Dativ</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> <em>Ich denke <b>an den</b> Schlüssel.</em> – <em>Wir nehmen <b>an dem</b> Turnier teil.</em> Dieselbe Präposition, aber einmal Akkusativ und einmal Dativ. Darum schreibst du ein neues Verb am besten so auf: <em>denken an + Akk.</em>, mit einem Beispielsatz dazu.</p>"
+      "html": "<p>Schau dir diese zwei Sätze an:</p>\n<ul class=\"bul\">\n  <li><em>Das Handy liegt <b>auf</b> dem Tisch.</em> – <em>auf</em> heißt hier „oben“.</li>\n  <li><em>Ich freue mich <b>auf</b> den Ausflug.</em> – Hier ist nichts oben.</li>\n</ul>\n<p>Im zweiten Satz gehört <em>auf</em> einfach zum Verb: <b>sich freuen auf</b>. Viele Verben haben so eine <b>feste Präposition</b>. Sie hat keine eigene Bedeutung wie Ort oder Zeit, und oft ist sie anders als in deiner Sprache. Darum lernst du das Verb immer mit seiner Präposition: <em>warten auf, träumen von, sprechen mit</em>.</p>\n\n<h3>Welcher Kasus?</h3>\n<p><em>Wo?</em> oder <em>Wohin?</em> hilft hier nicht. Aber die Präposition gibt dir einen Hinweis:</p>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">auf · für · über · um <span class=\"k akk\">Akk</span></div><div><p class=\"m\">meistens Akkusativ</p><p><em>sich freuen auf, sich entscheiden für, sich ärgern über, sich kümmern um</em></p><p><em>Wir warten <b>auf das</b> Taxi.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">von · mit · zu <span class=\"k dat\">Dat</span></div><div><p class=\"m\">immer Dativ</p><p><em>träumen von, sich beschäftigen mit, gratulieren zu</em></p><p><em>Ich träume <b>von einem</b> Pferd.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">vor · nach · aus <span class=\"k dat\">Dat</span></div><div><p class=\"m\">immer Dativ</p><p><em>Angst haben vor, fragen nach, bestehen aus</em></p><p><em>Der Mann hat Angst <b>vor der</b> Spinne.</em></p></div></div>\n  <div class=\"prow\"><div class=\"w\">an · in</div><div><p class=\"m\">beides: das lernst du mit jedem Verb</p><p><em>denken an, sich verlieben in</em> + Akkusativ<br><em>teilnehmen an</em> + Dativ</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> <em>Ich denke <b>an den</b> Schlüssel.</em> – <em>Wir nehmen <b>an dem</b> Turnier teil.</em> Dieselbe Präposition, aber einmal Akkusativ und einmal Dativ. Darum schreibst du ein neues Verb am besten so auf: <em>denken an + Akk.</em>, mit einem Beispielsatz dazu.</p>"
     },
     {
       "id": "g3",
       "title": "Verben mit Präposition + Akkusativ",
       "difficulty": "easy",
-      "html": "<p>Paul wartet <b>auf die</b> Straßenbahn. Er denkt <b>an seine</b> Katze zu Hause. Er freut sich <b>auf das</b> Abendessen und hofft <b>auf eine</b> Pizza.</p>\n<p>Vier Verben mit Präposition, und nach allen steht der <span class=\"k akk\">Akkusativ</span>. Hier sind die wichtigsten, sortiert nach Präposition.</p>\n\n<h3 class=\"grp\"><span class=\"prep\">auf</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">antworten auf</div><div><p class=\"m\">eine Antwort geben</p><p>Bitte antworte <b>auf meine</b> Nachricht.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich freuen auf</div><div><p class=\"m\">sich über etwas Schönes freuen, das noch kommt</p><p>Ich freue mich <b>auf das</b> Fest.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich verlassen auf</div><div><p class=\"m\">jemandem oder etwas vertrauen</p><p><b>Auf meine</b> Schwester kann ich mich verlassen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich vorbereiten auf</div><div><p class=\"m\">etwas üben, damit man bereit ist</p><p>Er bereitet sich <b>auf das</b> Spiel vor.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">warten auf</div><div><p class=\"m\">bleiben, bis jemand oder etwas kommt</p><p>Wir warten <b>auf den</b> Zug.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">hoffen auf</div><div><p class=\"m\">sich etwas wünschen</p><p>Die Bauern hoffen <b>auf</b> Regen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">achten auf</div><div><p class=\"m\">aufpassen</p><p>Achte <b>auf die</b> Ampel!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich konzentrieren auf</div><div><p class=\"m\">nur an eine Sache denken</p><p>Ich konzentriere mich <b>auf die</b> Hausaufgaben.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">für</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">sich entscheiden für</div><div><p class=\"m\">etwas auswählen</p><p>Ich entscheide mich <b>für die</b> rote Jacke.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich interessieren für</div><div><p class=\"m\">etwas spannend finden</p><p>Mein Bruder interessiert sich <b>für</b> Autos.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich bedanken für</div><div><p class=\"m\">„Danke“ sagen</p><p>Ich bedanke mich <b>für die</b> Hilfe.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich entschuldigen für</div><div><p class=\"m\">„Entschuldigung“ sagen</p><p>Er entschuldigt sich <b>für den</b> Fehler.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">über</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">sich ärgern über</div><div><p class=\"m\">wütend oder genervt sein</p><p>Sie ärgert sich <b>über den</b> Regen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich informieren über</div><div><p class=\"m\">Informationen suchen</p><p>Ich informiere mich <b>über die</b> Kurse.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nachdenken über</div><div><p class=\"m\">in Ruhe überlegen</p><p>Denk mal <b>über meine</b> Idee nach.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">reden über</div><div><p class=\"m\">über ein Thema sprechen</p><p>Wir reden <b>über die</b> Schule.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich unterhalten über</div><div><p class=\"m\">über ein Thema sprechen</p><p>Die Freundinnen unterhalten sich <b>über</b> Musik.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">diskutieren über</div><div><p class=\"m\">verschiedene Meinungen sagen</p><p>Die Klasse diskutiert <b>über den</b> Ausflug.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich freuen über</div><div><p class=\"m\">sich über etwas freuen, das schon da ist</p><p>Oma freut sich <b>über die</b> Blumen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich beschweren über</div><div><p class=\"m\">sagen, dass etwas nicht gut ist</p><p>Die Gäste beschweren sich <b>über das</b> Essen.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">um</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">bitten um</div><div><p class=\"m\">freundlich nach etwas fragen</p><p>Darf ich dich <b>um einen</b> Gefallen bitten?</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich kümmern um</div><div><p class=\"m\">für jemanden oder etwas sorgen</p><p>Ich kümmere mich <b>um die</b> Katze.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich sorgen um</div><div><p class=\"m\">Angst um jemanden haben</p><p>Die Mutter sorgt sich <b>um ihr</b> Kind.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich bewerben um</div><div><p class=\"m\">eine Stelle haben wollen</p><p>Sie bewirbt sich <b>um einen</b> Job.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">an</span><span class=\"prep\">in</span><span class=\"gnote\">diese Verben: Akkusativ</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">denken an</div><div><p class=\"m\">in Gedanken bei jemandem oder etwas sein</p><p>Ich denke oft <b>an meine</b> Freunde.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich erinnern an</div><div><p class=\"m\">nicht vergessen haben</p><p>Erinnerst du dich <b>an unseren</b> Lehrer?</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich gewöhnen an</div><div><p class=\"m\">etwas Neues normal finden</p><p>Ich gewöhne mich <b>an die</b> neue Schule.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich verlieben in</div><div><p class=\"m\">anfangen, jemanden zu lieben</p><p>Romeo verliebt sich <b>in</b> Julia.</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> <em>sich freuen</em> gibt es mit <b>auf</b> und mit <b>über</b>. <em>Ich freue mich <b>auf den</b> Sommer.</em> – der Sommer kommt noch. <em>Ich freue mich <b>über die</b> Postkarte.</em> – die Postkarte ist schon da.</p>"
+      "html": "<p>Paul wartet <b>auf die</b> Straßenbahn. Er denkt <b>an seine</b> Katze zu Hause. Er freut sich <b>auf das</b> Abendessen und hofft <b>auf eine</b> Pizza.</p>\n<p>Vier Verben mit Präposition, und nach allen steht der <span class=\"k akk\">Akkusativ</span>. Hier sind die wichtigsten, sortiert nach Präposition.</p>\n\n<h3 class=\"grp\"><span class=\"prep\">auf</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">antworten auf</div><div><p class=\"m\">eine Antwort geben</p><p>Bitte antworte <b>auf meine</b> Nachricht.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich freuen auf</div><div><p class=\"m\">sich über etwas Schönes freuen, das noch kommt</p><p>Ich freue mich <b>auf das</b> Fest.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich verlassen auf</div><div><p class=\"m\">jemandem oder etwas vertrauen</p><p><b>Auf meine</b> Schwester kann ich mich verlassen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich vorbereiten auf</div><div><p class=\"m\">etwas üben, damit man bereit ist</p><p>Er bereitet sich <b>auf das</b> Spiel vor.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">warten auf</div><div><p class=\"m\">bleiben, bis jemand oder etwas kommt</p><p>Wir warten <b>auf den</b> Zug.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">hoffen auf</div><div><p class=\"m\">sich etwas wünschen</p><p>Die Bauern hoffen <b>auf</b> Regen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">achten auf</div><div><p class=\"m\">aufpassen</p><p>Achte <b>auf die</b> Ampel!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich konzentrieren auf</div><div><p class=\"m\">nur an eine Sache denken</p><p>Ich konzentriere mich <b>auf die</b> Arbeit.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">für</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">sich entscheiden für</div><div><p class=\"m\">etwas auswählen</p><p>Ich entscheide mich <b>für die</b> rote Jacke.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich interessieren für</div><div><p class=\"m\">etwas spannend finden</p><p>Mein Bruder interessiert sich <b>für</b> Autos.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich bedanken für</div><div><p class=\"m\">„Danke“ sagen</p><p>Ich bedanke mich <b>für die</b> Hilfe.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich entschuldigen für</div><div><p class=\"m\">„Entschuldigung“ sagen</p><p>Er entschuldigt sich <b>für den</b> Fehler.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">über</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">sich ärgern über</div><div><p class=\"m\">wütend oder genervt sein</p><p>Sie ärgert sich <b>über den</b> Regen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich informieren über</div><div><p class=\"m\">Informationen suchen</p><p>Ich informiere mich <b>über die</b> Kurse.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nachdenken über</div><div><p class=\"m\">in Ruhe überlegen</p><p>Denk mal <b>über meine</b> Idee nach.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">reden über</div><div><p class=\"m\">über ein Thema sprechen</p><p>Wir reden <b>über die</b> Schule.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich unterhalten über</div><div><p class=\"m\">über ein Thema sprechen</p><p>Die Freundinnen unterhalten sich <b>über</b> Musik.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">diskutieren über</div><div><p class=\"m\">verschiedene Meinungen sagen</p><p>Die Klasse diskutiert <b>über den</b> Ausflug.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich freuen über</div><div><p class=\"m\">sich über etwas freuen, das schon da ist</p><p>Oma freut sich <b>über die</b> Blumen.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich beschweren über</div><div><p class=\"m\">sagen, dass etwas nicht gut ist</p><p>Die Gäste beschweren sich <b>über das</b> Essen.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">um</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">bitten um</div><div><p class=\"m\">freundlich nach etwas fragen</p><p>Darf ich dich <b>um einen</b> Gefallen bitten?</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich kümmern um</div><div><p class=\"m\">für jemanden oder etwas sorgen</p><p>Ich kümmere mich <b>um die</b> Katze.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich sorgen um</div><div><p class=\"m\">Angst um jemanden haben</p><p>Die Mutter sorgt sich <b>um ihr</b> Kind.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich bewerben um</div><div><p class=\"m\">eine Stelle haben wollen</p><p>Sie bewirbt sich <b>um einen</b> Job.</p></div></div>\n</div>\n\n<h3 class=\"grp\"><span class=\"prep\">an</span><span class=\"prep\">in</span><span class=\"gnote\">diese Verben: Akkusativ</span></h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">denken an</div><div><p class=\"m\">in Gedanken bei jemandem oder etwas sein</p><p>Ich denke oft <b>an meine</b> Freunde.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich erinnern an</div><div><p class=\"m\">nicht vergessen haben</p><p>Erinnerst du dich <b>an unseren</b> Lehrer?</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich gewöhnen an</div><div><p class=\"m\">etwas Neues normal finden</p><p>Ich gewöhne mich <b>an die</b> neue Schule.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich verlieben in</div><div><p class=\"m\">anfangen, jemanden zu lieben</p><p>Romeo verliebt sich <b>in</b> Julia.</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> <em>sich freuen</em> gibt es mit <b>auf</b> und mit <b>über</b>. <em>Ich freue mich <b>auf den</b> Sommer.</em> – der Sommer kommt noch. <em>Ich freue mich <b>über die</b> Postkarte.</em> – die Postkarte ist schon da.</p>"
     },
     {
       "id": "g4",
@@ -40,7 +40,7 @@ export default {
       "id": "g5",
       "title": "Fragen stellen: Sache oder Person?",
       "difficulty": "medium",
-      "html": "<p>Zwei Fragen mit demselben Verb:</p>\n<ul class=\"bul\">\n  <li><em><b>Wovon</b> träumst du?</em> – Von einem Pony.</li>\n  <li><em><b>Von wem</b> träumst du?</em> – Von meinem Lieblingssänger.</li>\n</ul>\n<p>Das Pony ist eine <b>Sache</b>, der Sänger ist eine <b>Person</b>. Darum sind die Fragen verschieden.</p>\n<div class=\"rule\">\n  <p><b>Sache:</b> ein Wort, <b>wo</b> + Präposition<br><em>wovon, womit, woran, worauf</em></p>\n  <p><b>Person:</b> zwei Wörter, Präposition + <b>wen</b> (<span class=\"k akk\">Akk</span>) oder <b>wem</b> (<span class=\"k dat\">Dat</span>)<br><em>von wem, mit wem, an wen, auf wen</em></p>\n</div>\n\n<h3>Wann kommt ein r dazu?</h3>\n<p>Sprich es laut: <em>wo-auf</em> geht schwer, <em>wo<b>r</b>auf</em> geht leicht. Darum kommt ein <b>r</b> dazu, wenn die Präposition mit a, i, u oder ü anfängt: <em>wo<b>r</b>auf, wo<b>r</b>an, wo<b>r</b>in, wo<b>r</b>über, wo<b>r</b>um</em>.</p>\n<p>Sonst ohne r: <em>wofür, wovon, womit, wozu</em>.</p>\n\n<h3>Mehr Beispiele</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">warten auf</div><div><p><span class=\"lab show\">Sache</span><b>Worauf</b> wartest du? – Auf den Sommer.</p><p><span class=\"lab show\">Person</span><b>Auf wen</b> wartest du? – Auf meinen Cousin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich interessieren für</div><div><p><span class=\"lab show\">Sache</span><b>Wofür</b> interessierst du dich? – Für Fußball.</p><p><span class=\"lab show\">Person</span><b>Für wen</b> interessierst du dich? – Für den neuen Schüler.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nachdenken über</div><div><p><span class=\"lab show\">Sache</span><b>Worüber</b> denkst du nach? – Über die Ferien.</p><p><span class=\"lab show\">Person</span><b>Über wen</b> denkst du nach? – Über meine Freundin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">es geht um</div><div><p><span class=\"lab show\">Sache</span><b>Worum</b> geht es in dem Film? – Um einen Drachen.</p><p><span class=\"lab show\">Person</span><b>Um wen</b> geht es? – Um einen kleinen Buben.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gehören zu</div><div><p><span class=\"lab show\">Sache</span><b>Wozu</b> gehört der Deckel? – Zu der Dose.</p><p><span class=\"lab show\">Person</span><b>Zu wem</b> gehört der Hund? – Zu dem Mann dort.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich gewöhnen an <span class=\"k akk\">Akk</span></div><div><p><span class=\"lab show\">Sache</span><b>Woran</b> gewöhnst du dich? – An das frühe Aufstehen.</p><p><span class=\"lab show\">Person</span><b>An wen</b> gewöhnst du dich? – An die neue Lehrerin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">teilnehmen an <span class=\"k dat\">Dat</span></div><div><p><span class=\"lab show\">Sache</span><b>Woran</b> nimmst du teil? – An dem Schwimmkurs.</p><p><span class=\"lab show\">Person</span>Mit Personen sagt man das nicht.</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> Die Frage zeigt dir den Kasus. <em>Auf <b>wen</b></em> → <span class=\"k akk\">Akkusativ</span>, <em>von <b>wem</b></em> → <span class=\"k dat\">Dativ</span>. Und <em>wer</em> steht nie nach einer Präposition: nicht <em>mit wer</em>, sondern <em>mit <b>wem</b></em>.</p>"
+      "html": "<p>Zwei Fragen mit demselben Verb:</p>\n<ul class=\"bul\">\n  <li><em><b>Wovon</b> träumst du?</em> – Von einem Pony.</li>\n  <li><em><b>Von wem</b> träumst du?</em> – Von meinem Lieblingssänger.</li>\n</ul>\n<p>Das Pony ist eine <b>Sache</b>, der Sänger ist eine <b>Person</b>. Darum sind die Fragen verschieden.</p>\n<div class=\"rule\">\n  <p><b>Sache:</b> ein Wort, <b>wo</b> + Präposition<br><em>wovon, womit, woran, worauf</em></p>\n  <p><b>Person:</b> zwei Wörter, Präposition + <b>wen</b> (<span class=\"k akk\">Akk</span>) oder <b>wem</b> (<span class=\"k dat\">Dat</span>)<br><em>von wem, mit wem, an wen, auf wen</em></p>\n</div>\n\n<h3>Wann kommt ein r dazu?</h3>\n<p>Sprich es laut: <em>wo-auf</em> geht schwer, <em>wo<b>r</b>auf</em> geht leicht. Darum kommt ein <b>r</b> dazu, wenn die Präposition mit a, i, u oder ü anfängt: <em>wo<b>r</b>auf, wo<b>r</b>an, wo<b>r</b>in, wo<b>r</b>über, wo<b>r</b>um</em>.</p>\n<p>Sonst ohne r: <em>wofür, wovon, womit, wozu</em>.</p>\n\n<h3>Mehr Beispiele</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">warten auf</div><div><p><span class=\"lab show\">Sache</span><b>Worauf</b> wartest du? – Auf den Sommer.</p><p><span class=\"lab show\">Person</span><b>Auf wen</b> wartest du? – Auf meinen Cousin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich interessieren für</div><div><p><span class=\"lab show\">Sache</span><b>Wofür</b> interessierst du dich? – Für Fußball.</p><p><span class=\"lab show\">Person</span><b>Für wen</b> interessierst du dich? – Für den neuen Schüler.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">nachdenken über</div><div><p><span class=\"lab show\">Sache</span><b>Worüber</b> denkst du nach? – Über die Ferien.</p><p><span class=\"lab show\">Person</span><b>Über wen</b> denkst du nach? – Über meine Freundin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">es geht um</div><div><p><span class=\"lab show\">Sache</span><b>Worum</b> geht es in dem Film? – Um einen Banküberfall.</p><p><span class=\"lab show\">Person</span><b>Um wen</b> geht es? – Um einen jungen Arzt.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">gehören zu</div><div><p><span class=\"lab show\">Sache</span><b>Wozu</b> gehört der Deckel? – Zu der Dose.</p><p><span class=\"lab show\">Person</span><b>Zu wem</b> gehört der Hund? – Zu dem Mann dort.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">sich gewöhnen an <span class=\"k akk\">Akk</span></div><div><p><span class=\"lab show\">Sache</span><b>Woran</b> gewöhnst du dich? – An das frühe Aufstehen.</p><p><span class=\"lab show\">Person</span><b>An wen</b> gewöhnst du dich? – An die neue Lehrerin.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">teilnehmen an <span class=\"k dat\">Dat</span></div><div><p><span class=\"lab show\">Sache</span><b>Woran</b> nimmst du teil? – An dem Schwimmkurs.</p><p><span class=\"lab show\">Person</span>Mit Personen sagt man das nicht.</p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> Die Frage zeigt dir den Kasus. <em>Auf <b>wen</b></em> → <span class=\"k akk\">Akkusativ</span>, <em>von <b>wem</b></em> → <span class=\"k dat\">Dativ</span>. Und <em>wer</em> steht nie nach einer Präposition: nicht <em>mit wer</em>, sondern <em>mit <b>wem</b></em>.</p>"
     },
     {
       "id": "g6",
@@ -52,7 +52,7 @@ export default {
       "id": "g7",
       "title": "So sagt man das! Kurzformen und eine Redewendung",
       "difficulty": "hard",
-      "html": "<p>Beim Sprechen klingt es oft so:</p>\n<ul class=\"bul\">\n  <li><em>Hast du an die Jacke gedacht?</em> – Ja, ich hab <b>dran</b> gedacht.</li>\n</ul>\n<p><em>dran</em> ist die Kurzform von <em>daran</em>. Solche Kurzformen hörst du überall im Alltag. In einem Brief an die Schule oder an eine Firma schreibst du aber die lange Form.</p>\n\n<h3>Kurzformen</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">dran</div><div><p class=\"m\">= daran</p><p>Mach das Licht aus, denk <b>dran</b>!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drauf</div><div><p class=\"m\">= darauf</p><p>Morgen ist Kino? Ich freu mich schon <b>drauf</b>!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drüber</div><div><p class=\"m\">= darüber</p><p>Das ist eine lange Geschichte. Lass uns morgen <b>drüber</b> reden.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drum</div><div><p class=\"m\">= darum</p><p>Die Blumen? Ich kümmere mich <b>drum</b>.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drunter</div><div><p class=\"m\">= darunter</p><p>Draußen ist es kalt. Zieh einen Pullover <b>drunter</b> an.</p></div></div>\n</div>\n\n<h3>Eine Redewendung</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">drunter und drüber gehen</div><div><p class=\"m\">= chaotisch sein, alles durcheinander</p><p><em>Bei unserem Kindergeburtstag ging es <b>drunter und drüber</b>.</em></p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> Nur die Formen mit <b>r</b> haben eine Kurzform. Das <em>a</em> fällt weg: <em>d<s>a</s>rauf → drauf</em>, <em>d<s>a</s>ran → dran</em>. <em>dafür, damit, davon</em> haben kein <em>r</em>, sie bleiben lang.</p>"
+      "html": "<p>Beim Sprechen klingt es oft so:</p>\n<ul class=\"bul\">\n  <li><em>Hast du an die Jacke gedacht?</em> – Ja, ich hab <b>dran</b> gedacht.</li>\n</ul>\n<p><em>dran</em> ist die Kurzform von <em>daran</em>. Solche Kurzformen hörst du überall im Alltag. In einem Brief an die Schule oder an eine Firma schreibst du aber die lange Form.</p>\n\n<h3>Kurzformen</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">dran</div><div><p class=\"m\">= daran</p><p>Mach das Licht aus, denk <b>dran</b>!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drauf</div><div><p class=\"m\">= darauf</p><p>Morgen ist Kino? Ich freu mich schon <b>drauf</b>!</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drüber</div><div><p class=\"m\">= darüber</p><p>Das ist eine lange Geschichte. Lass uns morgen <b>drüber</b> reden.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drum</div><div><p class=\"m\">= darum</p><p>Die Blumen? Ich kümmere mich <b>drum</b>.</p></div></div>\n  <div class=\"prow\"><div class=\"w\">drunter</div><div><p class=\"m\">= darunter</p><p>Draußen ist es kalt. Zieh einen Pullover <b>drunter</b> an.</p></div></div>\n</div>\n\n<h3>Eine Redewendung</h3>\n<div class=\"rows\">\n  <div class=\"prow\"><div class=\"w\">drunter und drüber gehen</div><div><p class=\"m\">= chaotisch sein, alles durcheinander</p><p><em>Bei unserem Umzug ging es <b>drunter und drüber</b>.</em></p></div></div>\n</div>\n\n<p class=\"tip\"><b>Schau genau hin:</b> Nur die Formen mit <b>r</b> haben eine Kurzform. Das <em>a</em> fällt weg: <em>d<s>a</s>rauf → drauf</em>, <em>d<s>a</s>ran → dran</em>. <em>dafür, damit, davon</em> haben kein <em>r</em>, sie bleiben lang.</p>"
     },
     {
       "id": "g8",
@@ -305,15 +305,12 @@ export default {
         },
         {
           "key": "u1-b7a7",
-          "text": "Der Bub bittet seine Eltern {um} Erlaubnis.",
+          "text": "Der Mann bittet seine Nachbarn {um} Erlaubnis.",
           "hint": "bitten",
           "why": "bitten um + Akkusativ",
           "gloss": {
             "word": "Erlaubnis",
             "en": "permission"
-          },
-          "inGermany": {
-            "Bub": "Junge"
           }
         },
         {
@@ -578,7 +575,7 @@ export default {
         },
         {
           "key": "u2-oqez",
-          "text": "Die Kinder zweifeln {an} dem Zaubertrick.",
+          "text": "Die Zuschauer zweifeln {an} dem Zaubertrick.",
           "hint": "zweifeln",
           "why": "zweifeln an + Dativ",
           "gloss": {
@@ -901,7 +898,7 @@ export default {
           "key": "u3-r2wm",
           "text": "zweifeln an",
           "answer": 1,
-          "why": "zweifeln an + Dativ: Die Kinder zweifeln an dem Zaubertrick.",
+          "why": "zweifeln an + Dativ: Die Zuschauer zweifeln an dem Zaubertrick.",
           "gloss": {
             "word": "zweifeln",
             "en": "to doubt"
@@ -1315,7 +1312,7 @@ export default {
         },
         {
           "key": "u4-mjm8",
-          "text": "Mein kleiner Bruder hat Angst vor {dem} Blitz.",
+          "text": "Mein Bruder hat Angst vor {dem} Blitz.",
           "hint": "der Blitz",
           "why": "Angst haben vor + Dativ, maskulin: der → dem",
           "gloss": {
@@ -1540,14 +1537,11 @@ export default {
         {
           "key": "u5-ly7e",
           "text": "{Woran} denkst du?",
-          "hint": "Aussage: Ich denke an die Schularbeit.",
+          "hint": "Aussage: Ich denke an die Prüfung.",
           "why": "Sache: wo + r + an = woran",
           "gloss": {
-            "word": "Schularbeit",
-            "en": "test (at school)"
-          },
-          "inGermany": {
-            "Schularbeit": "Klassenarbeit"
+            "word": "Prüfung",
+            "en": "exam, test"
           }
         },
         {
@@ -1662,8 +1656,8 @@ export default {
         },
         {
           "key": "u5-toao",
-          "text": "{Vor wem} haben die Kinder Angst?",
-          "hint": "Aussage: Die Kinder haben Angst vor dem Hausmeister.",
+          "text": "{Vor wem} haben die Mieter Angst?",
+          "hint": "Aussage: Die Mieter haben Angst vor dem Hausmeister.",
           "why": "Person: vor + wem (Angst haben vor + Dativ)",
           "gloss": {
             "word": "Hausmeister",
@@ -1761,7 +1755,7 @@ export default {
         },
         {
           "key": "u6-1yj8",
-          "text": "Nächste Woche haben wir eine Schularbeit. Ich denke die ganze Zeit ___.",
+          "text": "Nächste Woche haben wir eine Prüfung. Ich denke die ganze Zeit ___.",
           "options": [
             "an sie",
             "daran",
@@ -1770,11 +1764,8 @@ export default {
           "answer": 1,
           "why": "Sache: da + r + an = daran",
           "gloss": {
-            "word": "Schularbeit",
-            "en": "test (at school)"
-          },
-          "inGermany": {
-            "Schularbeit": "Klassenarbeit"
+            "word": "Prüfung",
+            "en": "exam, test"
           }
         },
         {
@@ -1794,7 +1785,7 @@ export default {
         },
         {
           "key": "u6-e95a",
-          "text": "Die Ausstellung über Dinosaurier ist toll. Mein Bruder interessiert sich sehr ___.",
+          "text": "Die Ausstellung über Fotografie ist toll. Mein Bruder interessiert sich sehr ___.",
           "options": [
             "dafür",
             "für sie",
@@ -1869,7 +1860,7 @@ export default {
         },
         {
           "key": "u6-6782",
-          "text": "Unsere Lehrerin plant eine Überraschung. Wir warten schon ungeduldig ___.",
+          "text": "Unsere Chefin plant eine Überraschung. Wir warten schon ungeduldig ___.",
           "options": [
             "darauf",
             "auf sie",
@@ -2052,7 +2043,7 @@ export default {
         },
         {
           "key": "u6-38vs",
-          "text": "Wir haben ein gutes Zeugnis bekommen. Unsere Eltern gratulieren uns ___.",
+          "text": "Wir haben ein Haus gekauft. Unsere Freunde gratulieren uns ___.",
           "options": [
             "dazu",
             "zu ihm",
@@ -2061,8 +2052,8 @@ export default {
           "answer": 0,
           "why": "Sache: da + zu = dazu",
           "gloss": {
-            "word": "Zeugnis",
-            "en": "school report"
+            "word": "gratulieren",
+            "en": "to congratulate"
           }
         },
         {
