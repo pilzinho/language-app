@@ -1,5 +1,7 @@
 # Sofia lernt Deutsch
 
+**English** · [Deutsch](README.de.md)
+
 An app for learning German: read the chapters of a lesson, practise its
 exercises, and it brings back what has not settled yet. Works offline, and
 keeps your progress in step across devices if you want it to.
@@ -21,7 +23,7 @@ without the browser around it, and starts without a connection.
 |---|---|
 | iPhone, iPad | Open the link in Safari, tap Share, then *Add to Home Screen*. |
 | Android | Open the link in Chrome, open the ⋮ menu, then *Install app* (or *Add to Home screen*). |
-| Windows, macOS, Linux: Chrome or Edge | Click the install icon at the right of the address bar, or open the ⋮ / … menu and choose *Install* (in Chrome under *Cast, save and share*, in Edge under *Apps*). |
+| Windows, macOS, Linux: Chrome or Edge | Click the install icon at the right of the address bar (in Chrome <img src="docs/install-icon.svg" width="18" height="18" alt="screen with a down arrow">), or open the ⋮ / … menu and choose *Install* (in Chrome under *Cast, save and share*, in Edge under *Apps*). |
 | macOS: Safari | *File* → *Add to Dock*. |
 | Firefox | Use it in a tab; desktop Firefox does not install web apps. |
 
